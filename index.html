@@ -114,8 +114,17 @@
         .wx-tip { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.78rem; font-weight: 600; line-height: 1.5; }
         .wx-tip.rain { color: var(--accent-cyan); }
         .wx-tip.hot { color: var(--accent-amber); }
+        .wx-tip.cold { color: var(--accent-blue); }
         .wx-tip.nice { color: var(--accent-green); }
         .weather-error { color: var(--text-muted); font-size: 0.75rem; font-weight: 500; }
+        .wx-hourly { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); }
+        .wx-hourly-title { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+        .wx-hours { display: flex; gap: 4px; overflow-x: auto; }
+        .wx-hour { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 42px; padding: 6px 2px; border-radius: 8px; background: rgba(255,255,255,0.03); }
+        .wx-hour-time { font-size: 0.6rem; color: var(--text-muted); font-weight: 600; }
+        .wx-hour-icon { font-size: 1rem; }
+        .wx-hour-temp { font-size: 0.72rem; font-weight: 700; color: var(--text-primary); }
+        .wx-hour-rain { font-size: 0.58rem; font-weight: 600; color: var(--accent-cyan); }
         .quota-wrap { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
         .quota-label { font-size: 0.62rem; color: var(--text-muted); font-weight: 600; flex-shrink: 0; white-space: nowrap; }
         .quota-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; }
@@ -423,6 +432,7 @@
                 if (badges[d]) { var b = document.createElement('span'); b.className = 'badge'; b.textContent = badges[d]; span.appendChild(b); }
             });
         }
+        function closeChangelog() {}
         function restoreVersion(idx) {
             var v = VERSIONS[idx]; if (!v) return;
             scheduleMap = v.schedule; destCards = v.dests;
@@ -480,7 +490,6 @@
         // ═══ 天气 ═══
         var WX_ICONS = {'100':'☀️','101':'⛅','104':'☁️','150':'🌙','300':'🌦️','301':'🌧️','305':'🌧️','350':'🌧️','400':'❄️','500':'🌫️','900':'🔥'};
         function wxIcon(code) { return WX_ICONS[code] || '🌤️'; }
-        function wxRainLevel(pct) { return pct>=60?'high':pct>=30?'mid':'low'; }
         var WX_BASE = 'https://p55xmdkfrf.re.qweatherapi.com';
         var WX_AUTH = 'id=TJGUJ7PC7W&key=' + (localStorage.getItem('wx_api_key') || '2a7e3fb132e443ac965e50b001317f5f');
         var WX_LOC = 'location=113.32,23.13';

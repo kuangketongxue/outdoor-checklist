@@ -91,6 +91,17 @@ outdoor-checklist/
 
 # 更新日志
 
+## v2.0.4 (2026-07-26)
+
+### 修复
+- **`closeChangelog()` 未定义** — `restoreVersion()` 调用该函数但从未声明，切换版本时会报错崩溃
+- **逐小时天气 CSS 缺失** — `.wx-hourly`/`.wx-hours`/`.wx-hour` 等类无对应样式，排版错乱
+- **低温提示无颜色** — `.wx-tip.cold` 无 CSS 定义
+
+### 清理
+- 删除重复文件 `出门清单助手.html`
+- 删除未使用函数 `wxRainLevel()`
+
 ## v2.0.3 (2026-07-26)
 
 ### 修复
