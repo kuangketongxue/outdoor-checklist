@@ -522,16 +522,17 @@
             var html = '<div class="wx-overview"><span class="wx-icon-big">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range">'+day.tempMin+'° ~ '+day.tempMax+'°C</div><div class="wx-desc">'+day.textDay+' → '+day.textNight+'</div></div></div>';
             html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+day.windDirDay+' '+day.windScaleDay+'级</span></div>';
 
-            // 未来6小时预报（仅今天，用 UTC 小时匹配 API 时区）
+            // 未来6小时预报（仅今天，UTC过滤 + 本地时间显示）
             if (wxCache.hourly && wxCache.hourly.length > 0 && wxSelectedDayIdx === 0) {
                 var utcH = new Date().getUTCHours();
                 var futureHours = wxCache.hourly.filter(function(h) { return parseInt(h.fxTime.slice(11, 13)) >= utcH; }).sort(function(a,b){return a.fxTime.localeCompare(b.fxTime);}).slice(0, 6);
                 if (futureHours.length > 0) {
                     html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 未来6小时</div><div class="wx-hours">';
                     futureHours.forEach(function(h) {
-                        var hh = parseInt(h.fxTime.slice(11, 13));
+                        var utcHH = parseInt(h.fxTime.slice(11, 13));
+                        var localHH = (utcHH + 8) % 24;  // UTC → 北京时间
                         var pop = parseInt(h.pop);
-                        html += '<div class="wx-hour"><div class="wx-hour-time">'+hh+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
+                        html += '<div class="wx-hour"><div class="wx-hour-time">'+localHH+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
                     });
                     html += '</div></div>';
                 }
