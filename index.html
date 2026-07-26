@@ -534,30 +534,21 @@
         var WX_ICONS = {'100':'☀️','101':'⛅','104':'☁️','150':'🌙','300':'🌦️','301':'🌧️','305':'🌧️','350':'🌧️','400':'❄️','500':'🌫️','900':'🔥'};
         function wxIcon(code) { return WX_ICONS[code] || '🌤️'; }
         function wxRainLevel(pct) { return pct>=60?'high':pct>=30?'mid':'low'; }
+        var WX_BASE = 'https://p55xmdkfrf.re.qweatherapi.com';
+        var WX_AUTH = 'id=TJGUJ7PC7W&key=' + (localStorage.getItem('wx_api_key') || '2a7e3fb132e443ac965e50b001317f5f');
+        var WX_LOC = 'location=113.32,23.13';
+
         function fetchWeather() {
             var card = document.getElementById('weatherCard'), err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
             card.style.display = 'block'; err.style.display = 'none'; content.style.display = 'none';
-            var base = 'https://p55xmdkfrf.re.qweatherapi.com', auth = 'id=TJGUJ7PC7W&key='+(localStorage.getItem('wx_api_key')||'2a7e3fb132e443ac965e50b001317f5f'), loc = 'location=113.32,23.13';
-
-            function doFetch(url, callback) {
-                var xhr = new XMLHttpRequest();
-                xhr.open('GET', url, true);
-                xhr.timeout = 10000;
-                xhr.onload = function() { if (xhr.status === 200) { try { callback(null, JSON.parse(xhr.responseText)); } catch(e) { callback(e); } } else { callback(new Error('HTTP ' + xhr.status)); } };
-                xhr.onerror = function() { callback(new Error('Network error')); };
-                xhr.ontimeout = function() { callback(new Error('Timeout')); };
-                xhr.send();
-            }
-
-            doFetch(base+'/v7/weather/3d?'+loc+'&'+auth, function(e1, daily) {
-                if (e1) { wxCache = null; err.textContent = '⚠️ 天气获取失败: ' + e1.message; err.style.display = 'block'; content.style.display = 'none'; return; }
-                doFetch(base+'/v7/weather/24h?'+loc+'&'+auth, function(e2, hourly) {
-                    if (e2) { wxCache = null; err.textContent = '⚠️ 天气获取失败: ' + e2.message; err.style.display = 'block'; content.style.display = 'none'; return; }
-                    if (daily.code !== '200' || hourly.code !== '200') { wxCache = null; err.textContent = '⚠️ API错误: ' + daily.code + '/' + hourly.code; err.style.display = 'block'; content.style.display = 'none'; return; }
-                    wxCache = {daily: daily.daily, hourly: hourly.hourly};
+            Promise.all([fetch(WX_BASE + '/v7/weather/3d?' + WX_LOC + '&' + WX_AUTH), fetch(WX_BASE + '/v7/weather/24h?' + WX_LOC + '&' + WX_AUTH)])
+                .then(function(r) { if (!r[0].ok || !r[1].ok) throw new Error('HTTP ' + r[0].status + '/' + r[1].status); return Promise.all([r[0].json(), r[1].json()]); })
+                .then(function(d) {
+                    if (d[0].code !== '200' || d[1].code !== '200') throw new Error(d[0].code + '/' + d[1].code);
+                    wxCache = { daily: d[0].daily, hourly: d[1].hourly };
                     quotaAdd(2); quotaRender(); renderWeather();
-                });
-            });
+                })
+                .catch(function(e) { wxCache = null; err.textContent = '⚠️ 天气获取失败: ' + (e && e.message || ''); err.style.display = 'block'; content.style.display = 'none'; });
         }
         function renderWeather() {
             var err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
