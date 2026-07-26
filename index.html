@@ -519,7 +519,7 @@
             // 未来6小时预报
             if (wxCache.hourly && wxCache.hourly.length > 0 && wxSelectedDayIdx === 0) {
                 var nowH = new Date().getHours();
-                var futureHours = wxCache.hourly.filter(function(h) { return parseInt(h.fxTime.slice(11, 13)) >= nowH; }).slice(0, 6);
+                var futureHours = wxCache.hourly.filter(function(h) { return parseInt(h.fxTime.slice(11, 13)) >= nowH; }).sort(function(a,b){return a.fxTime.localeCompare(b.fxTime);}).slice(0, 6);
                 if (futureHours.length > 0) {
                     html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 未来6小时</div><div class="wx-hours">';
                     futureHours.forEach(function(h) {
@@ -568,7 +568,11 @@
         function _renderChart() {
             var el = document.getElementById('chartBars'); if (!el) return;
             var hist = _getHistory(), today = _todayStr(), days = [], d = new Date();
-            for (var i=6;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});days.push({date:k,sec:e?e.sec:0,isToday:k===today}); }
+            // 计算今日实际学习时间（含进行中的计时）
+            var todayStudy = (hist.find(function(x){return x.date===today;})||{}).sec||0;
+            var elapsed = _T_TOTAL - _tRemain;
+            if (elapsed > 300 && elapsed > todayStudy) todayStudy = elapsed;
+            for (var i=6;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});var s=k===today?todayStudy:(e?e.sec:0);days.push({date:k,sec:s,isToday:k===today}); }
             var maxSec = Math.max.apply(null, days.map(function(x){return x.sec;}).concat([1]));
             var maxD = maxSec>14*3600?maxSec:14*3600, h = '';
             // Y轴刻度
