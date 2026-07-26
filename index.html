@@ -226,51 +226,10 @@
         .timer-status { font-size: 0.78rem; color: var(--text-muted); text-align: center; font-weight: 500; margin-top: 8px; }
         .timer-status.running { color: var(--accent-green); }
         .timer-status.paused { color: var(--accent-amber); }
-        .changelog-btn {
-            display: block; width: 100%; padding: 14px; margin-top: 12px;
-            background: var(--bg-card); color: var(--text-secondary); border: 1.5px solid var(--border-item);
-            border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; font-family: inherit;
-            cursor: pointer; transition: all 0.2s; text-align: center;
-        }
-        .changelog-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-purple); color: var(--text-primary); transform: translateY(-1px); }
-        .cl-modal {
-            display: none; position: fixed; inset: 0; z-index: 1000;
-            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            justify-content: center; align-items: center; padding: 20px;
-        }
-        .cl-modal.open { display: flex; }
-        .cl-panel {
-            max-width: 480px; width: 100%; max-height: 80vh;
-            background: rgba(20,20,30,0.95); border: 1px solid rgba(255,255,255,0.08);
-            border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; animation: slideUp 0.3s ease;
-        }
-        .cl-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-        .cl-head h2 { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
-        .cl-close {
-            width: 32px; height: 32px; border: none; background: rgba(255,255,255,0.05);
-            color: var(--text-secondary); border-radius: 8px; cursor: pointer;
-            font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
-        }
-        .cl-close:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
-        .cl-body { padding: 16px 24px 24px; overflow-y: auto; flex: 1; }
-        .ver-card { padding: 16px; margin-bottom: 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-item); background: var(--bg-item); }
-        .ver-card.current { border-color: var(--accent-green); background: rgba(52,211,153,0.06); }
-        .ver-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .ver-tag { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
-        .ver-date { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
-        .ver-now { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(52,211,153,0.15); color: var(--accent-green); }
-        .ver-changes { list-style: none; margin-bottom: 12px; }
-        .ver-changes li { font-size: 0.78rem; color: var(--text-secondary); padding: 3px 0 3px 16px; position: relative; line-height: 1.5; }
-        .ver-changes li::before { content: '•'; position: absolute; left: 4px; color: var(--text-muted); }
-        .ver-restore {
-            width: 100%; padding: 10px; background: rgba(167,139,250,0.1);
-            border: 1px solid rgba(167,139,250,0.3); color: var(--accent-purple);
-            border-radius: 8px; font-size: 0.8rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s;
-        }
-        .ver-restore:hover { background: rgba(167,139,250,0.2); border-color: var(--accent-purple); }
         .chart-card { margin-top: 12px; padding: 16px; border-radius: var(--radius-md); border: 1.5px solid var(--border-item); background: var(--bg-card); }
         .chart-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-        .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 18px; position: relative; }
+        .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 18px; position: relative; padding-left: 28px; }
+        .chart-y-axis { position: absolute; left: 0; top: 0; bottom: 18px; width: 24px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.55rem; color: var(--text-muted); font-weight: 600; text-align: right; padding-right: 4px; }
         .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
         .chart-bar { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.4s ease; background: linear-gradient(to top, var(--accent-purple), #a78bfa); position: relative; cursor: pointer; }
         .chart-bar.today { background: linear-gradient(to top, var(--accent-green), #34d399); }
@@ -334,7 +293,6 @@
             <div class="msg-sub">今天也是元气满满的一天</div>
         </div>
         <button class="reset-btn" id="resetBtn" onclick="resetAll()">↻ 重新选择</button>
-        <button class="changelog-btn" onclick="openChangelog()">📋 更新日志</button>
         <div class="timer-card" id="timerCard">
             <div class="timer-label">⏱️ 14小时学习计时</div>
             <div class="timer-yesterday" id="timerYesterday">昨日学习：--</div>
@@ -355,23 +313,14 @@
             </div>
         </div>
     </div>
-    <div class="cl-modal" id="clModal" onclick="if(event.target===this)closeChangelog()">
-        <div class="cl-panel">
-            <div class="cl-head">
-                <h2>📋 更新日志</h2>
-                <button class="cl-close" onclick="closeChangelog()">✕</button>
-            </div>
-            <div class="cl-body" id="clBody"></div>
-        </div>
-    </div>
     <script>
     (function(){
         "use strict";
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
-        var gymBg = 'radial-gradient(ellipse at 30% 20%, #6b2c4a 0%, #4a1a3a 30%, #2d0f2a 60%, #1a0a1e 100%)';
-        var libBg = 'radial-gradient(ellipse at 70% 30%, #1a4a7a 0%, #0f3560 30%, #0a2540 60%, #051528 100%)';
+        var gymBg = 'url(assets/gym.jpg)';
+        var libBg = 'url(assets/library.jpg)';
 
         function _bItem(icon, label, type) {
             var attr = type === 'dev:tablet' ? ' data-dev="tablet"' : type === 'dev:tablet-charger' ? ' data-dev="tablet-charger"' : '';
@@ -484,8 +433,6 @@
             var btn = document.querySelector('.day-btn.active');
             selectDay(btn ? parseInt(btn.dataset.day) : new Date().getDay());
         }
-        function openChangelog() { document.getElementById('clModal').classList.add('open'); }
-        function closeChangelog() { document.getElementById('clModal').classList.remove('open'); }
 
         // ═══ 计时器 ═══
         var _T_TOTAL = 14*60*60, _T_KEY = 'timer_14h_state';
@@ -559,6 +506,22 @@
             var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
             var html = '<div class="wx-overview"><span class="wx-icon-big">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range">'+day.tempMin+'° ~ '+day.tempMax+'°C</div><div class="wx-desc">'+day.textDay+' → '+day.textNight+'</div></div></div>';
             html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+day.windDirDay+' '+day.windScaleDay+'级</span></div>';
+
+            // 未来6小时预报
+            if (wxCache.hourly && wxCache.hourly.length > 0 && wxSelectedDayIdx === 0) {
+                var nowH = new Date().getHours();
+                var futureHours = wxCache.hourly.filter(function(h) { return parseInt(h.fxTime.slice(11, 13)) >= nowH; }).slice(0, 6);
+                if (futureHours.length > 0) {
+                    html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 未来6小时</div><div class="wx-hours">';
+                    futureHours.forEach(function(h) {
+                        var hh = parseInt(h.fxTime.slice(11, 13));
+                        var pop = parseInt(h.pop);
+                        html += '<div class="wx-hour"><div class="wx-hour-time">'+hh+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
+                    });
+                    html += '</div></div>';
+                }
+            }
+
             var tips = [];
             if (hi>=36) tips.push('<div class="wx-tip hot">🥵 最高 '+hi+'°C 高温！多带水</div>');
             else if (hi>=33) tips.push('<div class="wx-tip hot">🌡️ 最高 '+hi+'°C，比较热</div>');
@@ -599,16 +562,10 @@
             for (var i=6;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});days.push({date:k,sec:e?e.sec:0,isToday:k===today}); }
             var maxSec = Math.max.apply(null, days.map(function(x){return x.sec;}).concat([1]));
             var maxD = maxSec>14*3600?maxSec:14*3600, h = '';
+            // Y轴刻度
+            h += '<div class="chart-y-axis"><span>14h</span><span>7h</span><span>0h</span></div>';
             days.forEach(function(day){var p=day.sec>0?(day.sec/maxD)*100:1;h+='<div class="chart-bar-wrap"><div class="chart-bar'+(day.isToday?' today':'')+'" style="height:'+p+'%"><div class="chart-tooltip">'+(day.sec/3600).toFixed(1)+'h</div></div><div class="chart-bar-label">'+day.date.slice(5)+'</div></div>';});
             el.innerHTML = h;
-        }
-
-        // ═══ 更新日志 ═══
-        function renderChangelog() {
-            var body = document.getElementById('clBody');
-            body.innerHTML = VERSIONS.map(function(v,i){
-                return '<div class="ver-card'+(i===0?' current':'')+'"><div class="ver-top"><span class="ver-tag">v'+v.ver+'</span><span class="ver-date">'+v.date+'</span>'+(i===0?'<span class="ver-now">当前</span>':'')+'</div><ul class="ver-changes">'+v.changes.map(function(c){return '<li>'+c+'</li>';}).join('')+'</ul>'+(i>0?'<button class="ver-restore" onclick="restoreVersion('+i+')">↺ 恢复到此版本</button>':'')+'</div>';
-            }).join('');
         }
 
         // ═══ 核心交互 ═══
@@ -684,7 +641,6 @@
         fetchWeather();
         setInterval(fetchWeather, 30*60*1000);
         quotaRender();
-        renderChangelog();
 
         // 恢复计时器
         (function(){
@@ -716,8 +672,6 @@
         window.toggle = toggle;
         window.toggleRain = toggleRain;
         window.resetAll = resetAll;
-        window.openChangelog = openChangelog;
-        window.closeChangelog = closeChangelog;
         window.restoreVersion = restoreVersion;
         window.timerStart = timerStart;
         window.timerPause = timerPause;
