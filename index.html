@@ -235,6 +235,10 @@
         .timer-status { font-size: 0.78rem; color: var(--text-muted); text-align: center; font-weight: 500; margin-top: 8px; }
         .timer-status.running { color: var(--accent-green); }
         .timer-status.paused { color: var(--accent-amber); }
+        .timer-display.ready .timer-num { color: var(--text-muted); opacity: 0.6; }
+        .chart-empty { text-align: center; padding: 20px 0; color: var(--text-muted); font-size: 0.78rem; font-weight: 500; }
+        .day-btn.today { border-color: rgba(167,139,250,0.4); }
+        .day-btn.today::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent-purple); z-index: 2; }
         .chart-card { margin-top: 12px; padding: 16px; border-radius: var(--radius-md); border: 1.5px solid var(--border-item); background: var(--bg-card); }
         .chart-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
         .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 18px; position: relative; padding-left: 28px; }
@@ -468,7 +472,9 @@
             document.getElementById('tM').textContent = _tPad(Math.floor((sec%3600)/60));
             document.getElementById('tS').textContent = _tPad(sec%60);
             document.getElementById('timerProgress').style.width = ((sec/_T_TOTAL)*100).toFixed(1)+'%';
-            document.getElementById('timerDisplay').classList.toggle('done', sec<=0);
+            var disp = document.getElementById('timerDisplay');
+            disp.classList.toggle('done', sec<=0);
+            disp.classList.toggle('ready', sec===_T_TOTAL && !_tId);
             _renderYesterday();
         }
         function _tStatus(txt, cls) { var el = document.getElementById('timerStatus'); el.textContent = txt; el.className = 'timer-status'+(cls?' '+cls:''); }
@@ -510,16 +516,16 @@
             var err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
             if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; return; }
             var day = wxCache.daily[wxSelectedDayIdx];
-            if (!day) { err.textContent = '📋 预报只覆盖未来3天'; err.style.display = 'block'; content.style.display = 'none'; return; }
+            if (!day) { err.textContent = '📋 预报只覆盖未来3天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; return; }
             err.style.display = 'none'; content.style.display = 'block';
             var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
             var html = '<div class="wx-overview"><span class="wx-icon-big">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range">'+day.tempMin+'° ~ '+day.tempMax+'°C</div><div class="wx-desc">'+day.textDay+' → '+day.textNight+'</div></div></div>';
             html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+day.windDirDay+' '+day.windScaleDay+'级</span></div>';
 
-            // 未来6小时预报
+            // 未来6小时预报（仅今天，用 UTC 小时匹配 API 时区）
             if (wxCache.hourly && wxCache.hourly.length > 0 && wxSelectedDayIdx === 0) {
-                var nowH = new Date().getHours();
-                var futureHours = wxCache.hourly.filter(function(h) { return parseInt(h.fxTime.slice(11, 13)) >= nowH; }).sort(function(a,b){return a.fxTime.localeCompare(b.fxTime);}).slice(0, 6);
+                var utcH = new Date().getUTCHours();
+                var futureHours = wxCache.hourly.filter(function(h) { return parseInt(h.fxTime.slice(11, 13)) >= utcH; }).sort(function(a,b){return a.fxTime.localeCompare(b.fxTime);}).slice(0, 6);
                 if (futureHours.length > 0) {
                     html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 未来6小时</div><div class="wx-hours">';
                     futureHours.forEach(function(h) {
@@ -531,12 +537,14 @@
                 }
             }
 
+            // 天气提示（用实际日期名称替代硬编码"今天"）
+            var dayName = DAY_NAMES[[1,2,3,4,5,6,0][wxSelectedDayIdx]] || '今天';
             var tips = [];
-            if (hi>=36) tips.push('<div class="wx-tip hot">🥵 最高 '+hi+'°C 高温！多带水</div>');
-            else if (hi>=33) tips.push('<div class="wx-tip hot">🌡️ 最高 '+hi+'°C，比较热</div>');
-            if (lo<=8) tips.push('<div class="wx-tip cold">🥶 最低 '+lo+'°C，加件外套</div>');
-            if (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight)) tips.push('<div class="wx-tip rain">🩴 今天有雨，穿洞洞鞋！带伞</div>');
-            if (tips.length===0) tips.push('<div class="wx-tip nice">👌 今天天气不错</div>');
+            if (hi>=36) tips.push('<div class="wx-tip hot">🥵 '+dayName+'最高 '+hi+'°C 高温！多带水</div>');
+            else if (hi>=33) tips.push('<div class="wx-tip hot">🌡️ '+dayName+'最高 '+hi+'°C，比较热</div>');
+            if (lo<=8) tips.push('<div class="wx-tip cold">🥶 '+dayName+'最低 '+lo+'°C，加件外套</div>');
+            if (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight)) tips.push('<div class="wx-tip rain">🩴 '+dayName+'有雨，穿洞洞鞋！带伞</div>');
+            if (tips.length===0) tips.push('<div class="wx-tip nice">👌 '+dayName+'天气不错</div>');
             html += tips.join('');
             content.innerHTML = html;
         }
@@ -573,6 +581,8 @@
             var elapsed = _T_TOTAL - _tRemain;
             if (elapsed > 300 && elapsed > todayStudy) todayStudy = elapsed;
             for (var i=6;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});var s=k===today?todayStudy:(e?e.sec:0);days.push({date:k,sec:s,isToday:k===today}); }
+            var hasData = days.some(function(x){return x.sec > 0;});
+            if (!hasData) { el.innerHTML = '<div class="chart-empty">📊 开始计时后这里会显示你的学习时长</div>'; return; }
             var maxSec = Math.max.apply(null, days.map(function(x){return x.sec;}).concat([1]));
             var maxD = maxSec>14*3600?maxSec:14*3600, h = '';
             // Y轴刻度
@@ -651,6 +661,9 @@
         // ═══ 初始化 ═══
         _initChecklists();
         selectDay(new Date().getDay());
+        // 标记今天的按钮
+        var todayBtn = document.querySelector('[data-day="'+new Date().getDay()+'"]');
+        if (todayBtn) todayBtn.classList.add('today');
         fetchWeather();
         setInterval(fetchWeather, 30*60*1000);
         quotaRender();
