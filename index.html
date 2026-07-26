@@ -51,7 +51,7 @@
         .bg-image.visible { opacity: 1; }
         .bg-image::after {
             content: ''; position: absolute; inset: 0;
-            background: linear-gradient(to bottom, rgba(15,15,20,0.3) 0%, rgba(15,15,20,0.55) 40%, rgba(15,15,20,0.85) 100%);
+            background: linear-gradient(to bottom, rgba(15,15,20,0.2) 0%, rgba(15,15,20,0.4) 40%, rgba(15,15,20,0.7) 100%);
         }
         .container {
             max-width: 480px; width: 100%; position: relative; z-index: 1;
@@ -370,8 +370,8 @@
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
-        var gymBg = 'radial-gradient(ellipse at 30% 20%, #3d1e2e 0%, #2a1230 30%, #1a0a1e 60%, #0f0814 100%)';
-        var libBg = 'radial-gradient(ellipse at 70% 30%, #0e2a4a 0%, #0a1e38 30%, #071528 60%, #040d1a 100%)';
+        var gymBg = 'radial-gradient(ellipse at 30% 20%, #6b2c4a 0%, #4a1a3a 30%, #2d0f2a 60%, #1a0a1e 100%)';
+        var libBg = 'radial-gradient(ellipse at 70% 30%, #1a4a7a 0%, #0f3560 30%, #0a2540 60%, #051528 100%)';
 
         function _bItem(icon, label, type) {
             var attr = type === 'dev:tablet' ? ' data-dev="tablet"' : type === 'dev:tablet-charger' ? ' data-dev="tablet-charger"' : '';
