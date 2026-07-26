@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f0f14"/>
+      <stop offset="100%" stop-color="#1a1a2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="text-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f0f0f5"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="1200" height="400" fill="url(#bg)"/>
+
+  <!-- 网格背景 -->
+  <g opacity="0.06">
+    <line x1="0" y1="100" x2="1200" y2="100" stroke="#a78bfa" stroke-width="0.5"/>
+    <line x1="0" y1="200" x2="1200" y2="200" stroke="#a78bfa" stroke-width="0.5"/>
+    <line x1="0" y1="300" x2="1200" y2="300" stroke="#a78bfa" stroke-width="0.5"/>
+    <line x1="400" y1="0" x2="400" y2="400" stroke="#a78bfa" stroke-width="0.5"/>
+    <line x1="800" y1="0" x2="800" y2="400" stroke="#a78bfa" stroke-width="0.5"/>
+  </g>
+
+  <!-- 装饰图标 -->
+  <text x="100" y="80" font-size="48" opacity="0.15">🎒</text>
+  <text x="1100" y="80" font-size="48" opacity="0.15">📚</text>
+  <text x="1050" y="350" font-size="48" opacity="0.15">⏱️</text>
+  <text x="100" y="350" font-size="48" opacity="0.15">💪</text>
+
+  <!-- 主标题 -->
+  <text x="600" y="140" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="56" font-weight="800" fill="url(#text-grad)" filter="url(#glow)">出门清单助手</text>
+
+  <!-- 副标题 -->
+  <text x="600" y="195" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="22" fill="#8888a0">选周几 → 逐项打勾 → 出发</text>
+
+  <!-- 装饰线 -->
+  <line x1="400" y1="230" x2="800" y2="230" stroke="url(#accent)" stroke-width="2" opacity="0.6"/>
+
+  <!-- 功能标签 -->
+  <g transform="translate(250, 280)">
+    <rect x="0" y="0" width="120" height="44" rx="22" fill="rgba(167,139,250,0.12)" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+    <text x="60" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" fill="#a78bfa" font-weight="600">📅 周计划</text>
+  </g>
+
+  <g transform="translate(390, 280)">
+    <rect x="0" y="0" width="120" height="44" rx="22" fill="rgba(34,211,238,0.12)" stroke="rgba(34,211,238,0.3)" stroke-width="1"/>
+    <text x="60" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" fill="#22d3ee" font-weight="600">🌤️ 天气</text>
+  </g>
+
+  <g transform="translate(530, 280)">
+    <rect x="0" y="0" width="120" height="44" rx="22" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.3)" stroke-width="1"/>
+    <text x="60" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" fill="#34d399" font-weight="600">✅ 清单</text>
+  </g>
+
+  <g transform="translate(670, 280)">
+    <rect x="0" y="0" width="120" height="44" rx="22" fill="rgba(251,191,36,0.12)" stroke="rgba(251,191,36,0.3)" stroke-width="1"/>
+    <text x="60" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" fill="#fbbf24" font-weight="600">⏱️ 计时</text>
+  </g>
+
+  <g transform="translate(810, 280)">
+    <rect x="0" y="0" width="120" height="44" rx="22" fill="rgba(244,63,94,0.12)" stroke="rgba(244,63,94,0.3)" stroke-width="1"/>
+    <text x="60" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" fill="#f43f5e" font-weight="600">📊 图表</text>
+  </g>
+
+  <!-- 版本标记 -->
+  <text x="600" y="370" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#555570">v2.0.4 · 纯前端 · 零依赖 · 双击即用</text>
+</svg>
