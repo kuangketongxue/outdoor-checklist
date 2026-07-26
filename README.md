@@ -34,6 +34,10 @@
 | **📊 学习图表** | 近 7 天柱状图，Y 轴标注 0h/7h/14h 刻度 |
 | **🔄 版本管理** | 内置 v1.0/v2.0 两套日程方案，可一键切换 |
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="出门清单助手截图" width="100%" style="max-width:480px;border-radius:16px;">
+</p>
+
 ## 日程安排（v2.0）
 
 | 周几 | 日程 | 类型 |
