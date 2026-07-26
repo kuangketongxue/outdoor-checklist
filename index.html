@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出门清单助手</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f14;
+            --bg-card: rgba(15,15,20,0.85);
+            --bg-card-hover: rgba(25,25,35,0.9);
+            --bg-item: rgba(25,25,40,0.75);
+            --bg-item-hover: rgba(35,35,55,0.8);
+            --bg-item-checked: rgba(20,50,35,0.75);
+            --border-item: rgba(50,50,70,0.6);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --text-muted: #555570;
+            --text-checked: var(--text-muted);
+            --accent-gym: #f43f5e;
+            --accent-gym-lib: #d946ef;
+            --accent-library: #06b6d4;
+            --accent-green: #34d399;
+            --accent-purple: #a78bfa;
+            --accent-amber: #fbbf24;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-cyan: #22d3ee;
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: max(16px, env(safe-area-inset-top));
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+        }
+        .bg-image {
+            position: fixed; inset: 0; z-index: 0;
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            transition: opacity 0.8s ease; opacity: 0;
+        }
+        .bg-image.visible { opacity: 1; }
+        .bg-image::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(15,15,20,0.3) 0%, rgba(15,15,20,0.55) 40%, rgba(15,15,20,0.85) 100%);
+        }
+        .container {
+            max-width: 480px; width: 100%; position: relative; z-index: 1;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            background: rgba(15,15,20,0.5); border-radius: var(--radius-lg);
+            border: 1px solid rgba(255,255,255,0.05); padding: 24px; padding-bottom: 40px;
+        }
+        .header { text-align: center; padding: 32px 0 24px; }
+        .header-icon {
+            font-size: 2.8rem; display: block; margin-bottom: 12px;
+            filter: drop-shadow(0 4px 12px rgba(167,139,250,0.3));
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .header h1 {
+            font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #f0f0f5, #a78bfa);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .header .subtitle { color: var(--text-secondary); font-size: 0.85rem; margin-top: 6px; font-weight: 500; }
+        .day-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
+        .day-btn {
+            position: relative; padding: 12px 0; border: 1.5px solid var(--border-item);
+            border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-secondary);
+            cursor: pointer; font-size: 0.8rem; font-weight: 600; font-family: inherit;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); text-align: center; overflow: hidden;
+        }
+        .day-btn::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--accent-gym), var(--accent-purple));
+            opacity: 0; transition: opacity 0.25s; z-index: 0;
+        }
+        .day-btn span { position: relative; z-index: 1; }
+        .day-btn:hover { border-color: var(--accent-purple); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(167,139,250,0.15); }
+        .day-btn.active { border-color: transparent; color: #fff; box-shadow: 0 4px 20px rgba(167,139,250,0.3); transform: translateY(-2px); }
+        .day-btn.active::before { opacity: 1; }
+        .day-btn .badge { position: absolute; top: 2px; right: 2px; font-size: 0.55rem; z-index: 2; }
+        .dest-card {
+            display: none; padding: 20px; border-radius: var(--radius-md); margin-bottom: 16px;
+            text-align: center; font-weight: 700; font-size: 1.05rem; line-height: 1.6;
+            border: 1.5px solid; animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .dest-card.gym { background: rgba(244,63,94,0.08); border-color: rgba(244,63,94,0.25); color: var(--accent-gym); }
+        .dest-card.gym-lib { background: rgba(217,70,239,0.08); border-color: rgba(217,70,239,0.25); color: var(--accent-gym-lib); }
+        .dest-card.library { background: rgba(6,182,212,0.08); border-color: rgba(6,182,212,0.25); color: var(--accent-library); }
+        .dest-card small { display: block; font-size: 0.78rem; font-weight: 500; opacity: 0.7; margin-top: 4px; }
+        .weather-card {
+            display: none; padding: 16px; margin-bottom: 16px; border-radius: var(--radius-md);
+            border: 1.5px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03);
+            animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .wx-overview { display: flex; align-items: center; gap: 12px; }
+        .wx-icon-big { font-size: 2.4rem; line-height: 1; flex-shrink: 0; }
+        .wx-info { flex: 1; min-width: 0; }
+        .wx-temp-range { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+        .wx-desc { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); margin-top: 2px; }
+        .wx-meta { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+        .wx-meta span { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
+        .wx-tip { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.78rem; font-weight: 600; line-height: 1.5; }
+        .wx-tip.rain { color: var(--accent-cyan); }
+        .wx-tip.hot { color: var(--accent-amber); }
+        .wx-tip.nice { color: var(--accent-green); }
+        .weather-error { color: var(--text-muted); font-size: 0.75rem; font-weight: 500; }
+        .quota-wrap { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+        .quota-label { font-size: 0.62rem; color: var(--text-muted); font-weight: 600; flex-shrink: 0; white-space: nowrap; }
+        .quota-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; }
+        .quota-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease, background 0.3s ease; background: var(--accent-green); }
+        .quota-fill.mid { background: var(--accent-amber); }
+        .quota-fill.high { background: var(--accent-red); }
+        .quota-num { font-size: 0.62rem; font-weight: 700; min-width: 48px; text-align: right; flex-shrink: 0; }
+        .quota-num.ok { color: var(--text-muted); }
+        .quota-num.mid { color: var(--accent-amber); }
+        .quota-num.high { color: var(--accent-red); }
+        .progress-wrap { display: none; margin-bottom: 20px; animation: slideUp 0.3s ease; }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .progress-label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+        .progress-pct { font-size: 0.85rem; font-weight: 700; color: var(--accent-purple); }
+        .progress-track { width: 100%; height: 6px; background: var(--bg-item); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-gym-lib)); border-radius: 3px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); width: 0%; }
+        .checklist { display: none; }
+        .checklist.visible { display: block; animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        .section-title {
+            font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 1.5px; margin: 24px 0 10px 4px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-item), transparent); }
+        .tip { padding: 14px 16px; margin-bottom: 8px; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 500; line-height: 1.6; border-left: 3px solid; animation: slideUp 0.3s ease; }
+        .tip.info { background: rgba(59,130,246,0.06); border-color: var(--accent-blue); color: #93bbfd; }
+        .tip.warning { background: rgba(251,191,36,0.06); border-color: var(--accent-amber); color: #fcd579; }
+        .tip.success { background: rgba(52,211,153,0.06); border-color: var(--accent-green); color: #6ee7b7; }
+        .item {
+            display: flex; align-items: center; padding: 13px 16px; margin-bottom: 6px;
+            background: var(--bg-item); border: 1.5px solid var(--border-item);
+            border-radius: var(--radius-sm); cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        .item:hover { background: var(--bg-item-hover); border-color: rgba(167,139,250,0.2); transform: translateX(3px); }
+        .item:active { transform: scale(0.98); }
+        .item.checked { background: var(--bg-item-checked); border-color: rgba(52,211,153,0.3); }
+        .item .check {
+            width: 22px; height: 22px; border: 2px solid var(--text-muted); border-radius: 7px;
+            margin-right: 14px; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 12px; color: transparent;
+        }
+        .item.checked .check { background: var(--accent-green); border-color: var(--accent-green); color: #fff; box-shadow: 0 0 12px rgba(52,211,153,0.3); }
+        .item .icon { font-size: 1.15rem; margin-right: 10px; flex-shrink: 0; }
+        .item .label { flex: 1; font-size: 0.88rem; font-weight: 500; color: var(--text-primary); transition: all 0.2s; }
+        .item.checked .label { text-decoration: line-through; color: var(--text-checked); }
+        .item.hidden { display: none !important; }
+        .rain-toggle {
+            display: none; align-items: center; padding: 13px 16px; margin-bottom: 6px;
+            background: rgba(34,211,238,0.06); border: 1.5px dashed rgba(34,211,238,0.3);
+            border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s;
+        }
+        .rain-toggle .rain-check {
+            width: 22px; height: 22px; border: 2px solid var(--accent-cyan); border-radius: 7px;
+            margin-right: 14px; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; flex-shrink: 0; color: transparent; transition: all 0.2s; background: transparent;
+        }
+        .rain-toggle.active .rain-check { background: var(--accent-cyan); color: #fff; box-shadow: 0 0 12px rgba(34,211,238,0.3); }
+        .rain-toggle .rain-icon { font-size: 1.15rem; margin-right: 10px; }
+        .rain-toggle .rain-label { flex: 1; font-size: 0.85rem; font-weight: 600; color: var(--accent-cyan); }
+        .complete-msg {
+            display: none; text-align: center; padding: 28px 20px; margin-top: 16px;
+            border-radius: var(--radius-md); background: rgba(52,211,153,0.06);
+            border: 1.5px solid rgba(52,211,153,0.2); animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .complete-msg .big-icon { font-size: 3rem; display: block; margin-bottom: 8px; }
+        .complete-msg .msg { font-size: 1.05rem; font-weight: 700; color: var(--accent-green); }
+        .complete-msg .msg-sub { font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; }
+        .reset-btn {
+            display: none; width: 100%; padding: 14px; margin-top: 16px;
+            background: var(--bg-card); color: var(--text-secondary); border: 1.5px solid var(--border-item);
+            border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; font-family: inherit;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .reset-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-purple); color: var(--text-primary); transform: translateY(-1px); }
+        .depart-bar {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 16px; margin-bottom: 16px; border-radius: var(--radius-sm);
+            background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.2); animation: slideUp 0.35s ease;
+        }
+        .depart-bar.hidden { display: none !important; }
+        .depart-bar .depart-icon { font-size: 1.2rem; }
+        .depart-bar .depart-text { font-size: 0.88rem; font-weight: 600; color: var(--accent-amber); }
+        .depart-bar.urgent .depart-text { color: var(--accent-red); }
+        .timer-card {
+            margin-top: 20px; padding: 20px; border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-item); background: var(--bg-card);
+        }
+        .timer-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; text-align: center; margin-bottom: 12px; }
+        .timer-display { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 12px; }
+        .timer-num { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-primary); min-width: 2.5ch; text-align: center; }
+        .timer-sep { font-size: 1.8rem; font-weight: 700; color: var(--text-muted); }
+        .timer-display.done .timer-num { color: var(--accent-green); }
+        .timer-progress { height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
+        .timer-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-gym-lib)); border-radius: 2px; transition: width 0.3s ease; width: 0%; }
+        .timer-controls { display: flex; gap: 8px; justify-content: center; }
+        .timer-btn {
+            padding: 8px 20px; border: 1.5px solid var(--border-item); border-radius: 8px;
+            background: var(--bg-item); color: var(--text-secondary); font-size: 0.82rem;
+            font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s;
+        }
+        .timer-btn:hover:not(:disabled) { background: var(--bg-item-hover); border-color: var(--accent-purple); color: var(--text-primary); }
+        .timer-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .timer-btn.primary { background: rgba(167,139,250,0.15); border-color: rgba(167,139,250,0.3); color: var(--accent-purple); }
+        .timer-yesterday { text-align: center; font-size: 0.78rem; font-weight: 600; color: var(--accent-amber); margin-top: 6px; min-height: 1.2em; }
+        .timer-status { font-size: 0.78rem; color: var(--text-muted); text-align: center; font-weight: 500; margin-top: 8px; }
+        .timer-status.running { color: var(--accent-green); }
+        .timer-status.paused { color: var(--accent-amber); }
+        .changelog-btn {
+            display: block; width: 100%; padding: 14px; margin-top: 12px;
+            background: var(--bg-card); color: var(--text-secondary); border: 1.5px solid var(--border-item);
+            border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; font-family: inherit;
+            cursor: pointer; transition: all 0.2s; text-align: center;
+        }
+        .changelog-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-purple); color: var(--text-primary); transform: translateY(-1px); }
+        .cl-modal {
+            display: none; position: fixed; inset: 0; z-index: 1000;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .cl-modal.open { display: flex; }
+        .cl-panel {
+            max-width: 480px; width: 100%; max-height: 80vh;
+            background: rgba(20,20,30,0.95); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; animation: slideUp 0.3s ease;
+        }
+        .cl-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .cl-head h2 { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+        .cl-close {
+            width: 32px; height: 32px; border: none; background: rgba(255,255,255,0.05);
+            color: var(--text-secondary); border-radius: 8px; cursor: pointer;
+            font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .cl-close:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+        .cl-body { padding: 16px 24px 24px; overflow-y: auto; flex: 1; }
+        .ver-card { padding: 16px; margin-bottom: 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-item); background: var(--bg-item); }
+        .ver-card.current { border-color: var(--accent-green); background: rgba(52,211,153,0.06); }
+        .ver-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .ver-tag { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
+        .ver-date { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
+        .ver-now { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(52,211,153,0.15); color: var(--accent-green); }
+        .ver-changes { list-style: none; margin-bottom: 12px; }
+        .ver-changes li { font-size: 0.78rem; color: var(--text-secondary); padding: 3px 0 3px 16px; position: relative; line-height: 1.5; }
+        .ver-changes li::before { content: '•'; position: absolute; left: 4px; color: var(--text-muted); }
+        .ver-restore {
+            width: 100%; padding: 10px; background: rgba(167,139,250,0.1);
+            border: 1px solid rgba(167,139,250,0.3); color: var(--accent-purple);
+            border-radius: 8px; font-size: 0.8rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s;
+        }
+        .ver-restore:hover { background: rgba(167,139,250,0.2); border-color: var(--accent-purple); }
+        .chart-card { margin-top: 12px; padding: 16px; border-radius: var(--radius-md); border: 1.5px solid var(--border-item); background: var(--bg-card); }
+        .chart-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 18px; position: relative; }
+        .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+        .chart-bar { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.4s ease; background: linear-gradient(to top, var(--accent-purple), #a78bfa); position: relative; cursor: pointer; }
+        .chart-bar.today { background: linear-gradient(to top, var(--accent-green), #34d399); }
+        .chart-bar-label { position: absolute; bottom: -18px; font-size: 0.6rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+        .chart-bar .chart-tooltip { display: none; position: absolute; top: -28px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; font-size: 0.65rem; font-weight: 600; padding: 3px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 10; }
+        .chart-bar:hover .chart-tooltip { display: block; }
+        @media (max-width: 400px) {
+            body { padding: 10px; }
+            .header { padding: 24px 0 16px; }
+            .header h1 { font-size: 1.5rem; }
+            .day-btn { padding: 10px 0; font-size: 0.72rem; }
+            .item { padding: 11px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-image" id="bgImage"></div>
+    <div class="container">
+        <div class="header">
+            <span class="header-icon">🎒</span>
+            <h1>出门清单</h1>
+            <p class="subtitle">选周几 → 逐项打勾 → 出发</p>
+        </div>
+        <div class="day-grid" id="dayGrid">
+            <button class="day-btn" data-day="1" onclick="selectDay(1)"><span>周一</span></button>
+            <button class="day-btn" data-day="2" onclick="selectDay(2)"><span>周二</span></button>
+            <button class="day-btn" data-day="3" onclick="selectDay(3)"><span>周三<span class="badge">💪</span></span></button>
+            <button class="day-btn" data-day="4" onclick="selectDay(4)"><span>周四</span></button>
+            <button class="day-btn" data-day="5" onclick="selectDay(5)"><span>周五</span></button>
+            <button class="day-btn" data-day="6" onclick="selectDay(6)"><span>周六<span class="badge">💪</span></span></button>
+            <button class="day-btn" data-day="0" onclick="selectDay(0)"><span>周日</span></button>
+        </div>
+        <div class="depart-bar hidden" id="departBar">
+            <span class="depart-icon">⏰</span>
+            <span class="depart-text" id="departText"></span>
+        </div>
+        <div class="dest-card" id="destCard"></div>
+        <div class="weather-card" id="weatherCard">
+            <div class="weather-error" id="weatherError" style="display:none">⚠️ 天气获取失败</div>
+            <div id="weatherContent" style="display:none"></div>
+            <div class="quota-wrap" id="quotaWrap" style="display:none">
+                <span class="quota-label">API额度</span>
+                <div class="quota-bar"><div class="quota-fill" id="quotaFill"></div></div>
+                <span class="quota-num" id="quotaNum"></span>
+            </div>
+        </div>
+        <div class="progress-wrap" id="progressWrap">
+            <div class="progress-header">
+                <span class="progress-label" id="progressLabel">进度</span>
+                <span class="progress-pct" id="progressPct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="checklist" id="gymChecklist"></div>
+        <div class="checklist" id="gymLibChecklist"></div>
+        <div class="checklist" id="homeChecklist"></div>
+        <div class="checklist" id="gzLibChecklist"></div>
+        <div class="complete-msg" id="completeMsg">
+            <span class="big-icon">🎉</span>
+            <div class="msg">全部搞定！出发吧！</div>
+            <div class="msg-sub">今天也是元气满满的一天</div>
+        </div>
+        <button class="reset-btn" id="resetBtn" onclick="resetAll()">↻ 重新选择</button>
+        <button class="changelog-btn" onclick="openChangelog()">📋 更新日志</button>
+        <div class="timer-card" id="timerCard">
+            <div class="timer-label">⏱️ 14小时学习计时</div>
+            <div class="timer-yesterday" id="timerYesterday">昨日学习：--</div>
+            <div class="timer-display" id="timerDisplay">
+                <span class="timer-num" id="tH">14</span><span class="timer-sep">:</span>
+                <span class="timer-num" id="tM">00</span><span class="timer-sep">:</span>
+                <span class="timer-num" id="tS">00</span>
+            </div>
+            <div class="timer-progress"><div class="timer-progress-fill" id="timerProgress"></div></div>
+            <div class="timer-controls">
+                <button class="timer-btn primary" id="timerStartBtn" onclick="timerStart()">开始</button>
+                <button class="timer-btn" id="timerPauseBtn" onclick="timerPause()" disabled>暂停</button>
+            </div>
+            <div class="timer-status" id="timerStatus">准备就绪</div>
+            <div class="chart-card" id="chartCard">
+                <div class="chart-label">📊 近7天学习时长</div>
+                <div class="chart-bars" id="chartBars"></div>
+            </div>
+        </div>
+    </div>
+    <div class="cl-modal" id="clModal" onclick="if(event.target===this)closeChangelog()">
+        <div class="cl-panel">
+            <div class="cl-head">
+                <h2>📋 更新日志</h2>
+                <button class="cl-close" onclick="closeChangelog()">✕</button>
+            </div>
+            <div class="cl-body" id="clBody"></div>
+        </div>
+    </div>
+    <script>
+    (function(){
+        "use strict";
+        var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null;
+        var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
+        var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
+        var gymBg = 'radial-gradient(ellipse at 30% 20%, #3d1e2e 0%, #2a1230 30%, #1a0a1e 60%, #0f0814 100%)';
+        var libBg = 'radial-gradient(ellipse at 70% 30%, #0e2a4a 0%, #0a1e38 30%, #071528 60%, #040d1a 100%)';
+
+        function _bItem(icon, label, type) {
+            var attr = type === 'dev:tablet' ? ' data-dev="tablet"' : type === 'dev:tablet-charger' ? ' data-dev="tablet-charger"' : '';
+            return '<div class="item"' + attr + ' onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
+        }
+        function _bChecklist(els) {
+            var h = '';
+            els.forEach(function(e) {
+                var t = e[0];
+                if (t === 'tip') h += '<div class="tip ' + e[1] + '">' + e[2] + '</div>';
+                else if (t === 'power') {
+                    h += '<div class="section-title">🔋 设备电量</div>';
+                    h += '<div class="item" data-tabletpower-toggle onclick="toggleTablePower(this)"><div class="check">✓</div><span class="icon">🔋</span><span class="label">平板充满电？（没充满午回家学）</span></div>';
+                } else if (t === 'section') {
+                    h += '<div class="section-title">' + e[1] + '</div>';
+                    e[2].forEach(function(i) { h += _bItem(i[0], i[1], i[2]); });
+                } else if (t === 'rain') {
+                    h += '<div class="rain-toggle" id="rainToggle" onclick="toggleRain(this)"><div class="rain-check">✓</div><span class="rain-icon">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
+                    h += '<div class="item hidden" id="rainItem" onclick="toggle(this)"><div class="check">✓</div><span class="icon">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
+                }
+            });
+            return h;
+        }
+
+        var VERSIONS = [
+            {
+                ver: '2.0', date: '2026-07-23',
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新'],
+                schedule: {1:'lib',2:'lib',3:'gym',4:'lib',5:'lib',6:'gymLib',0:'lib'},
+                badges: {'3':'💪','6':'💪'},
+                dests: {
+                    gym:{cls:'gym-lib',text:'💪📚 上午健身房 + 下午东山口图书馆',sub:'两场活动的东西都要带齐'},
+                    gymLib:{cls:'gym-lib',text:'💪📚 9:00图书馆占位 → 9:30健身房 → 中午回图书馆',sub:'两场活动的东西都要带齐'},
+                    lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
+                },
+                lists:{
+                    gym:[
+                        ['tip','info','📱 先去附近麦当劳连WiFi签到，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
+                        ['tip','info','📚 周三广州市图书馆闭馆，下午去东山口图书馆'],
+                        ['section','💪 健身房专用',[['🎒','运动袋'],['👕','紧身衣'],['🩲','换洗内裤衣服'],['🧖','大毛巾'],['🩴','洞洞鞋'],['📲','手机（签到用的）']]],
+                        ['section','📚 东山口图书馆（下午）',[['💻','电脑'],['🔌','电脑充电线'],['🖱️','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🥤','水杯'],['💼','电脑背包'],['📖','英语一轮复习书']]]
+                    ],
+                    gymLib:[
+                        ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
+                        ['tip','info','📍 占座：北楼6楼上扶手电梯最里面最左边的位置最好'],
+                        ['section','💪 健身房专用',[['🎒','运动袋'],['👕','紧身衣'],['🩲','换洗内裤衣服'],['🧖','大毛巾'],['🩴','洞洞鞋'],['📲','手机（签到用的）']]],
+                        ['section','📚 广州市图书馆',[['💻','电脑'],['🔌','电脑充电线'],['🖱️','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🥤','水杯'],['💼','电脑背包'],['📖','英语一轮复习书']]]
+                    ],
+                    lib:[
+                        ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
+                        ['tip','info','📍 占座攻略：北楼6楼，上扶手电梯最里面最左边的位置最好'],
+                        ['tip','success','💻 电脑一般等几十分钟就能用，写英语一轮复习书过渡即可'],
+                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱️','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🥤','水杯'],['💼','电脑背包'],['📖','英语一轮复习书']]],
+                        ['rain']
+                    ]
+                }
+            },
+            {
+                ver: '1.0', date: '2026-07-22',
+                changes: ['初始版本','周一/四/日：广州市图书馆','周二/周五：在家学习','周三：上午健身房+下午东山口图书馆','周六：上午健身房+下午广州市图书馆'],
+                schedule: {1:'lib',2:'home',3:'gym',4:'lib',5:'home',6:'gymLib',0:'lib'},
+                badges: {'2':'🏠','5':'🏠','3':'💪','6':'💪'},
+                dests: {
+                    gym:{cls:'gym-lib',text:'💪📚 上午健身房 + 下午东山口图书馆',sub:'两场活动的东西都要带齐'},
+                    gymLib:{cls:'gym-lib',text:'💪📚 上午健身房 + 下午广州市图书馆',sub:'两场活动的东西都要带齐'},
+                    home:{cls:'home',text:'🏠 {day} · 在家学习',sub:'抢明天健身房免费票 · 早上跑5公里'},
+                    lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
+                },
+                lists:{
+                    gym:[['tip','danger','🚫 周三别带英语一轮复习书等重的东西！'],['tip','info','📱 先去附近麦当劳连WiFi签到'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧖','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🥤','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
+                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','info','📱 先去附近麦当劳连WiFi签到'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧖','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🥤','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
+                    lib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['power'],['section','📦 出门必带物品',[['💼','电脑背包'],['🥤','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🚌','羊城通'],['🔑','家里钥匙']]],['rain'],['section','📚 学习资料准备',[['⚛️','物理卷子一张 + 答案'],['🔢','数学卷子一张 + 答案'],['🧪','化学卷子一张 + 答案']]],['tip','success','📱 所有资料直接用平板打开飞书查看']],
+                    home:[['tip','success','🎯 今天在家学习，明天的健身房免费票就靠今天抢！'],['tip','warning','🏃 早上跑 5 公里！'],['tip','info','🏠 在家学习不用准备任何东西'],['section','✅ 今日任务',[['🏃','早上跑 5 公里'],['🎫','抢明天健身房免费票'],['📱','飞书资料提前下载']]]]
+                }
+            }
+        ];
+
+        function _elId(type) { return _EL_IDS[type] || 'gzLibChecklist'; }
+        function _resetRain() {
+            var rt = document.getElementById('rainToggle');
+            if (rt) { rt.style.display = 'none'; rt.classList.remove('active'); }
+            var ri = document.getElementById('rainItem');
+            if (ri) { ri.classList.add('hidden'); ri.classList.remove('checked'); }
+        }
+        function _initChecklists() {
+            Object.keys(VERSIONS[0].lists).forEach(function(k) {
+                var el = document.getElementById(_elId(k));
+                if (el) el.innerHTML = _bChecklist(VERSIONS[0].lists[k]);
+            });
+        }
+
+        var destCards = {};
+        Object.keys(VERSIONS[0].dests).forEach(function(k) { destCards[k] = VERSIONS[0].dests[k]; });
+        var scheduleMap = VERSIONS[0].schedule;
+
+        function updateDayBadges(badges) {
+            document.querySelectorAll('.day-btn').forEach(function(btn) {
+                var d = btn.dataset.day, span = btn.querySelector('span'), old = span.querySelector('.badge');
+                if (old) old.remove();
+                if (badges[d]) { var b = document.createElement('span'); b.className = 'badge'; b.textContent = badges[d]; span.appendChild(b); }
+            });
+        }
+        function restoreVersion(idx) {
+            var v = VERSIONS[idx]; if (!v) return;
+            scheduleMap = v.schedule; destCards = v.dests;
+            updateDayBadges(v.badges || {});
+            Object.keys(v.lists).forEach(function(k) { var el = document.getElementById(_elId(k)); if (el) el.innerHTML = _bChecklist(v.lists[k]); });
+            try { Object.keys(localStorage).filter(function(k){return k.startsWith('daystate_');}).forEach(function(k){localStorage.removeItem(k);}); } catch(e) {}
+            _prevDay = null; closeChangelog();
+            var btn = document.querySelector('.day-btn.active');
+            selectDay(btn ? parseInt(btn.dataset.day) : new Date().getDay());
+        }
+        function openChangelog() { document.getElementById('clModal').classList.add('open'); }
+        function closeChangelog() { document.getElementById('clModal').classList.remove('open'); }
+
+        // ═══ 计时器 ═══
+        var _T_TOTAL = 14*60*60, _T_KEY = 'timer_14h_state';
+        var _tRemain = _T_TOTAL, _tEnd = 0, _tId = null, _tToday = '', _tYesterday = 0;
+        function _todayStr() { var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+        function _fmtHM(sec) { sec = Math.max(0, sec); var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60); if (h>0&&m>0) return h+'小时'+m+'分'; if (h>0) return h+'小时'; return m+'分'; }
+        function _tPad(n) { return String(n).padStart(2,'0'); }
+        function _autoResetDay() {
+            var today = _todayStr();
+            if (_tToday === today) return false;
+            if (_tToday) _tYesterday = Math.max(0, _T_TOTAL - _tRemain);
+            _tRemain = _T_TOTAL; _tToday = today;
+            if (_tId) { clearInterval(_tId); _tId = null; }
+            _tEnd = 0;
+            document.getElementById('timerStartBtn').disabled = false;
+            document.getElementById('timerPauseBtn').disabled = true;
+            _renderYesterday(); return true;
+        }
+        function _renderYesterday() { var el = document.getElementById('timerYesterday'); if (el) el.textContent = '昨日学习：'+(_tYesterday>0?_fmtHM(_tYesterday):'0分钟'); }
+        function _tRender(sec) {
+            sec = Math.max(0, sec);
+            document.getElementById('tH').textContent = _tPad(Math.floor(sec/3600));
+            document.getElementById('tM').textContent = _tPad(Math.floor((sec%3600)/60));
+            document.getElementById('tS').textContent = _tPad(sec%60);
+            document.getElementById('timerProgress').style.width = ((sec/_T_TOTAL)*100).toFixed(1)+'%';
+            document.getElementById('timerDisplay').classList.toggle('done', sec<=0);
+            _renderYesterday();
+        }
+        function _tStatus(txt, cls) { var el = document.getElementById('timerStatus'); el.textContent = txt; el.className = 'timer-status'+(cls?' '+cls:''); }
+        function _tSave() { localStorage.setItem(_T_KEY, JSON.stringify({remaining:_tRemain,endTime:_tEnd,running:_tId!==null,today:_tToday,yesterday:_tYesterday})); }
+        function _tTick() {
+            if (_autoResetDay()) { _tRender(_tRemain); _tSave(); return; }
+            _tRemain = Math.ceil((_tEnd - Date.now())/1000);
+            if (_tRemain <= 0) { _tRemain=0; _tRender(0); clearInterval(_tId); _tId=null; document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=true; _tStatus('倒计时结束',''); _tSave(); return; }
+            _tRender(_tRemain); _tSave();
+        }
+        function timerStart() {
+            _autoResetDay(); if (_tRemain<=0) return;
+            _tEnd = Date.now()+_tRemain*1000; _tId = setInterval(_tTick, 250);
+            document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=false;
+            _tStatus('进行中...','running'); _tSave();
+        }
+        function timerPause() { if (!_tId) return; clearInterval(_tId); _tId=null; document.getElementById('timerStartBtn').disabled=false; document.getElementById('timerPauseBtn').disabled=true; _tStatus('已暂停','paused'); _tSave(); }
+
+        // ═══ 天气 ═══
+        var WX_ICONS = {'100':'☀️','101':'⛅','104':'☁️','150':'🌙','300':'🌦️','301':'🌧️','305':'🌧️','350':'🌧️','400':'❄️','500':'🌫️','900':'🔥'};
+        function wxIcon(code) { return WX_ICONS[code] || '🌤️'; }
+        function wxRainLevel(pct) { return pct>=60?'high':pct>=30?'mid':'low'; }
+        function fetchWeather() {
+            var card = document.getElementById('weatherCard'), err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
+            card.style.display = 'block'; err.style.display = 'none'; content.style.display = 'none';
+            try {
+                var base = 'https://p55xmdkfrf.re.qweatherapi.com', auth = 'id=TJGUJ7PC7W&key='+(localStorage.getItem('wx_api_key')||'2a7e3fb132e443ac965e50b001317f5f'), loc = 'location=113.32,23.13';
+                Promise.all([fetch(base+'/v7/weather/3d?'+loc+'&'+auth), fetch(base+'/v7/weather/24h?'+loc+'&'+auth)])
+                    .then(function(r){return Promise.all([r[0].json(),r[1].json()]);})
+                    .then(function(d){
+                        if (d[0].code!=='200'||d[1].code!=='200') throw new Error('API error');
+                        wxCache = {daily:d[0].daily, hourly:d[1].hourly}; quotaAdd(2); quotaRender(); renderWeather();
+                    })
+                    .catch(function(){ wxCache = null; err.style.display = 'block'; content.style.display = 'none'; });
+            } catch(e) { wxCache = null; err.style.display = 'block'; content.style.display = 'none'; }
+        }
+        function renderWeather() {
+            var err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
+            if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; return; }
+            var day = wxCache.daily[wxSelectedDayIdx];
+            if (!day) { err.textContent = '📋 预报只覆盖未来3天'; err.style.display = 'block'; content.style.display = 'none'; return; }
+            err.style.display = 'none'; content.style.display = 'block';
+            var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
+            var html = '<div class="wx-overview"><span class="wx-icon-big">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range">'+day.tempMin+'° ~ '+day.tempMax+'°C</div><div class="wx-desc">'+day.textDay+' → '+day.textNight+'</div></div></div>';
+            html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+day.windDirDay+' '+day.windScaleDay+'级</span></div>';
+            var tips = [];
+            if (hi>=36) tips.push('<div class="wx-tip hot">🥵 最高 '+hi+'°C 高温！多带水</div>');
+            else if (hi>=33) tips.push('<div class="wx-tip hot">🌡️ 最高 '+hi+'°C，比较热</div>');
+            if (lo<=8) tips.push('<div class="wx-tip cold">🥶 最低 '+lo+'°C，加件外套</div>');
+            if (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight)) tips.push('<div class="wx-tip rain">🩴 今天有雨，穿洞洞鞋！带伞</div>');
+            if (tips.length===0) tips.push('<div class="wx-tip nice">👌 今天天气不错</div>');
+            html += tips.join('');
+            content.innerHTML = html;
+        }
+
+        // ═══ 额度 ═══
+        function quotaGet() { try { var d = JSON.parse(localStorage.getItem('wx_quota')); if (!d||d.month!==new Date().getMonth()) return {month:new Date().getMonth(),count:0}; return d; } catch(e) { return {month:new Date().getMonth(),count:0}; } }
+        function quotaAdd(n) { var d = quotaGet(); d.count += n; localStorage.setItem('wx_quota', JSON.stringify(d)); return d; }
+        function quotaRender() {
+            var d = quotaGet(), used = d.count, pct = Math.min((used/50000)*100,100), ratio = used/50000;
+            var fill = document.getElementById('quotaFill'), num = document.getElementById('quotaNum'), wrap = document.getElementById('quotaWrap');
+            wrap.style.display = 'flex'; fill.style.width = pct+'%';
+            fill.className = 'quota-fill'+(ratio>=0.8?' high':ratio>=0.3?' mid':'');
+            num.textContent = used>=10000 ? (used/10000).toFixed(1)+'万/5万' : used+'/5万';
+            num.className = 'quota-num'+(ratio>=0.8?' high':ratio>=0.3?' mid':' ok');
+        }
+
+        // ═══ 学习图表 ═══
+        var _HIST_KEY = 'study_history';
+        function _getHistory() { try { var d = JSON.parse(localStorage.getItem(_HIST_KEY)); return d&&Array.isArray(d)?d:[]; } catch(e) { return []; } }
+        function _saveHistory(h) { try { localStorage.setItem(_HIST_KEY, JSON.stringify(h)); } catch(e) {} }
+        function _recordTodayStudy(sec) {
+            if (sec<=0) return;
+            var today = _todayStr(), hist = _getHistory(), ex = hist.find(function(x){return x.date===today;});
+            if (ex) ex.sec = Math.max(ex.sec, sec); else hist.push({date:today,sec:sec});
+            hist.sort(function(a,b){return a.date.localeCompare(b.date);});
+            if (hist.length>30) hist = hist.slice(-30);
+            _saveHistory(hist);
+        }
+        function _renderChart() {
+            var el = document.getElementById('chartBars'); if (!el) return;
+            var hist = _getHistory(), today = _todayStr(), days = [], d = new Date();
+            for (var i=6;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});days.push({date:k,sec:e?e.sec:0,isToday:k===today}); }
+            var maxSec = Math.max.apply(null, days.map(function(x){return x.sec;}).concat([1]));
+            var maxD = maxSec>14*3600?maxSec:14*3600, h = '';
+            days.forEach(function(day){var p=day.sec>0?(day.sec/maxD)*100:1;h+='<div class="chart-bar-wrap"><div class="chart-bar'+(day.isToday?' today':'')+'" style="height:'+p+'%"><div class="chart-tooltip">'+(day.sec/3600).toFixed(1)+'h</div></div><div class="chart-bar-label">'+day.date.slice(5)+'</div></div>';});
+            el.innerHTML = h;
+        }
+
+        // ═══ 更新日志 ═══
+        function renderChangelog() {
+            var body = document.getElementById('clBody');
+            body.innerHTML = VERSIONS.map(function(v,i){
+                return '<div class="ver-card'+(i===0?' current':'')+'"><div class="ver-top"><span class="ver-tag">v'+v.ver+'</span><span class="ver-date">'+v.date+'</span>'+(i===0?'<span class="ver-now">当前</span>':'')+'</div><ul class="ver-changes">'+v.changes.map(function(c){return '<li>'+c+'</li>';}).join('')+'</ul>'+(i>0?'<button class="ver-restore" onclick="restoreVersion('+i+')">↺ 恢复到此版本</button>':'')+'</div>';
+            }).join('');
+        }
+
+        // ═══ 核心交互 ═══
+        function selectDay(day) {
+            document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active');});
+            document.querySelector('[data-day="'+day+'"]').classList.add('active');
+            var dest = document.getElementById('destCard'), bgImg = document.getElementById('bgImage');
+            document.querySelectorAll('.checklist').forEach(function(el){el.classList.remove('visible');el.style.display='none';});
+            _resetRain();
+            var type = scheduleMap[day]||'lib', isGym = (type==='gym'||type==='gymLib');
+            bgImg.style.backgroundImage = isGym?gymBg:libBg;
+            bgImg.classList.add('visible');
+            var cfg = destCards[type]||destCards.lib, title = cfg.text.replace('{day}',DAY_NAMES[day]||'');
+            dest.className = 'dest-card '+cfg.cls;
+            dest.innerHTML = cfg.sub?title+'<small>'+cfg.sub+'</small>':title;
+            dest.style.display = 'block';
+            var cl = document.getElementById(_elId(type));
+            if (cl) { cl.style.display='block'; cl.classList.add('visible'); }
+            cur = cl;
+            if (type==='lib') { var rt=document.getElementById('rainToggle'); if(rt) rt.style.display='flex'; }
+            document.getElementById('progressWrap').style.display='block';
+            document.getElementById('resetBtn').style.display='block';
+            document.getElementById('completeMsg').style.display='none';
+            if (_prevDay!==null&&_prevDay!==day) { var t=scheduleMap[_prevDay],el=document.getElementById(_EL_IDS[t]);if(el){var s=[];el.querySelectorAll('.item').forEach(function(it){s.push(it.classList.contains('checked'));});try{localStorage.setItem('daystate_'+_prevDay,JSON.stringify(s));}catch(e){}} }
+            if (_prevDay===null||_prevDay!==day) { var raw;try{raw=localStorage.getItem('daystate_'+day);}catch(e){raw=null;}if(raw){var st;try{st=JSON.parse(raw);}catch(e){st=null;}if(Array.isArray(st)){var items=el?el.querySelectorAll('.item'):[];if(items.length){var el2=document.getElementById(_EL_IDS[type]);if(el2){var its=el2.querySelectorAll('.item');its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});}}}} }
+            _prevDay = day;
+            var td = new Date().getDay(), off = ((day-td)%7+7)%7;
+            wxSelectedDayIdx = off;
+            renderWeather(); updateProgress();
+        }
+        function toggle(el) { el.classList.toggle('checked'); updateProgress(); }
+        function toggleRain(t) { t.classList.toggle('active'); var ri=document.getElementById('rainItem'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); }
+        function updateProgress() {
+            if (!cur) return;
+            var all=cur.querySelectorAll('.item:not(.hidden)'),done=cur.querySelectorAll('.item.checked:not(.hidden)');
+            var total=all.length,count=done.length,pct=total>0?Math.round((count/total)*100):0;
+            document.getElementById('progressFill').style.width=pct+'%';
+            document.getElementById('progressPct').textContent=pct+'%';
+            document.getElementById('progressLabel').textContent=count+' / '+total;
+            var cm=document.getElementById('completeMsg');
+            if(pct===100&&total>0)cm.style.display='block';else cm.style.display='none';
+        }
+        function resetAll() {
+            document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active');});
+            document.getElementById('destCard').style.display='none';
+            document.querySelectorAll('.checklist').forEach(function(el){el.style.display='none';el.classList.remove('visible');});
+            document.getElementById('progressWrap').style.display='none';
+            document.getElementById('completeMsg').style.display='none';
+            document.getElementById('resetBtn').style.display='none';
+            document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
+            _resetRain(); document.getElementById('bgImage').classList.remove('visible');
+            if(_prevDay!==null){try{localStorage.removeItem('daystate_'+_prevDay);}catch(e){}}
+            _prevDay=null; cur=null;
+        }
+        function toggleTablePower(el) {
+            el.classList.toggle('checked');
+            var powered=el.classList.contains('checked'),list=el.closest('.checklist');
+            if(!list)return;
+            var tablet=list.querySelector('[data-dev="tablet"]'),charger=list.querySelector('[data-dev="tablet-charger"]');
+            var activeBtn=document.querySelector('.day-btn.active');
+            var selDay=activeBtn?parseInt(activeBtn.dataset.day):new Date().getDay();
+            var isGym=(scheduleMap[selDay]==='gym'||scheduleMap[selDay]==='gymLib');
+            var warn=list.querySelector('[data-tabletpower-warn]');
+            if(!warn){warn=document.createElement('div');warn.setAttribute('data-tabletpower-warn','');warn.className='tip warning';el.parentNode.insertBefore(warn,el.nextSibling);}
+            if(powered){warn.style.display='none';if(tablet){tablet.querySelector('.icon').textContent='📱';tablet.querySelector('.label').textContent='平板';tablet.style.display='';}if(charger){charger.querySelector('.label').textContent='平板充电器';charger.style.display='';}}
+            else{warn.style.display='';warn.textContent=isGym?'🚫 平板没电 → 下午回家学！':'💻 平板没电 → 改带电脑！';if(tablet)tablet.style.display='none';if(charger)charger.style.display='none';}
+            updateProgress();
+        }
+
+        // ═══ 初始化 ═══
+        _initChecklists();
+        selectDay(new Date().getDay());
+        fetchWeather();
+        setInterval(fetchWeather, 30*60*1000);
+        quotaRender();
+        renderChangelog();
+
+        // 恢复计时器
+        (function(){
+            _tToday = _todayStr();
+            var s = localStorage.getItem(_T_KEY);
+            if (!s) { _renderYesterday(); return; }
+            try {
+                var st = JSON.parse(s);
+                if (st.today && st.today !== _tToday) {
+                    _tYesterday = Math.max(0, _T_TOTAL - (st.remaining!=null?st.remaining:_T_TOTAL));
+                    _tRemain = _T_TOTAL; _tRender(_tRemain); _tStatus('准备就绪','');
+                } else {
+                    _tYesterday = st.yesterday||0; _tRemain = st.remaining>0?st.remaining:_T_TOTAL; _tRender(_tRemain);
+                    if (st.running && st.endTime) {
+                        var left = Math.ceil((st.endTime-Date.now())/1000);
+                        if (left>0) { _tRemain=left; _tRender(left); timerStart(); _tStatus('继续运行中...','running'); }
+                        else { _tRemain=0; _tRender(0); document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=true; _tStatus('倒计时已结束',''); localStorage.removeItem(_T_KEY); }
+                    } else if (_tRemain < _T_TOTAL) { _tStatus('已暂停（恢复）','paused'); }
+                }
+            } catch(e) { _tRender(_T_TOTAL); }
+        })();
+
+        var _origTSave = _tSave;
+        _tSave = function() { _origTSave(); var studied=_T_TOTAL-_tRemain; if(studied>0) _recordTodayStudy(studied); _renderChart(); };
+        _renderChart();
+
+        // 暴露给 HTML onclick 使用的全局函数
+        window.selectDay = selectDay;
+        window.toggle = toggle;
+        window.toggleRain = toggleRain;
+        window.resetAll = resetAll;
+        window.openChangelog = openChangelog;
+        window.closeChangelog = closeChangelog;
+        window.restoreVersion = restoreVersion;
+        window.timerStart = timerStart;
+        window.timerPause = timerPause;
+        window.toggleTablePower = toggleTablePower;
+    })();
+    </script>
+</body>
+</html>
