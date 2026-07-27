@@ -630,7 +630,7 @@
 
         // ═══ StepFun TTS 语音通知 ═══
         var _stepfunAudioCache = {};
-        var _stepfunKey = localStorage.getItem('stepfun_api_key') || '';
+        var _stepfunKey = localStorage.getItem('stepfun_api_key') || '1axygKx7VXCdVIpSQvgOxzyUdHrVgNj5cA51MNszdyIdulgbbneik9rmTe8sQdxF1';
         function _stepfunTTS(text, voice, callback) {
             if (!_stepfunKey) { callback(null); return; }
             var cacheKey = text + '_' + (voice || 'cixingnansheng');
@@ -705,7 +705,7 @@
             if (hist.length>30) hist = hist.slice(-30);
             _saveHistory(hist);
         }
-        function _fmtHM(sec) { sec = Math.max(0, sec); var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60); if (h>0&&m>0) return h+'h'+m+'m'; if (h>0) return h+'h'; return m+'m'; }
+        // 删除重复定义的 _fmtHM，保留中文版（L478）
         function _renderChart() {
             var el = document.getElementById('chartBars'); if (!el) return;
             var hist = _getHistory(), today = _todayStr();
@@ -813,6 +813,10 @@
             if (_tId) { clearInterval(_tId); _tId = null; }
             if (_wxTimer) { clearTimeout(_wxTimer); _wxTimer = null; }
             if (_chartThrottle) { clearTimeout(_chartThrottle); _chartThrottle = null; }
+            // 重置天气状态
+            _wxUsingBackup = false; _wxFailCount = 0;
+            // 重置 StepFun TTS
+            _stepfunKey = ''; try { localStorage.removeItem('stepfun_api_key'); } catch(e) {}
             // 清 localStorage 中本应用的所有 key
             ['daystate_0','daystate_1','daystate_2','daystate_3','daystate_4','daystate_5','daystate_6',
              'timer_14h_state','study_history','wx_quota','wx_api_key'].forEach(function(k){ try{localStorage.removeItem(k);}catch(e){} });

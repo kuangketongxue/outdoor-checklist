@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v2.0.4-a78bfa?style=flat-square" alt="版本">
+  <img src="https://img.shields.io/badge/版本-v2.0.5-a78bfa?style=flat-square" alt="版本">
   <img src="https://img.shields.io/badge/技术栈-纯HTML/CSS/JS-22d3ee?style=flat-square" alt="技术栈">
   <img src="https://img.shields.io/badge/零依赖-无构建工具-34d399?style=flat-square" alt="零依赖">
   <img src="https://img.shields.io/badge/数据存储-localStorage-fbbf24?style=flat-square" alt="数据存储">
@@ -27,11 +27,12 @@
 | 功能 | 说明 |
 |------|------|
 | **📅 周计划切换** | 7 个按钮对应周一到周日，每天显示不同日程和物品清单 |
-| **🌤️ 实时天气** | 和风天气 API（广州天河），含温度/湿度/逐小时降水预报 |
+| **🌤️ 实时天气** | 和风天气 API（广州天河），含温度/湿度/逐小时降水预报，主域名失败自动切换备用 |
 | **☔ 暴雨提醒** | 检测到下雨时自动提示穿洞洞鞋、带伞 |
 | **✅ 可交互清单** | 每个物品可打勾，实时进度条，全部完成显示庆祝 |
-| **⏱️ 14h 学习计时** | 开始/暂停/重置，每日自动重置，跨天保留昨日学习时长 |
-| **📊 学习图表** | 近 7 天柱状图，Y 轴标注 0h/7h/14h 刻度 |
+| **⏱️ 14h 学习计时** | 开始/暂停/重置，每日自动重置，跨天保留昨日学习时长，支持手动补录 |
+| **📊 学习图表** | 周/日/月三种视图，月视图为 GitHub 风格热力图，含统计摘要 |
+| **🔊 语音通知** | 支持 StepFun TTS 语音播报（可配置 API Key） |
 | **🔄 版本管理** | 内置 v1.0/v2.0 两套日程方案，可一键切换 |
 
 <p align="center">
