@@ -302,6 +302,7 @@
                 <span class="quota-num" id="quotaNum"></span>
                 <span class="wx-key-set" id="wxKeySet" title="设置自定义 API Key">⚙️</span>
                 <span class="wx-key-set" id="wxTTSSet" title="设置 StepFun 语音">🔊</span>
+                <span class="wx-key-set" id="wxRefresh" title="刷新天气">🔄</span>
             </div>
         </div>
         <div class="progress-wrap" id="progressWrap">
@@ -524,9 +525,10 @@
         var WX_ICONS = {'100':'☀️','101':'⛅','104':'☁️','150':'🌙','300':'🌦️','301':'🌧️','305':'🌧️','350':'🌧️','400':'❄️','500':'🌫️','900':'🔥'};
         function wxIcon(code) { return WX_ICONS[code] || '🌤️'; }
         var WX_BASE = 'https://p55xmdkfrf.re.qweatherapi.com';
+        var WX_BACKUP_BASE = 'https://devapi.qweather.com';  // 备用官方域名
         var WX_AUTH = 'id=TJGUJ7PC7W&key=' + (localStorage.getItem('wx_api_key') || '2a7e3fb132e443ac965e50b001317f5f');
         var WX_LOC = 'location=113.32,23.13';
-        var _wxFailCount = 0, _wxTimer = null;
+        var _wxFailCount = 0, _wxTimer = null, _wxUsingBackup = false;
         var WX_INTERVAL_BASE = 30*60*1000;  // 正常 30 分钟
         var WX_INTERVAL_MAX = 4*60*60*1000; // 失败后最长 4 小时
         function _wxScheduleNext() {
@@ -534,19 +536,43 @@
             var delay = Math.min(WX_INTERVAL_BASE * Math.pow(2, _wxFailCount), WX_INTERVAL_MAX);
             _wxTimer = setTimeout(function() { fetchWeather(); }, delay);
         }
+        function _wxTestConnection(callback) {
+            var url = WX_BASE + '/v7/weather/now?' + WX_LOC + '&' + WX_AUTH;
+            fetch(url, { method: 'GET' })
+                .then(function(r) { callback(r.ok, 'custom'); })
+                .catch(function() {
+                    // 主域名失败，测试备用
+                    fetch(WX_BACKUP_BASE + '/v7/weather/now?' + WX_LOC + '&' + WX_AUTH)
+                        .then(function(r) { callback(r.ok, 'backup'); })
+                        .catch(function() { callback(false, 'both'); });
+                });
+        }
         function fetchWeather() {
             var card = document.getElementById('weatherCard'), err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
             card.style.display = 'block'; err.style.display = 'none'; content.style.display = 'none';
-            Promise.all([fetch(WX_BASE + '/v7/weather/3d?' + WX_LOC + '&' + WX_AUTH), fetch(WX_BASE + '/v7/weather/24h?' + WX_LOC + '&' + WX_AUTH)])
+            var base = _wxUsingBackup ? WX_BACKUP_BASE : WX_BASE;
+            Promise.all([fetch(base + '/v7/weather/3d?' + WX_LOC + '&' + WX_AUTH), fetch(base + '/v7/weather/24h?' + WX_LOC + '&' + WX_AUTH)])
                 .then(function(r) { if (!r[0].ok || !r[1].ok) throw new Error('HTTP ' + r[0].status + '/' + r[1].status); return Promise.all([r[0].json(), r[1].json()]); })
                 .then(function(d) {
-                    if (d[0].code !== '200' || d[1].code !== '200') throw new Error(d[0].code + '/' + d[1].code);
+                    if (d[0].code !== '200' || d[1].code !== '200') throw new Error('API错误: ' + d[0].code + '/' + d[1].code);
                     wxCache = { daily: d[0].daily, hourly: d[1].hourly };
-                    _wxFailCount = 0;  // 成功重置计数
+                    _wxFailCount = 0;
                     _wxScheduleNext();
                     quotaAdd(2); quotaRender(); renderWeather();
                 })
-                .catch(function(e) { wxCache = null; _wxFailCount++; _wxScheduleNext(); err.textContent = '⚠️ 天气获取失败: ' + (e && e.message || ''); err.style.display = 'block'; content.style.display = 'none'; });
+                .catch(function(e) {
+                    // 主域名失败，尝试备用
+                    if (!_wxUsingBackup) {
+                        _wxUsingBackup = true;
+                        _wxScheduleNext();
+                        return;
+                    }
+                    wxCache = null; _wxFailCount++; _wxScheduleNext();
+                    var msg = '⚠️ 天气获取失败';
+                    if (e && e.message) msg += ': ' + e.message;
+                    if (_wxFailCount >= 2) msg += ' <button class="manual-entry-btn" onclick="_wxTestConnection(function(ok,src){alert(ok?\'' + (_wxUsingBackup?'备用':'主') + '域名连接正常\":\"两个域名都无法连接，请检查网络或API Key\")})" style="font-size:0.65rem;">诊断</button>';
+                    err.innerHTML = msg; err.style.display = 'block'; content.style.display = 'none';
+                });
         }
         function renderWeather() {
             var err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
@@ -865,6 +891,14 @@
                     _setStepfunKey();
                 });
             }
+            var refreshBtn = document.getElementById('wxRefresh');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function() {
+                    _wxFailCount = 0;
+                    _wxUsingBackup = false;
+                    fetchWeather();
+                });
+            }
         })();
 
         // 恢复计时器
@@ -926,6 +960,7 @@
         window._beep = _beep;
         window._notify = _notify;
         window._setStepfunKey = _setStepfunKey;
+        window._wxTestConnection = _wxTestConnection;
     })();
     </script>
 </body>
