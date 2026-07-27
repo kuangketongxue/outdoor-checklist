@@ -69,7 +69,9 @@ python -m http.server 8080
 ├── CLAUDE.md           # 项目规范与开发日志
 ├── assets/
 │   ├── gym.jpg         # 健身房背景图（3840×2560）
-│   └── library.jpg     # 图书馆背景图（3840×2252）
+│   ├── library.jpg     # 图书馆背景图（3840×2252）
+│   ├── hero.svg        # README 首图
+│   └── screenshot.png  # 应用截图
 ├── docs/
 │   ├── CHANGELOG.md    # 更新日志
 │   └── self-improve.md # 开发教训记录
