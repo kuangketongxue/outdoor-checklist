@@ -96,8 +96,13 @@ outdoor-checklist/
 ### 修复
 - **计时器 `_tSave` 节流** — 图表渲染从 4次/秒降到最多 1次/5秒，暂停/结束/切日时立即刷新
 - **跨零时学习进度丢失** — `_autoResetDay` 切日时先 `_recordTodayStudy` 记录当天已学时间
+- **跨日恢复丢失记录** — 计时器恢复逻辑跨日时也调用 `_recordTodayStudy`，避免图表丢数据
 - **天气 API 指数退避** — 失败后重试间隔 30min→1h→2h→4h（上限），成功重置；使用 setTimeout 避免请求重叠
 - **天气双定时器** — 删除遗留的 `setInterval`，只保留 `_wxScheduleNext` 单一调度
+- **v1.0 `.dest-card.home` 无样式** — 补充 amber 色样式
+- **v1.0 `.tip.danger` 无样式** — 补充 red 色样式
+- **depart-bar 死代码** — 删除 HTML/CSS 中未使用的出发倒计时条
+- **clearAllData 未清理定时器** — 补充清理 `_wxTimer` 和 `_chartThrottle`
 
 ### 重构
 - **`selectDay` 拆分** — 提取 `_savePrevDayState` / `_restoreDayState` / `_showDestCard` 三个子函数

@@ -98,6 +98,7 @@
         .dest-card.gym { background: rgba(244,63,94,0.08); border-color: rgba(244,63,94,0.25); color: var(--accent-gym); }
         .dest-card.gym-lib { background: rgba(217,70,239,0.08); border-color: rgba(217,70,239,0.25); color: var(--accent-gym-lib); }
         .dest-card.library { background: rgba(6,182,212,0.08); border-color: rgba(6,182,212,0.25); color: var(--accent-library); }
+        .dest-card.home { background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.25); color: var(--accent-amber); }
         .dest-card small { display: block; font-size: 0.78rem; font-weight: 500; opacity: 0.7; margin-top: 4px; }
         .weather-card {
             display: none; padding: 16px; margin-bottom: 16px; border-radius: var(--radius-md);
@@ -155,6 +156,7 @@
         .tip.info { background: rgba(59,130,246,0.06); border-color: var(--accent-blue); color: #93bbfd; }
         .tip.warning { background: rgba(251,191,36,0.06); border-color: var(--accent-amber); color: #fcd579; }
         .tip.success { background: rgba(52,211,153,0.06); border-color: var(--accent-green); color: #6ee7b7; }
+        .tip.danger { background: rgba(239,68,68,0.06); border-color: var(--accent-red); color: #f87171; }
         .item {
             display: flex; align-items: center; padding: 13px 16px; margin-bottom: 6px;
             background: var(--bg-item); border: 1.5px solid var(--border-item);
@@ -204,14 +206,6 @@
             cursor: pointer; transition: all 0.2s;
         }
         .reset-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-purple); color: var(--text-primary); transform: translateY(-1px); }
-        .depart-bar {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 12px 16px; margin-bottom: 16px; border-radius: var(--radius-sm);
-            background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.2); animation: slideUp 0.35s ease;
-        }
-        .depart-bar.hidden { display: none !important; }
-        .depart-bar .depart-icon { font-size: 1.2rem; }
-        .depart-bar .depart-text { font-size: 0.88rem; font-weight: 600; color: var(--accent-amber); }
         .depart-bar.urgent .depart-text { color: var(--accent-red); }
         .timer-card {
             margin-top: 20px; padding: 20px; border-radius: var(--radius-md);
@@ -276,10 +270,6 @@
             <button class="day-btn" data-day="5" onclick="selectDay(5)"><span>周五</span></button>
             <button class="day-btn" data-day="6" onclick="selectDay(6)"><span>周六<span class="badge">💪</span></span></button>
             <button class="day-btn" data-day="0" onclick="selectDay(0)"><span>周日</span></button>
-        </div>
-        <div class="depart-bar hidden" id="departBar">
-            <span class="depart-icon">⏰</span>
-            <span class="depart-text" id="departText"></span>
         </div>
         <div class="dest-card" id="destCard"></div>
         <div class="weather-card" id="weatherCard">
@@ -673,6 +663,8 @@
             if (!confirm('确定要清除全部数据？包括勾选记录、计时器状态和学习历史。此操作不可恢复。')) return;
             // 清计时器
             if (_tId) { clearInterval(_tId); _tId = null; }
+            if (_wxTimer) { clearTimeout(_wxTimer); _wxTimer = null; }
+            if (_chartThrottle) { clearTimeout(_chartThrottle); _chartThrottle = null; }
             // 清 localStorage 中本应用的所有 key
             ['daystate_0','daystate_1','daystate_2','daystate_3','daystate_4','daystate_5','daystate_6',
              'timer_14h_state','study_history','wx_quota','wx_api_key'].forEach(function(k){ try{localStorage.removeItem(k);}catch(e){} });
@@ -755,6 +747,8 @@
             try {
                 var st = JSON.parse(s);
                 if (st.today && st.today !== _tToday) {
+                    // 跨日时先记录前一天的学习时间，避免图表丢数据
+                    _recordTodayStudy(_T_TOTAL - (st.remaining!=null?st.remaining:_T_TOTAL), st.today);
                     _tYesterday = Math.max(0, _T_TOTAL - (st.remaining!=null?st.remaining:_T_TOTAL));
                     _tRemain = _T_TOTAL; _tRender(_tRemain); _tStatus('准备就绪','');
                 } else {
