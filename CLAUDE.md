@@ -91,6 +91,24 @@ outdoor-checklist/
 
 # 更新日志
 
+## v2.0.5 (2026-07-27)
+
+### 修复
+- **计时器 `_tSave` 节流** — 图表渲染从 4次/秒降到最多 1次/5秒，暂停/结束/切日时立即刷新
+- **跨零时学习进度丢失** — `_autoResetDay` 切日时先 `_recordTodayStudy` 记录当天已学时间
+- **天气 API 指数退避** — 失败后重试间隔 30min→1h→2h→4h（上限），成功重置；使用 setTimeout 避免请求重叠
+- **天气双定时器** — 删除遗留的 `setInterval`，只保留 `_wxScheduleNext` 单一调度
+
+### 重构
+- **`selectDay` 拆分** — 提取 `_savePrevDayState` / `_restoreDayState` / `_showDestCard` 三个子函数
+- **提取 `_forceFlush()`** — 消除 3 处重复的 clear+flush 代码
+- **`DAY_ORDER` 接入使用** — 消除 `renderWeather` 中的内联数组字面量
+
+### 新增
+- **自动化测试** — `tests/test.js`（16 个测试，覆盖语法/结构/DOM/核心功能/数据持久化/天气）
+- **清除全部数据按钮** — 一键清除勾选记录、计时器状态、学习历史
+- **API Key 设置入口** — 天气卡片 ⚙️ 按钮可输入自定义和风天气 Key
+
 ## v2.0.4 (2026-07-26)
 
 ### 修复

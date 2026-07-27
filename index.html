@@ -135,6 +135,8 @@
         .quota-num.ok { color: var(--text-muted); }
         .quota-num.mid { color: var(--accent-amber); }
         .quota-num.high { color: var(--accent-red); }
+        .wx-key-set { font-size: 0.7rem; cursor: pointer; margin-left: 4px; opacity: 0.5; transition: opacity 0.2s; }
+        .wx-key-set:hover { opacity: 1; }
         .progress-wrap { display: none; margin-bottom: 20px; animation: slideUp 0.3s ease; }
         .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
         .progress-label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
@@ -287,6 +289,7 @@
                 <span class="quota-label">API额度</span>
                 <div class="quota-bar"><div class="quota-fill" id="quotaFill"></div></div>
                 <span class="quota-num" id="quotaNum"></span>
+                <span class="wx-key-set" id="wxKeySet" title="设置自定义 API Key">⚙️</span>
             </div>
         </div>
         <div class="progress-wrap" id="progressWrap">
@@ -306,6 +309,7 @@
             <div class="msg-sub">今天也是元气满满的一天</div>
         </div>
         <button class="reset-btn" id="resetBtn" onclick="resetAll()">↻ 重新选择</button>
+        <button class="reset-btn" id="clearDataBtn" onclick="clearAllData()" style="margin-top:8px;border-color:rgba(239,68,68,0.3);color:#f87171;">🗑️ 清除全部数据</button>
         <div class="timer-card" id="timerCard">
             <div class="timer-label">⏱️ 14小时学习计时</div>
             <div class="timer-yesterday" id="timerYesterday">昨日学习：--</div>
@@ -331,6 +335,7 @@
         "use strict";
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
+        var DAY_ORDER = [1,2,3,4,5,6,0];  // 周一→周日顺序，用于 wxSelectedDayIdx 映射
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
         var gymBg = 'url(assets/gym.jpg)';
         var libBg = 'url(assets/library.jpg)';
@@ -456,7 +461,11 @@
         function _autoResetDay() {
             var today = _todayStr();
             if (_tToday === today) return false;
-            if (_tToday) _tYesterday = Math.max(0, _T_TOTAL - _tRemain);
+            // 跨零时前先记录当天已学时间，避免进度丢失
+            if (_tToday) {
+                _recordTodayStudy(_T_TOTAL - _tRemain, _tToday);
+                _tYesterday = Math.max(0, _T_TOTAL - _tRemain);
+            }
             _tRemain = _T_TOTAL; _tToday = today;
             if (_tId) { clearInterval(_tId); _tId = null; }
             _tEnd = 0;
@@ -479,9 +488,9 @@
         function _tStatus(txt, cls) { var el = document.getElementById('timerStatus'); el.textContent = txt; el.className = 'timer-status'+(cls?' '+cls:''); }
         function _tSave() { localStorage.setItem(_T_KEY, JSON.stringify({remaining:_tRemain,endTime:_tEnd,running:_tId!==null,today:_tToday,yesterday:_tYesterday})); }
         function _tTick() {
-            if (_autoResetDay()) { _tRender(_tRemain); _tSave(); return; }
+            if (_autoResetDay()) { _tRender(_tRemain); _origTSave(); _forceFlush(); return; }
             _tRemain = Math.ceil((_tEnd - Date.now())/1000);
-            if (_tRemain <= 0) { _tRemain=0; _tRender(0); clearInterval(_tId); _tId=null; document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=true; _tStatus('倒计时结束',''); _tSave(); return; }
+            if (_tRemain <= 0) { _tRemain=0; _tRender(0); clearInterval(_tId); _tId=null; document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=true; _tStatus('倒计时结束',''); _origTSave(); _forceFlush(); return; }
             _tRender(_tRemain); _tSave();
         }
         function timerStart() {
@@ -498,7 +507,14 @@
         var WX_BASE = 'https://p55xmdkfrf.re.qweatherapi.com';
         var WX_AUTH = 'id=TJGUJ7PC7W&key=' + (localStorage.getItem('wx_api_key') || '2a7e3fb132e443ac965e50b001317f5f');
         var WX_LOC = 'location=113.32,23.13';
-
+        var _wxFailCount = 0, _wxTimer = null;
+        var WX_INTERVAL_BASE = 30*60*1000;  // 正常 30 分钟
+        var WX_INTERVAL_MAX = 4*60*60*1000; // 失败后最长 4 小时
+        function _wxScheduleNext() {
+            if (_wxTimer) clearTimeout(_wxTimer);
+            var delay = Math.min(WX_INTERVAL_BASE * Math.pow(2, _wxFailCount), WX_INTERVAL_MAX);
+            _wxTimer = setTimeout(function() { fetchWeather(); }, delay);
+        }
         function fetchWeather() {
             var card = document.getElementById('weatherCard'), err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
             card.style.display = 'block'; err.style.display = 'none'; content.style.display = 'none';
@@ -507,9 +523,11 @@
                 .then(function(d) {
                     if (d[0].code !== '200' || d[1].code !== '200') throw new Error(d[0].code + '/' + d[1].code);
                     wxCache = { daily: d[0].daily, hourly: d[1].hourly };
+                    _wxFailCount = 0;  // 成功重置计数
+                    _wxScheduleNext();
                     quotaAdd(2); quotaRender(); renderWeather();
                 })
-                .catch(function(e) { wxCache = null; err.textContent = '⚠️ 天气获取失败: ' + (e && e.message || ''); err.style.display = 'block'; content.style.display = 'none'; });
+                .catch(function(e) { wxCache = null; _wxFailCount++; _wxScheduleNext(); err.textContent = '⚠️ 天气获取失败: ' + (e && e.message || ''); err.style.display = 'block'; content.style.display = 'none'; });
         }
         function renderWeather() {
             var err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
@@ -538,7 +556,7 @@
             }
 
             // 天气提示（用实际日期名称替代硬编码"今天"）
-            var dayName = DAY_NAMES[[1,2,3,4,5,6,0][wxSelectedDayIdx]] || '今天';
+            var dayName = DAY_NAMES[DAY_ORDER[wxSelectedDayIdx]] || '今天';
             var tips = [];
             if (hi>=36) tips.push('<div class="wx-tip hot">🥵 '+dayName+'最高 '+hi+'°C 高温！多带水</div>');
             else if (hi>=33) tips.push('<div class="wx-tip hot">🌡️ '+dayName+'最高 '+hi+'°C，比较热</div>');
@@ -565,9 +583,9 @@
         var _HIST_KEY = 'study_history';
         function _getHistory() { try { var d = JSON.parse(localStorage.getItem(_HIST_KEY)); return d&&Array.isArray(d)?d:[]; } catch(e) { return []; } }
         function _saveHistory(h) { try { localStorage.setItem(_HIST_KEY, JSON.stringify(h)); } catch(e) {} }
-        function _recordTodayStudy(sec) {
+        function _recordTodayStudy(sec, dateOverride) {
             if (sec<=0) return;
-            var today = _todayStr(), hist = _getHistory(), ex = hist.find(function(x){return x.date===today;});
+            var today = dateOverride || _todayStr(), hist = _getHistory(), ex = hist.find(function(x){return x.date===today;});
             if (ex) ex.sec = Math.max(ex.sec, sec); else hist.push({date:today,sec:sec});
             hist.sort(function(a,b){return a.date.localeCompare(b.date);});
             if (hist.length>30) hist = hist.slice(-30);
@@ -592,19 +610,39 @@
         }
 
         // ═══ 核心交互 ═══
-        function selectDay(day) {
-            document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active');});
-            document.querySelector('[data-day="'+day+'"]').classList.add('active');
-            var dest = document.getElementById('destCard'), bgImg = document.getElementById('bgImage');
-            document.querySelectorAll('.checklist').forEach(function(el){el.classList.remove('visible');el.style.display='none';});
-            _resetRain();
-            var type = scheduleMap[day]||'lib', isGym = (type==='gym'||type==='gymLib');
+        function _savePrevDayState() {
+            if (_prevDay===null) return;
+            var t=scheduleMap[_prevDay], el=document.getElementById(_EL_IDS[t]);
+            if(el){var s=[];el.querySelectorAll('.item').forEach(function(it){s.push(it.classList.contains('checked'));});try{localStorage.setItem('daystate_'+_prevDay,JSON.stringify(s));}catch(e){}}
+        }
+        function _restoreDayState(type, day) {
+            var raw;try{raw=localStorage.getItem('daystate_'+day);}catch(e){raw=null;}
+            if(!raw) return;
+            var st;try{st=JSON.parse(raw);}catch(e){st=null;}
+            if(!Array.isArray(st)) return;
+            var el=document.getElementById(_EL_IDS[type]);
+            if(!el) return;
+            var its=el.querySelectorAll('.item');
+            its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});
+        }
+        function _showDestCard(type, day) {
+            var isGym = (type==='gym'||type==='gymLib');
+            var bgImg=document.getElementById('bgImage');
             bgImg.style.backgroundImage = isGym?gymBg:libBg;
             bgImg.classList.add('visible');
             var cfg = destCards[type]||destCards.lib, title = cfg.text.replace('{day}',DAY_NAMES[day]||'');
+            var dest=document.getElementById('destCard');
             dest.className = 'dest-card '+cfg.cls;
             dest.innerHTML = cfg.sub?title+'<small>'+cfg.sub+'</small>':title;
             dest.style.display = 'block';
+        }
+        function selectDay(day) {
+            document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active');});
+            document.querySelector('[data-day="'+day+'"]').classList.add('active');
+            document.querySelectorAll('.checklist').forEach(function(el){el.classList.remove('visible');el.style.display='none';});
+            _resetRain();
+            var type = scheduleMap[day]||'lib';
+            _showDestCard(type, day);
             var cl = document.getElementById(_elId(type));
             if (cl) { cl.style.display='block'; cl.classList.add('visible'); }
             cur = cl;
@@ -612,8 +650,8 @@
             document.getElementById('progressWrap').style.display='block';
             document.getElementById('resetBtn').style.display='block';
             document.getElementById('completeMsg').style.display='none';
-            if (_prevDay!==null&&_prevDay!==day) { var t=scheduleMap[_prevDay],el=document.getElementById(_EL_IDS[t]);if(el){var s=[];el.querySelectorAll('.item').forEach(function(it){s.push(it.classList.contains('checked'));});try{localStorage.setItem('daystate_'+_prevDay,JSON.stringify(s));}catch(e){}} }
-            if (_prevDay===null||_prevDay!==day) { var raw;try{raw=localStorage.getItem('daystate_'+day);}catch(e){raw=null;}if(raw){var st;try{st=JSON.parse(raw);}catch(e){st=null;}if(Array.isArray(st)){var items=el?el.querySelectorAll('.item'):[];if(items.length){var el2=document.getElementById(_EL_IDS[type]);if(el2){var its=el2.querySelectorAll('.item');its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});}}}} }
+            _savePrevDayState();
+            _restoreDayState(type, day);
             _prevDay = day;
             var td = new Date().getDay(), off = ((day-td)%7+7)%7;
             wxSelectedDayIdx = off;
@@ -630,6 +668,26 @@
             document.getElementById('progressLabel').textContent=count+' / '+total;
             var cm=document.getElementById('completeMsg');
             if(pct===100&&total>0)cm.style.display='block';else cm.style.display='none';
+        }
+        function clearAllData() {
+            if (!confirm('确定要清除全部数据？包括勾选记录、计时器状态和学习历史。此操作不可恢复。')) return;
+            // 清计时器
+            if (_tId) { clearInterval(_tId); _tId = null; }
+            // 清 localStorage 中本应用的所有 key
+            ['daystate_0','daystate_1','daystate_2','daystate_3','daystate_4','daystate_5','daystate_6',
+             'timer_14h_state','study_history','wx_quota','wx_api_key'].forEach(function(k){ try{localStorage.removeItem(k);}catch(e){} });
+            // 重置计时器状态
+            _tRemain = _T_TOTAL; _tToday = _todayStr(); _tYesterday = 0; _tEnd = 0;
+            _renderYesterday(); _tRender(_T_TOTAL); _tStatus('准备就绪','');
+            document.getElementById('timerStartBtn').disabled=false;
+            document.getElementById('timerPauseBtn').disabled=true;
+            // 重置 UI
+            document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
+            _resetRain(); document.getElementById('bgImage').classList.remove('visible');
+            _prevDay=null; cur=null; _renderChart();
+            // 重新初始化
+            _initChecklists();
+            selectDay(new Date().getDay());
         }
         function resetAll() {
             document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active');});
@@ -664,9 +722,30 @@
         // 标记今天的按钮
         var todayBtn = document.querySelector('[data-day="'+new Date().getDay()+'"]');
         if (todayBtn) todayBtn.classList.add('today');
-        fetchWeather();
-        setInterval(fetchWeather, 30*60*1000);
+        fetchWeather();  // 首次获取，其内部 _wxScheduleNext 会自动调度下一次
         quotaRender();
+
+        // API Key 设置按钮
+        (function(){
+            var btn = document.getElementById('wxKeySet');
+            if (!btn) return;
+            btn.addEventListener('click', function() {
+                var cur = localStorage.getItem('wx_api_key') || '';
+                var input = prompt('输入自定义和风天气 API Key（留空恢复默认）:', cur);
+                if (input === null) return;
+                input = input.trim();
+                if (input) {
+                    localStorage.setItem('wx_api_key', input);
+                    alert('已保存自定义 Key，即将刷新天气。');
+                } else {
+                    localStorage.removeItem('wx_api_key');
+                    alert('已恢复默认 Key，即将刷新天气。');
+                }
+                // 重建 WX_AUTH 并刷新
+                WX_AUTH = 'id=TJGUJ7PC7W&key=' + (localStorage.getItem('wx_api_key') || '2a7e3fb132e443ac965e50b001317f5f');
+                fetchWeather();
+            });
+        })();
 
         // 恢复计时器
         (function(){
@@ -690,7 +769,24 @@
         })();
 
         var _origTSave = _tSave;
-        _tSave = function() { _origTSave(); var studied=_T_TOTAL-_tRemain; if(studied>0) _recordTodayStudy(studied); _renderChart(); };
+        var _chartThrottle = null;
+        function _flushStudyAndChart() {
+            var studied = _T_TOTAL - _tRemain;
+            if (studied > 0) _recordTodayStudy(studied);
+            _renderChart();
+        }
+        function _forceFlush() {
+            if (_chartThrottle) { clearTimeout(_chartThrottle); _chartThrottle = null; }
+            _flushStudyAndChart();
+        }
+        function _throttledFlush() {
+            if (_chartThrottle) return;
+            _chartThrottle = setTimeout(function() { _chartThrottle = null; _flushStudyAndChart(); }, 5000);
+        }
+        _tSave = function() { _origTSave(); _throttledFlush(); };
+        // 立即刷新图表的关键时机：暂停、结束、切日
+        var _origTimerPause = timerPause;
+        timerPause = function() { _origTimerPause(); _forceFlush(); };
         _renderChart();
 
         // 暴露给 HTML onclick 使用的全局函数
@@ -698,6 +794,7 @@
         window.toggle = toggle;
         window.toggleRain = toggleRain;
         window.resetAll = resetAll;
+        window.clearAllData = clearAllData;
         window.restoreVersion = restoreVersion;
         window.timerStart = timerStart;
         window.timerPause = timerPause;
