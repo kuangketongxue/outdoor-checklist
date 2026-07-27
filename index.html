@@ -301,6 +301,7 @@
                 <div class="quota-bar"><div class="quota-fill" id="quotaFill"></div></div>
                 <span class="quota-num" id="quotaNum"></span>
                 <span class="wx-key-set" id="wxKeySet" title="设置自定义 API Key">⚙️</span>
+                <span class="wx-key-set" id="wxTTSSet" title="设置 StepFun 语音">🔊</span>
             </div>
         </div>
         <div class="progress-wrap" id="progressWrap">
@@ -557,15 +558,19 @@
             var html = '<div class="wx-overview"><span class="wx-icon-big">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range">'+day.tempMin+'° ~ '+day.tempMax+'°C</div><div class="wx-desc">'+day.textDay+' → '+day.textNight+'</div></div></div>';
             html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+day.windDirDay+' '+day.windScaleDay+'级</span></div>';
 
-            // 未来6小时预报（仅今天，UTC过滤 + 本地时间显示）
+            // 未来6小时预报（仅今天，基于实际时间过滤）
             if (wxCache.hourly && wxCache.hourly.length > 0 && wxSelectedDayIdx === 0) {
-                var utcH = new Date().getUTCHours();
-                var futureHours = wxCache.hourly.filter(function(h) { return parseInt(h.fxTime.slice(11, 13)) >= utcH; }).sort(function(a,b){return a.fxTime.localeCompare(b.fxTime);}).slice(0, 6);
+                var now = new Date();
+                var futureHours = wxCache.hourly.filter(function(h) {
+                    // fxTime 格式: 2026-07-27T20:00+08:00，解析为本地时间
+                    var hTime = new Date(h.fxTime);
+                    return hTime > now;
+                }).slice(0, 6);
                 if (futureHours.length > 0) {
                     html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 未来6小时</div><div class="wx-hours">';
                     futureHours.forEach(function(h) {
-                        var utcHH = parseInt(h.fxTime.slice(11, 13));
-                        var localHH = (utcHH + 8) % 24;  // UTC → 北京时间
+                        var hTime = new Date(h.fxTime);
+                        var localHH = hTime.getHours();
                         var pop = parseInt(h.pop);
                         html += '<div class="wx-hour"><div class="wx-hour-time">'+localHH+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
                     });
@@ -597,8 +602,38 @@
             num.className = 'quota-num'+(ratio>=0.8?' high':ratio>=0.3?' mid':' ok');
         }
 
-        // ═══ 通知系统 ═══
+        // ═══ StepFun TTS 语音通知 ═══
+        var _stepfunAudioCache = {};
+        var _stepfunKey = localStorage.getItem('stepfun_api_key') || '';
+        function _stepfunTTS(text, voice, callback) {
+            if (!_stepfunKey) { callback(null); return; }
+            var cacheKey = text + '_' + (voice || 'cixingnansheng');
+            if (_stepfunAudioCache[cacheKey]) { callback(_stepfunAudioCache[cacheKey]); return; }
+            fetch('https://api.stepfun.com/step_plan/v1/audio/speech', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + _stepfunKey },
+                body: JSON.stringify({ model: 'stepaudio-2.5-tts', input: text, voice: voice || 'cixingnansheng', response_format: 'mp3' })
+            }).then(function(r) { return r.blob(); }).then(function(blob) {
+                var url = URL.createObjectURL(blob);
+                _stepfunAudioCache[cacheKey] = url;
+                callback(url);
+            }).catch(function() { callback(null); });
+        }
+        function _playStepfunSound(text, voice) {
+            _stepfunTTS(text, voice, function(url) {
+                if (url) { var a = new Audio(url); a.play().catch(function(){}); }
+            });
+        }
+        function _setStepfunKey() {
+            var k = prompt('输入 StepFun API Key（留空则使用默认提示音）:', _stepfunKey || '');
+            if (k === null) return;
+            k = k.trim();
+            if (k) { localStorage.setItem('stepfun_api_key', k); _stepfunKey = k; alert('已保存 StepFun API Key'); }
+            else { localStorage.removeItem('stepfun_api_key'); _stepfunKey = ''; alert('已清除，使用默认提示音'); }
+        }
         function _beep(duration, frequency, volume) {
+            // 优先使用 StepFun TTS，否则使用 Web Audio API
+            if (_stepfunKey) { _playStepfunSound('叮咚'); return; }
             try {
                 var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 var oscillator = audioCtx.createOscillator();
@@ -615,6 +650,7 @@
         function _notify(title, body) {
             if ('Notification' in window && Notification.permission === 'granted') {
                 new Notification(title, { body: body, icon: 'assets/screenshot.png' });
+                if (_stepfunKey) _playStepfunSound(title + '，' + body, 'linjiajiejie');
             }
         }
         function _vibrate(pattern) {
@@ -626,6 +662,7 @@
             }
         }
         function _playTimerEndSound() {
+            if (_stepfunKey) { _playStepfunSound('恭喜你，今日14小时学习目标已完成，辛苦了', 'linjiajiejie'); return; }
             _beep(300, 600, 0.3);
             setTimeout(function() { _beep(300, 800, 0.3); }, 350);
             setTimeout(function() { _beep(500, 1000, 0.3); }, 700);
@@ -822,6 +859,12 @@
                 WX_AUTH = 'id=TJGUJ7PC7W&key=' + (localStorage.getItem('wx_api_key') || '2a7e3fb132e443ac965e50b001317f5f');
                 fetchWeather();
             });
+            var ttsBtn = document.getElementById('wxTTSSet');
+            if (ttsBtn) {
+                ttsBtn.addEventListener('click', function() {
+                    _setStepfunKey();
+                });
+            }
         })();
 
         // 恢复计时器
@@ -882,6 +925,7 @@
         window._manualEntry = _manualEntry;
         window._beep = _beep;
         window._notify = _notify;
+        window._setStepfunKey = _setStepfunKey;
     })();
     </script>
 </body>
