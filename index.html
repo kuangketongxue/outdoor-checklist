@@ -244,6 +244,28 @@
         .chart-bar-label { position: absolute; bottom: -18px; font-size: 0.6rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
         .chart-bar .chart-tooltip { display: none; position: absolute; top: -28px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; font-size: 0.65rem; font-weight: 600; padding: 3px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 10; }
         .chart-bar:hover .chart-tooltip { display: block; }
+        .chart-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+        .chart-tab {
+            padding: 4px 12px; border: 1.5px solid var(--border-item); border-radius: 6px;
+            background: transparent; color: var(--text-secondary); font-size: 0.7rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; font-family: inherit;
+        }
+        .chart-tab.active { background: rgba(167,139,250,0.15); border-color: var(--accent-purple); color: var(--accent-purple); }
+        .heatmap { display: grid; grid-template-columns: repeat(53, 1fr); gap: 2px; max-height: 120px; overflow: hidden; }
+        .heatmap-cell { width: 100%; aspect-ratio: 1; border-radius: 2px; background: rgba(255,255,255,0.05); }
+        .heatmap-cell.l1 { background: rgba(52,211,153,0.2); }
+        .heatmap-cell.l2 { background: rgba(52,211,153,0.4); }
+        .heatmap-cell.l3 { background: rgba(52,211,153,0.6); }
+        .heatmap-cell.l4 { background: rgba(52,211,153,0.9); }
+        .stats-summary { display: flex; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+        .stat-item { flex: 1; min-width: 70px; text-align: center; padding: 8px 4px; background: rgba(255,255,255,0.03); border-radius: 8px; }
+        .stat-val { font-size: 1.1rem; font-weight: 800; color: var(--text-primary); }
+        .stat-label { font-size: 0.6rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+        .manual-entry-btn {
+            font-size: 0.68rem; color: var(--text-muted); background: none; border: none;
+            cursor: pointer; text-decoration: underline; font-family: inherit; padding: 0;
+        }
+        .manual-entry-btn:hover { color: var(--accent-purple); }
         @media (max-width: 400px) {
             body { padding: 10px; }
             .header { padding: 24px 0 16px; }
@@ -314,7 +336,13 @@
             </div>
             <div class="timer-status" id="timerStatus">准备就绪</div>
             <div class="chart-card" id="chartCard">
-                <div class="chart-label">📊 近7天学习时长</div>
+                <div class="chart-label">📊 学习时长统计</div>
+                <div class="chart-tabs">
+                    <button class="chart-tab active" data-view="week" onclick="_setChartView('week')">周</button>
+                    <button class="chart-tab" data-view="day" onclick="_setChartView('day')">今日</button>
+                    <button class="chart-tab" data-view="month" onclick="_setChartView('month')">月</button>
+                    <button class="manual-entry-btn" onclick="_manualEntry()" title="手动补录学习时间">+ 补录</button>
+                </div>
                 <div class="chart-bars" id="chartBars"></div>
             </div>
         </div>
@@ -479,11 +507,12 @@
         function _tTick() {
             if (_autoResetDay()) { _tRender(_tRemain); _origTSave(); _forceFlush(); return; }
             _tRemain = Math.ceil((_tEnd - Date.now())/1000);
-            if (_tRemain <= 0) { _tRemain=0; _tRender(0); clearInterval(_tId); _tId=null; document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=true; _tStatus('倒计时结束',''); _origTSave(); _forceFlush(); return; }
+            if (_tRemain <= 0) { _tRemain=0; _tRender(0); clearInterval(_tId); _tId=null; document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=true; _tStatus('倒计时结束',''); _origTSave(); _forceFlush(); _playTimerEndSound(); _notify('学习计时结束', '恭喜完成今日14小时学习目标！'); _vibrate([200,100,200,100,200]); return; }
             _tRender(_tRemain); _tSave();
         }
         function timerStart() {
             _autoResetDay(); if (_tRemain<=0) return;
+            _requestNotification();
             _tEnd = Date.now()+_tRemain*1000; _tId = setInterval(_tTick, 250);
             document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=false;
             _tStatus('进行中...','running'); _tSave();
@@ -568,8 +597,41 @@
             num.className = 'quota-num'+(ratio>=0.8?' high':ratio>=0.3?' mid':' ok');
         }
 
-        // ═══ 学习图表 ═══
+        // ═══ 通知系统 ═══
+        function _beep(duration, frequency, volume) {
+            try {
+                var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                var oscillator = audioCtx.createOscillator();
+                var gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                gainNode.gain.value = volume || 0.3;
+                oscillator.frequency.value = frequency || 800;
+                oscillator.type = 'sine';
+                oscillator.start();
+                setTimeout(function() { oscillator.stop(); audioCtx.close(); }, duration || 500);
+            } catch(e) {}
+        }
+        function _notify(title, body) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, { body: body, icon: 'assets/screenshot.png' });
+            }
+        }
+        function _vibrate(pattern) {
+            if ('vibrate' in navigator) navigator.vibrate(pattern || [200, 100, 200]);
+        }
+        function _requestNotification() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+        function _playTimerEndSound() {
+            _beep(300, 600, 0.3);
+            setTimeout(function() { _beep(300, 800, 0.3); }, 350);
+            setTimeout(function() { _beep(500, 1000, 0.3); }, 700);
+        }
         var _HIST_KEY = 'study_history';
+        var _chartView = 'week';  // day | week | month
         function _getHistory() { try { var d = JSON.parse(localStorage.getItem(_HIST_KEY)); return d&&Array.isArray(d)?d:[]; } catch(e) { return []; } }
         function _saveHistory(h) { try { localStorage.setItem(_HIST_KEY, JSON.stringify(h)); } catch(e) {} }
         function _recordTodayStudy(sec, dateOverride) {
@@ -580,22 +642,46 @@
             if (hist.length>30) hist = hist.slice(-30);
             _saveHistory(hist);
         }
+        function _fmtHM(sec) { sec = Math.max(0, sec); var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60); if (h>0&&m>0) return h+'h'+m+'m'; if (h>0) return h+'h'; return m+'m'; }
         function _renderChart() {
             var el = document.getElementById('chartBars'); if (!el) return;
-            var hist = _getHistory(), today = _todayStr(), days = [], d = new Date();
-            // 计算今日实际学习时间（含进行中的计时）
+            var hist = _getHistory(), today = _todayStr();
             var todayStudy = (hist.find(function(x){return x.date===today;})||{}).sec||0;
             var elapsed = _T_TOTAL - _tRemain;
             if (elapsed > 300 && elapsed > todayStudy) todayStudy = elapsed;
-            for (var i=6;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});var s=k===today?todayStudy:(e?e.sec:0);days.push({date:k,sec:s,isToday:k===today}); }
+            if (_chartView === 'month') { _renderHeatmap(el, hist, today); } else { _renderBars(el, hist, today, todayStudy); }
+        }
+        function _renderBars(el, hist, today, todayStudy) {
+            var days = [], d = new Date(), cnt = _chartView === 'day' ? 1 : 7;
+            for (var i=cnt-1;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});var s=k===today?todayStudy:(e?e.sec:0);days.push({date:k,sec:s,isToday:k===today}); }
             var hasData = days.some(function(x){return x.sec > 0;});
             if (!hasData) { el.innerHTML = '<div class="chart-empty">📊 开始计时后这里会显示你的学习时长</div>'; return; }
             var maxSec = Math.max.apply(null, days.map(function(x){return x.sec;}).concat([1]));
             var maxD = maxSec>14*3600?maxSec:14*3600, h = '';
-            // Y轴刻度
+            // 统计摘要
+            var total = days.reduce(function(a,b){return a+b.sec;},0), avg = total/days.length;
+            h += '<div class="stats-summary"><div class="stat-item"><div class="stat-val">'+_fmtHM(total)+'</div><div class="stat-label">总时长</div></div><div class="stat-item"><div class="stat-val">'+_fmtHM(avg)+'</div><div class="stat-label">日均</div></div><div class="stat-item"><div class="stat-val">'+days.filter(function(x){return x.sec>0;}).length+'天</div><div class="stat-label">活跃</div></div></div>';
             h += '<div class="chart-y-axis"><span>14h</span><span>7h</span><span>0h</span></div>';
-            days.forEach(function(day){var p=day.sec>0?(day.sec/maxD)*100:1;h+='<div class="chart-bar-wrap"><div class="chart-bar'+(day.isToday?' today':'')+'" style="height:'+p+'%"><div class="chart-tooltip">'+(day.sec/3600).toFixed(1)+'h</div></div><div class="chart-bar-label">'+day.date.slice(5)+'</div></div>';});
+            days.forEach(function(day){var p=day.sec>0?(day.sec/maxD)*100:1;h+='<div class="chart-bar-wrap"><div class="chart-bar'+(day.isToday?' today':'')+'" style="height:'+p+'%"><div class="chart-tooltip">'+(day.sec/3600).toFixed(1)+'h</div></div><div class="chart-bar-label">'+(_chartView==='day'?day.date.slice(5):day.date.slice(8))+'</div></div>';});
             el.innerHTML = h;
+        }
+        function _renderHeatmap(el, hist, today) {
+            var h = '<div class="stats-summary"><div class="stat-item"><div class="stat-val">'+hist.length+'天</div><div class="stat-label">记录天数</div></div><div class="stat-item"><div class="stat-val">'+_fmtHM(hist.reduce(function(a,b){return a+b.sec;},0))+'</div><div class="stat-label">总时长</div></div></div>';
+            h += '<div class="heatmap">';
+            var d = new Date(), total = d.getDate();
+            for (var i=total-1;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});var s=e?e.sec:0;var lvl=0;if(s>0)lvl=s<1800?1:s<3600?2:s<7200?3:4;h+='<div class="heatmap-cell'+(lvl?' l'+lvl:'')+'" title="'+k+(e?' '+_fmtHM(s):'')+'"></div>'; }
+            h += '</div><div style="display:flex;gap:8px;margin-top:6px;font-size:0.55rem;color:var(--text-muted);align-items:center;"><span>少</span><div class="heatmap-cell" style="width:8px;height:8px;"></div><div class="heatmap-cell l1" style="width:8px;height:8px;"></div><div class="heatmap-cell l2" style="width:8px;height:8px;"></div><div class="heatmap-cell l3" style="width:8px;height:8px;"></div><div class="heatmap-cell l4" style="width:8px;height:8px;"></div><span>多</span></div>';
+            el.innerHTML = h;
+        }
+        function _setChartView(v) { _chartView = v; _renderChart(); document.querySelectorAll('.chart-tab').forEach(function(t){t.classList.toggle('active', t.dataset.view===v);}); }
+        function _manualEntry() {
+            var date = prompt('输入日期 (YYYY-MM-DD):', _todayStr());
+            if (!date) return;
+            var min = prompt('输入学习时长 (分钟):', '60');
+            if (!min || isNaN(min)) return;
+            _recordTodayStudy(parseInt(min)*60, date);
+            _renderChart();
+            alert('已记录 '+date+' 学习 '+min+' 分钟');
         }
 
         // ═══ 核心交互 ═══
@@ -792,6 +878,10 @@
         window.timerStart = timerStart;
         window.timerPause = timerPause;
         window.toggleTablePower = toggleTablePower;
+        window._setChartView = _setChartView;
+        window._manualEntry = _manualEntry;
+        window._beep = _beep;
+        window._notify = _notify;
     })();
     </script>
 </body>
