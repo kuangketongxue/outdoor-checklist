@@ -300,8 +300,6 @@
                 <span class="quota-label">API额度</span>
                 <div class="quota-bar"><div class="quota-fill" id="quotaFill"></div></div>
                 <span class="quota-num" id="quotaNum"></span>
-                <span class="wx-key-set" id="wxKeySet" title="设置自定义 API Key">⚙️</span>
-                <span class="wx-key-set" id="wxTTSSet" title="设置 StepFun 语音">🔊</span>
                 <span class="wx-key-set" id="wxRefresh" title="刷新天气">🔄</span>
             </div>
         </div>
@@ -352,7 +350,7 @@
     <script>
     (function(){
         "use strict";
-        var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null;
+        var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];  // 周一→周日顺序，用于 wxSelectedDayIdx 映射
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
@@ -472,7 +470,7 @@
         // ═══ 计时器 ═══
         var _T_TOTAL = 14*60*60, _T_KEY = 'timer_14h_state';
         var _tRemain = _T_TOTAL, _tEnd = 0, _tId = null, _tToday = '', _tYesterday = 0;
-        function _todayStr() { var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+        function _todayStr() { var d = new Date(Date.now() + 8 * 60 * 60 * 1000); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
         function _fmtHM(sec) { sec = Math.max(0, sec); var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60); if (h>0&&m>0) return h+'小时'+m+'分'; if (h>0) return h+'小时'; return m+'分'; }
         function _tPad(n) { return String(n).padStart(2,'0'); }
         function _autoResetDay() {
@@ -603,12 +601,41 @@
             }
 
             // 天气提示（用实际日期名称替代硬编码"今天"）
-            var dayName = DAY_NAMES[DAY_ORDER[wxSelectedDayIdx]] || '今天';
+            var dayName = DAY_NAMES[_currentDay] || '今天';
             var tips = [];
             if (hi>=36) tips.push('<div class="wx-tip hot">🥵 '+dayName+'最高 '+hi+'°C 高温！多带水</div>');
             else if (hi>=33) tips.push('<div class="wx-tip hot">🌡️ '+dayName+'最高 '+hi+'°C，比较热</div>');
             if (lo<=8) tips.push('<div class="wx-tip cold">🥶 '+dayName+'最低 '+lo+'°C，加件外套</div>');
-            if (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight)) tips.push('<div class="wx-tip rain">🩴 '+dayName+'有雨，穿洞洞鞋！带伞</div>');
+
+            // 洞洞鞋判断：出门时段(6:30-9:00)或回家时段(21:00-22:00)下雨穿洞洞鞋，健身房日带洞洞鞋
+            var isGymDay = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib');
+            var rainPeriods = []; // 记录下雨时段
+            if (wxCache.hourly && wxCache.hourly.length > 0) {
+                var hasMorningRain = false, hasNightRain = false;
+                for (var i = 0; i < wxCache.hourly.length; i++) {
+                    var h = wxCache.hourly[i];
+                    var hTime = new Date(h.fxTime);
+                    var hh = hTime.getHours();
+                    var isRain = /雨|雪|雷/.test(h.text);
+                    if (isRain && hh >= 6 && hh < 9) hasMorningRain = true;
+                    if (isRain && hh >= 21 && hh <= 22) hasNightRain = true;
+                }
+                if (hasMorningRain) rainPeriods.push('出门时');
+                if (hasNightRain) rainPeriods.push('回家时');
+            }
+            // 如果逐小时数据不可用，用全天天气判断作为兜底
+            if (rainPeriods.length === 0 && (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight))) {
+                rainPeriods.push('全天');
+            }
+            // 下雨→穿洞洞鞋
+            if (rainPeriods.length > 0) {
+                tips.push('<div class="wx-tip rain">🩴 '+dayName+rainPeriods.join('和')+'下雨要穿洞洞鞋！带伞</div>');
+            }
+            // 健身房日→带洞洞鞋
+            if (isGymDay) {
+                tips.push('<div class="wx-tip info">💪 '+dayName+'健身房要带洞洞鞋</div>');
+            }
+
             if (tips.length===0) tips.push('<div class="wx-tip nice">👌 '+dayName+'天气不错</div>');
             html += tips.join('');
             content.innerHTML = html;
@@ -789,6 +816,7 @@
             _savePrevDayState();
             _restoreDayState(type, day);
             _prevDay = day;
+            _currentDay = day;
             var td = new Date().getDay(), off = ((day-td)%7+7)%7;
             wxSelectedDayIdx = off;
             renderWeather(); updateProgress();
@@ -867,32 +895,8 @@
         fetchWeather();  // 首次获取，其内部 _wxScheduleNext 会自动调度下一次
         quotaRender();
 
-        // API Key 设置按钮
+        // 刷新天气按钮
         (function(){
-            var btn = document.getElementById('wxKeySet');
-            if (!btn) return;
-            btn.addEventListener('click', function() {
-                var cur = localStorage.getItem('wx_api_key') || '';
-                var input = prompt('输入自定义和风天气 API Key（留空恢复默认）:', cur);
-                if (input === null) return;
-                input = input.trim();
-                if (input) {
-                    localStorage.setItem('wx_api_key', input);
-                    alert('已保存自定义 Key，即将刷新天气。');
-                } else {
-                    localStorage.removeItem('wx_api_key');
-                    alert('已恢复默认 Key，即将刷新天气。');
-                }
-                // 重建 WX_AUTH 并刷新
-                WX_AUTH = 'id=TJGUJ7PC7W&key=' + (localStorage.getItem('wx_api_key') || '2a7e3fb132e443ac965e50b001317f5f');
-                fetchWeather();
-            });
-            var ttsBtn = document.getElementById('wxTTSSet');
-            if (ttsBtn) {
-                ttsBtn.addEventListener('click', function() {
-                    _setStepfunKey();
-                });
-            }
             var refreshBtn = document.getElementById('wxRefresh');
             if (refreshBtn) {
                 refreshBtn.addEventListener('click', function() {
