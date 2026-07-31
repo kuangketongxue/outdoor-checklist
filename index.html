@@ -291,6 +291,18 @@
             background: rgba(52,211,153,0.15); color: var(--accent-green); font-size: 0.85rem;
             font-weight: 600; font-family: inherit; cursor: pointer;
         }
+        .time-preset {
+            padding: 14px; border: 1.5px solid var(--border-item); border-radius: 10px;
+            background: var(--bg-item); color: var(--text-primary); font-size: 0.95rem;
+            font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s;
+        }
+        .time-preset:hover { border-color: var(--accent-green); background: rgba(52,211,153,0.1); transform: translateY(-1px); }
+        .time-preset:active { transform: scale(0.97); }
+        .time-custom-toggle {
+            font-size: 0.78rem; color: var(--text-muted); background: none; border: none;
+            cursor: pointer; font-family: inherit; padding: 4px; transition: color 0.2s;
+        }
+        .time-custom-toggle:hover { color: var(--accent-purple); }
         /* ═══ 手机适配 (≤480px) ═══ */
         @media (max-width: 480px) {
             body { padding: 10px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
@@ -594,19 +606,27 @@
     </div>
     <div id="manualModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;">
         <div class="timer-card" style="width:90%;max-width:360px;text-align:center;">
-            <div style="font-size:2rem;margin-bottom:8px;">📝</div>
-            <div style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">记录今日学习时长</div>
-            <div id="manualDate" style="font-size:0.78rem;color:var(--text-muted);font-weight:500;margin-bottom:16px;"></div>
-            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;">
-                <input id="manualHours" class="modal-input" type="number" min="0" max="24" value="0">
-                <span style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;">时</span>
-                <input id="manualMins" class="modal-input" type="number" min="0" max="59" value="0">
-                <span style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;">分</span>
+            <div style="font-size:2rem;margin-bottom:4px;">📝</div>
+            <div style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:2px;">记录今日学习时长</div>
+            <div id="manualDate" style="font-size:0.78rem;color:var(--text-muted);font-weight:500;margin-bottom:6px;"></div>
+            <div id="manualExisting" style="font-size:0.82rem;font-weight:600;color:var(--accent-green);margin-bottom:14px;min-height:1.2em;"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                <button class="time-preset" onclick="savePreset(6)">6 小时</button>
+                <button class="time-preset" onclick="savePreset(8)">8 小时</button>
+                <button class="time-preset" onclick="savePreset(10)">10 小时</button>
+                <button class="time-preset" onclick="savePreset(12)">12 小时</button>
             </div>
-            <div style="display:flex;gap:8px;">
-                <button onclick="closeManualModal()" class="modal-btn">取消</button>
-                <button onclick="saveManualTime()" class="modal-btn-primary">保存</button>
+            <button class="time-custom-toggle" onclick="toggleCustom()">自定义时长 ▾</button>
+            <div id="customArea" style="display:none;margin-top:12px;">
+                <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
+                    <input id="manualHours" class="modal-input" type="number" min="0" max="24" value="0">
+                    <span style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;">时</span>
+                    <input id="manualMins" class="modal-input" type="number" min="0" max="59" value="0">
+                    <span style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;">分</span>
+                </div>
+                <button onclick="saveManualTime()" class="modal-btn-primary" style="width:100%;">保存</button>
             </div>
+            <button onclick="closeManualModal()" class="modal-btn" style="width:100%;margin-top:10px;">取消</button>
         </div>
     </div>
     <script>
@@ -799,21 +819,29 @@
         window.openManualModal = function() {
             var modal = document.getElementById('manualModal');
             var dateEl = document.getElementById('manualDate');
+            var existingEl = document.getElementById('manualExisting');
             var today = _todayStr();
             var hist = _getHistory();
             var existing = hist.find(function(x){return x.date===today;});
-            dateEl.textContent = today + (existing ? '（已有 ' + _fmtHM(existing.sec) + '）' : '');
-            if (existing && existing.sec > 0) {
-                document.getElementById('manualHours').value = Math.floor(existing.sec / 3600);
-                document.getElementById('manualMins').value = Math.floor((existing.sec % 3600) / 60);
-            } else {
-                document.getElementById('manualHours').value = 0;
-                document.getElementById('manualMins').value = 0;
-            }
+            dateEl.textContent = today;
+            existingEl.textContent = existing ? '已记录 ' + _fmtHM(existing.sec) : '';
+            document.getElementById('manualHours').value = existing ? Math.floor(existing.sec / 3600) : 0;
+            document.getElementById('manualMins').value = existing ? Math.floor((existing.sec % 3600) / 60) : 0;
+            document.getElementById('customArea').style.display = 'none';
             modal.style.display = 'flex';
         };
         window.closeManualModal = function() {
             document.getElementById('manualModal').style.display = 'none';
+        };
+        window.savePreset = function(hours) {
+            _recordStudy(hours * 3600);
+            _renderChart();
+            _renderTodayStats();
+            closeManualModal();
+        };
+        window.toggleCustom = function() {
+            var area = document.getElementById('customArea');
+            area.style.display = area.style.display === 'none' ? 'block' : 'none';
         };
         window.saveManualTime = function() {
             var h = parseInt(document.getElementById('manualHours').value) || 0;
