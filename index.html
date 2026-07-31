@@ -230,7 +230,7 @@
         .reset-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-purple); color: var(--text-primary); transform: translateY(-1px); }
         .reset-btn.danger { margin-top: 8px; border-color: rgba(239,68,68,0.3); color: #f87171; }
         .reset-btn.danger:hover { background: rgba(239,68,68,0.06); }
-        .timer-card {
+        .timer-card { padding: 16px; margin-top: 16px; border-radius: var(--radius-md); background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); }
         .chart-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
         .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 18px; position: relative; padding-left: 28px; }
         .chart-y-axis { position: absolute; left: 0; top: 0; bottom: 18px; width: 24px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.55rem; color: var(--text-muted); font-weight: 600; text-align: right; padding-right: 4px; }
@@ -498,7 +498,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.1 更新</strong>：已迁移至 Cloudflare，支持<strong>跨设备数据同步</strong>⚡<br>
+                <strong>v2.2 更新</strong>：已迁移至 Cloudflare，支持<strong>跨设备数据同步</strong>⚡<br>
                 勾选状态、学习时长自动云端保存，平板/手机/电脑数据一致。<br>
                 英语一轮复习书已移至早上完成，出门清单不再包含。
             </div>
@@ -573,11 +573,11 @@
         <div class="cal-panel" id="calPanel">
             <div class="cal-rules">
                 <strong>📍 规则</strong>：每天去市图（12h·美女·氛围）· 周三健身房后东山口（平板）· 周六健身房后市图占座<br>
-                <strong>💰 路费</strong>：747=2元 · 同和→珠江新城=3元 · 东山口换乘=2元<br>
+                <strong>💰 路费</strong>：747=2元 · 同和→珠江新城=5元 · 东山口换乘=2元<br>
                 <strong>⚠️ 限制</strong>：周三市图闭馆 · 东山口无插座 · 节假日缩短至16:00 · 7-9月台风风险
             </div>
             <div class="cal-legend">
-                <div class="cal-legend-item"><div class="cal-legend-dot dot-shitu"></div>市图 10元</div>
+                <div class="cal-legend-item"><div class="cal-legend-dot dot-shitu"></div>市图 14元</div>
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-gym"></div>健身+东山口 16元</div>
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-xinghui"></div>星汇云城 4元</div>
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-home"></div>在家 0元</div>
@@ -1153,7 +1153,7 @@
                 if (isHoliday) {
                     // 节假日：市图开放但缩短至16:00
                     dest = '市图(缩短)'; destLabel = '📚 市图 · 9-16点';
-                    cost = 10; dotClass = 'dot-holiday'; costClass = 'cost-shitu';
+                    cost = 14; dotClass = 'dot-holiday'; costClass = 'cost-shitu';
                     note = isHoliday + '·缩短';
                     libDays++;
                 } else if (dow === 3) {
@@ -1171,7 +1171,7 @@
                 } else {
                     // 周一/二/四/五/日：市图
                     dest = '市图'; destLabel = '📚 广州市图书馆';
-                    cost = 10; dotClass = 'dot-shitu'; costClass = 'cost-shitu';
+                    cost = 14; dotClass = 'dot-shitu'; costClass = 'cost-shitu';
                     note = TYPHOON_MONTHS.indexOf(month) >= 0 ? '⚠️台风季' : '';
                     libDays++;
                 }
