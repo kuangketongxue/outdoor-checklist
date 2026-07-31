@@ -512,6 +512,39 @@
         .cost-dongshankou { color: #f59e0b; }
         .cost-gym { color: var(--accent-gym); }
         .cost-home { color: var(--text-muted); }
+        /* ═══ 日历网格视图 ═══ */
+        .cal-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 10px; }
+        .cal-nav-btn {
+            width: 30px; height: 30px; border: 1.5px solid var(--border-item); border-radius: 8px;
+            background: var(--bg-item); color: var(--text-secondary); font-size: 0.8rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; font-family: inherit;
+        }
+        .cal-nav-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+        .cal-nav-title { font-size: 0.88rem; font-weight: 700; color: var(--text-primary); min-width: 110px; text-align: center; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 12px; }
+        .cal-grid-header { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-align: center; padding: 5px 0; }
+        .cal-grid-day {
+            aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 6px; font-size: 0.72rem; font-weight: 600; color: var(--text-secondary);
+            cursor: pointer; transition: all 0.15s; position: relative; border: 1.5px solid transparent;
+        }
+        .cal-grid-day:hover:not(.empty) { background: rgba(255,255,255,0.06); }
+        .cal-grid-day.today { border-color: var(--accent-blue); background: rgba(59,130,246,0.1); color: var(--accent-blue); font-weight: 800; }
+        .cal-grid-day.past { opacity: 0.3; }
+        .cal-grid-day.selected { border-color: var(--accent-purple); background: rgba(167,139,250,0.12); }
+        .cal-grid-day.empty { cursor: default; }
+        .cal-grid-day.holiday { color: var(--accent-purple); }
+        .cal-grid-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 2px; }
+        .cal-detail {
+            padding: 14px; border-radius: 10px; background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06); margin-bottom: 12px;
+            animation: slideUp 0.2s ease;
+        }
+        .cal-detail-title { font-size: 0.88rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .cal-detail-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.78rem; }
+        .cal-detail-label { color: var(--text-muted); font-weight: 600; min-width: 55px; }
+        .cal-detail-val { color: var(--text-secondary); font-weight: 500; }
         @media (max-width: 360px) { .cal-note { display: none; } }
     </style>
 </head>
@@ -615,6 +648,13 @@
             <div style="text-align:right;margin-bottom:8px;">
                 <button class="cal-expand-all" onclick="toggleCalAll()">展开/收起全部月份</button>
             </div>
+            <div class="cal-nav">
+                <button class="cal-nav-btn" onclick="calNavPrev()">◀</button>
+                <span class="cal-nav-title" id="calNavTitle"></span>
+                <button class="cal-nav-btn" onclick="calNavNext()">▶</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-detail" id="calDetail" style="display:none"></div>
             <div id="calContent"></div>
         </div>
     </div>
@@ -1293,6 +1333,65 @@
             var todayEl = document.querySelector('.cal-day.today');
             if (todayEl) setTimeout(function() { todayEl.scrollIntoView({behavior:'smooth', block:'center'}); }, 300);
         })();
+
+        // ═══ 日历网格视图 ═══
+        var _calYear = new Date().getFullYear(), _calMonth = new Date().getMonth(), _calSelected = null;
+        var _CAL_HOLIDAYS = {
+            '2026-10-01':'国庆','2026-10-02':'国庆','2026-10-03':'国庆',
+            '2026-10-04':'国庆','2026-10-05':'国庆','2026-10-06':'国庆','2026-10-07':'国庆',
+            '2027-01-01':'元旦','2027-01-02':'元旦','2027-01-03':'元旦',
+            '2027-01-28':'除夕','2027-01-29':'春节','2027-01-30':'春节','2027-01-31':'春节',
+            '2027-02-01':'春节','2027-02-02':'春节','2027-02-03':'春节','2027-02-04':'春节',
+            '2027-04-05':'清明','2027-04-06':'清明','2027-04-07':'清明',
+            '2027-05-01':'劳动节','2027-05-02':'劳动节','2027-05-03':'劳动节',
+            '2027-05-31':'端午','2027-06-01':'端午','2027-06-02':'端午'
+        };
+        function _dayInfo(dateStr) {
+            var d = new Date(dateStr), dow = d.getDay();
+            var holiday = _CAL_HOLIDAYS[dateStr];
+            if (holiday) return {label:'📚 市图·缩短',cost:14,dot:'var(--accent-purple)',note:holiday+'·缩短',type:'holiday'};
+            if (dow===3) return {label:'💪→🏖 东山口',cost:16,dot:'#f59e0b',note:'无插座·带电脑',type:'gym'};
+            if (dow===6) return {label:'💪→📚 市图占座',cost:18,dot:'var(--accent-gym)',note:'先占座再健身',type:'gymLib'};
+            return {label:'📚 广州市图书馆',cost:14,dot:'var(--accent-library)',note:d.getMonth()+1>=7&&d.getMonth()+1<=9?'⚠️台风季':'',type:'lib'};
+        }
+        function renderCalGrid() {
+            var WEEKDAYS = ['一','二','三','四','五','六','日'];
+            document.getElementById('calNavTitle').textContent = _calYear + '年' + (_calMonth+1) + '月';
+            var grid = document.getElementById('calGrid');
+            var html = WEEKDAYS.map(function(d){return '<div class="cal-grid-header">'+d+'</div>';}).join('');
+            var firstDow = new Date(_calYear, _calMonth, 1).getDay();
+            var daysInMonth = new Date(_calYear, _calMonth+1, 0).getDate();
+            var today = new Date(); today.setHours(0,0,0,0);
+            var offset = (firstDow + 6) % 7;
+            for (var i=0;i<offset;i++) html += '<div class="cal-grid-day empty"></div>';
+            for (var day=1;day<=daysInMonth;day++) {
+                var d = new Date(_calYear, _calMonth, day);
+                var ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+                var info = _dayInfo(ds);
+                var cls = 'cal-grid-day';
+                if (d.getTime()===today.getTime()) cls += ' today';
+                else if (d<today) cls += ' past';
+                if (_calSelected===ds) cls += ' selected';
+                html += '<div class="'+cls+'" onclick="calSelectDay(\''+ds+'\',this)">'+day+'<div class="cal-grid-dot" style="background:'+info.dot+'"></div></div>';
+            }
+            grid.innerHTML = html;
+        }
+        window.calNavPrev = function() { _calMonth--; if(_calMonth<0){_calMonth=11;_calYear--;} _calSelected=null; renderCalGrid(); document.getElementById('calDetail').style.display='none'; };
+        window.calNavNext = function() { _calMonth++; if(_calMonth>11){_calMonth=0;_calYear++;} _calSelected=null; renderCalGrid(); document.getElementById('calDetail').style.display='none'; };
+        window.calSelectDay = function(ds, el) {
+            _calSelected = ds;
+            document.querySelectorAll('.cal-grid-day').forEach(function(d){d.classList.remove('selected');});
+            if (el) el.classList.add('selected');
+            var info = _dayInfo(ds), d = new Date(ds);
+            var WEEKDAY_NAMES = ['周日','周一','周二','周三','周四','周五','周六'];
+            var detail = document.getElementById('calDetail');
+            detail.style.display = 'block';
+            detail.innerHTML = '<div class="cal-detail-title"><span class="cal-grid-dot" style="background:'+info.dot+';width:8px;height:8px;"></span>'+info.label+'</div>'
+                + '<div class="cal-detail-row"><span class="cal-detail-label">日期</span><span class="cal-detail-val">'+ds+' '+WEEKDAY_NAMES[d.getDay()]+'</span></div>'
+                + '<div class="cal-detail-row"><span class="cal-detail-label">路费</span><span class="cal-detail-val" style="font-weight:700;">'+info.cost+'元</span></div>'
+                + (info.note?'<div class="cal-detail-row"><span class="cal-detail-label">备注</span><span class="cal-detail-val">'+info.note+'</span></div>':'');
+        };
+        renderCalGrid();
     })();
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(function() {});
