@@ -410,6 +410,79 @@
             body { padding-top: max(16px, env(safe-area-inset-top)); }
             .container { padding-bottom: max(40px, env(safe-area-inset-bottom)); }
         }
+        /* ═══ 学习日历 ═══ */
+        .cal-toggle {
+            width: 100%; padding: 14px 16px; margin: 16px 0 0;
+            background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25);
+            border-radius: var(--radius-md); color: var(--accent-blue);
+            font-size: 0.88rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: all 0.2s;
+        }
+        .cal-toggle:hover { background: rgba(59,130,246,0.15); }
+        .cal-toggle .arrow { transition: transform 0.3s; font-size: 0.75rem; }
+        .cal-toggle.open .arrow { transform: rotate(180deg); }
+        .cal-panel { display: none; margin-top: 12px; }
+        .cal-panel.show { display: block; animation: slideUp 0.3s ease; }
+        .cal-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        .cal-sum-box {
+            padding: 10px 12px; border-radius: var(--radius-sm);
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); text-align: center;
+        }
+        .cal-sum-val { font-size: 1.1rem; font-weight: 800; }
+        .cal-sum-val.blue { color: var(--accent-blue); }
+        .cal-sum-val.green { color: var(--accent-green); }
+        .cal-sum-val.amber { color: var(--accent-amber); }
+        .cal-sum-val.red { color: var(--accent-red); }
+        .cal-sum-label { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+        .cal-month { margin-bottom: 14px; }
+        .cal-month-title {
+            font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);
+            margin-bottom: 6px; padding-left: 2px;
+        }
+        .cal-days { display: flex; flex-direction: column; gap: 3px; }
+        .cal-day {
+            display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+            border-radius: 8px; background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04); font-size: 0.75rem;
+            transition: background 0.15s;
+        }
+        .cal-day:hover { background: rgba(255,255,255,0.05); }
+        .cal-day.today { border-color: rgba(59,130,246,0.5); background: rgba(59,130,246,0.08); }
+        .cal-day.past { opacity: 0.35; }
+        .cal-date { width: 32px; font-weight: 700; color: var(--text-secondary); text-align: center; flex-shrink: 0; }
+        .cal-weekday { width: 28px; font-weight: 600; flex-shrink: 0; }
+        .cal-dest { flex: 1; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .cal-dest .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .cal-cost { font-weight: 700; font-size: 0.72rem; flex-shrink: 0; text-align: right; min-width: 36px; }
+        .cal-note {
+            font-size: 0.65rem; color: var(--text-muted); font-weight: 500;
+            flex-shrink: 0; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .cal-legend {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+            padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.02);
+        }
+        .cal-legend-item { display: flex; align-items: center; gap: 4px; font-size: 0.65rem; color: var(--text-muted); font-weight: 500; }
+        .cal-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .cal-rules {
+            padding: 10px 12px; border-radius: 8px; background: rgba(251,191,36,0.06);
+            border: 1px solid rgba(251,191,36,0.15); margin-bottom: 12px;
+            font-size: 0.7rem; color: var(--text-secondary); line-height: 1.7; font-weight: 500;
+        }
+        .cal-rules strong { color: var(--accent-amber); }
+        .dot-shitu { background: var(--accent-library); }
+        .dot-xinghui { background: var(--accent-green); }
+        .dot-dongshankou { background: #f59e0b; }
+        .dot-gym { background: var(--accent-gym); }
+        .dot-home { background: var(--text-muted); }
+        .dot-holiday { background: var(--accent-purple); }
+        .cost-shitu { color: var(--accent-library); }
+        .cost-xinghui { color: var(--accent-green); }
+        .cost-dongshankou { color: #f59e0b; }
+        .cost-gym { color: var(--accent-gym); }
+        .cost-home { color: var(--text-muted); }
+        @media (max-width: 360px) { .cal-note { display: none; } }
     </style>
 </head>
 <body>
@@ -490,6 +563,27 @@
                 </div>
                 <div class="chart-bars" id="chartBars"></div>
             </div>
+        </div>
+    </div>
+    <div class="container" id="calContainer" style="display:none;">
+        <button class="cal-toggle" id="calToggle" onclick="toggleCal()">
+            <span>📚 学习日历 · 2026.8→2027.6</span>
+            <span class="arrow">▼</span>
+        </button>
+        <div class="cal-panel" id="calPanel">
+            <div class="cal-rules">
+                <strong>📍 规则</strong>：每天去市图（12h·美女·氛围）· 周三健身房后东山口（平板）· 周六健身房后市图占座<br>
+                <strong>💰 路费</strong>：747=2元 · 同和→珠江新城=3元 · 东山口换乘=2元<br>
+                <strong>⚠️ 限制</strong>：周三市图闭馆 · 东山口无插座 · 节假日缩短至16:00 · 7-9月台风风险
+            </div>
+            <div class="cal-legend">
+                <div class="cal-legend-item"><div class="cal-legend-dot dot-shitu"></div>市图 10元</div>
+                <div class="cal-legend-item"><div class="cal-legend-dot dot-gym"></div>健身+东山口 16元</div>
+                <div class="cal-legend-item"><div class="cal-legend-dot dot-xinghui"></div>星汇云城 4元</div>
+                <div class="cal-legend-item"><div class="cal-legend-dot dot-home"></div>在家 0元</div>
+                <div class="cal-legend-item"><div class="cal-legend-dot dot-holiday"></div>节假日缩短</div>
+            </div>
+            <div id="calContent"></div>
         </div>
     </div>
     <div id="manualModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;">
@@ -1000,6 +1094,121 @@
                 var el = document.getElementById('announcement');
                 if (el) el.classList.remove('show');
             }
+        })();
+
+        // ═══ 学习日历 ═══
+        var _calOpen = false;
+        function toggleCal() {
+            _calOpen = !_calOpen;
+            var panel = document.getElementById('calPanel');
+            var btn = document.getElementById('calToggle');
+            if (_calOpen) { panel.classList.add('show'); btn.classList.add('open'); }
+            else { panel.classList.remove('show'); btn.classList.remove('open'); }
+        }
+        window.toggleCal = toggleCal;
+
+        (function renderCal() {
+            var WEEKDAY_NAMES = ['周日','周一','周二','周三','周四','周五','周六'];
+            // 中国法定节假日 2026-2027 (简化版，只含主要节日)
+            var HOLIDAYS = {
+                '2026-10-01':'国庆','2026-10-02':'国庆','2026-10-03':'国庆',
+                '2026-10-04':'国庆','2026-10-05':'国庆','2026-10-06':'国庆','2026-10-07':'国庆',
+                '2027-01-01':'元旦','2027-01-02':'元旦','2027-01-03':'元旦',
+                '2027-01-28':'除夕','2027-01-29':'春节','2027-01-30':'春节','2027-01-31':'春节',
+                '2027-02-01':'春节','2027-02-02':'春节','2027-02-03':'春节','2027-02-04':'春节',
+                '2027-04-05':'清明','2027-04-06':'清明','2027-04-07':'清明',
+                '2027-05-01':'劳动节','2027-05-02':'劳动节','2027-05-03':'劳动节',
+                '2027-05-31':'端午','2027-06-01':'端午','2027-06-02':'端午'
+            };
+            // 台风风险月份
+            var TYPHOON_MONTHS = [7,8,9];
+
+            var today = new Date(); today.setHours(0,0,0,0);
+            var end = new Date(2027, 5, 6); // 2027-06-06
+
+            var totalCost = 0, totalDays = 0, gymDays = 0, libDays = 0;
+            var html = '';
+            var curMonth = -1;
+
+            var d = new Date(today); d.setDate(d.getDate() + 1); // start from tomorrow
+            while (d <= end) {
+                var dow = d.getDay(); // 0=Sun
+                var dateStr = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+                var month = d.getMonth() + 1;
+                var isToday = d.getTime() === today.getTime();
+                var isPast = d < today;
+
+                // Month header
+                if (month !== curMonth) {
+                    curMonth = month;
+                    if (html) html += '</div></div>';
+                    html += '<div class="cal-month"><div class="cal-month-title">' + d.getFullYear() + '年' + month + '月</div><div class="cal-days">';
+                }
+
+                var dest, destLabel, cost, note, dotClass, costClass;
+
+                var isHoliday = HOLIDAYS[dateStr];
+                var isWeekday = dow >= 1 && dow <= 5;
+
+                if (isHoliday) {
+                    // 节假日：市图开放但缩短至16:00
+                    dest = '市图(缩短)'; destLabel = '📚 市图 · 9-16点';
+                    cost = 10; dotClass = 'dot-holiday'; costClass = 'cost-shitu';
+                    note = isHoliday + '·缩短';
+                    libDays++;
+                } else if (dow === 3) {
+                    // 周三：健身房 → 东山口
+                    dest = '东山口'; destLabel = '💪→🏖 健身+东山口';
+                    cost = 16; dotClass = 'dot-dongshankou'; costClass = 'cost-dongshankou';
+                    note = '无插座·平板';
+                    gymDays++;
+                } else if (dow === 6) {
+                    // 周六：健身房 → 市图占座
+                    dest = '市图(占座)'; destLabel = '💪→📚 健身+市图';
+                    cost = 18; dotClass = 'dot-gym'; costClass = 'cost-shitu';
+                    note = '先占座再健身';
+                    gymDays++; libDays++;
+                } else {
+                    // 周一/二/四/五/日：市图
+                    dest = '市图'; destLabel = '📚 广州市图书馆';
+                    cost = 10; dotClass = 'dot-shitu'; costClass = 'cost-shitu';
+                    note = TYPHOON_MONTHS.indexOf(month) >= 0 ? '⚠️台风季' : '';
+                    libDays++;
+                }
+
+                totalCost += cost;
+                totalDays++;
+
+                var todayClass = isToday ? ' today' : '';
+                var pastClass = isPast ? ' past' : '';
+                html += '<div class="cal-day' + todayClass + pastClass + '">'
+                    + '<span class="cal-date">' + d.getDate() + '</span>'
+                    + '<span class="cal-weekday" style="color:' + (dow===3||dow===6?'var(--accent-gym)':dow===0?'var(--accent-purple)':'var(--text-muted)') + '">' + WEEKDAY_NAMES[dow] + '</span>'
+                    + '<span class="cal-dest"><span class="dot ' + dotClass + '"></span>' + destLabel + '</span>'
+                    + '<span class="cal-note">' + note + '</span>'
+                    + '<span class="cal-cost ' + costClass + '">' + cost + '元</span>'
+                    + '</div>';
+
+                d.setDate(d.getDate() + 1);
+            }
+            if (html) html += '</div></div>';
+
+            // Summary
+            var monthCount = Math.ceil(totalDays / 30);
+            var monthlyAvg = Math.round(totalCost / monthCount);
+            var summaryHtml = '<div class="cal-summary">'
+                + '<div class="cal-sum-box"><div class="cal-sum-val blue">' + totalDays + '天</div><div class="cal-sum-label">总学习天</div></div>'
+                + '<div class="cal-sum-box"><div class="cal-sum-val green">' + totalCost + '元</div><div class="cal-sum-label">总路费</div></div>'
+                + '<div class="cal-sum-box"><div class="cal-sum-val amber">' + monthlyAvg + '元/月</div><div class="cal-sum-label">月均路费</div></div>'
+                + '<div class="cal-sum-box"><div class="cal-sum-val red">' + libDays + '天</div><div class="cal-sum-label">市图天数</div></div>'
+                + '</div>';
+
+            var el = document.getElementById('calContent');
+            if (el) el.innerHTML = summaryHtml + html;
+
+            // Show calendar container
+            var container = document.getElementById('calContainer');
+            if (container) container.style.display = '';
         })();
     })();
     if ('serviceWorker' in navigator) {

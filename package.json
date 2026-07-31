@@ -1,0 +1,13 @@
+{
+  "name": "outdoor-checklist",
+  "version": "2.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev .",
+    "deploy": "wrangler pages deploy . --project-name=outdoor-checklist",
+    "test": "node tests/test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.0"
+  }
+}

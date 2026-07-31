@@ -1,0 +1,7 @@
+name = "outdoor-checklist"
+compatibility_date = "2024-12-01"
+pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "USER_DATA"
+id = "da6fba19bf864ac9a5c36b9126fef685"
