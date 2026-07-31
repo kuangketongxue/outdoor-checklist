@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>出门清单助手</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="theme-color" content="#0f0f14">
+    <meta name="description" content="高三生出门清单助手 - 每日清单、天气预报、学习统计，跨设备同步">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <style>
         :root {
             --bg-primary: #0f0f14;
@@ -65,13 +72,37 @@
             filter: drop-shadow(0 4px 12px rgba(167,139,250,0.3));
             animation: float 3s ease-in-out infinite;
         }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-        .header h1 {
+        .header .logo-text {
             font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px;
             background: linear-gradient(135deg, #f0f0f5, #a78bfa);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         }
         .header .subtitle { color: var(--text-secondary); font-size: 0.85rem; margin-top: 6px; font-weight: 500; }
+        .header .version-badge {
+            display: inline-block; margin-top: 8px; padding: 3px 10px;
+            background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.25);
+            border-radius: 20px; font-size: 0.65rem; font-weight: 600; color: var(--accent-purple);
+        }
+        .announcement {
+            display: none; padding: 14px 16px; margin-bottom: 16px;
+            border-radius: var(--radius-md); border: 1.5px solid rgba(52,211,153,0.3);
+            background: rgba(52,211,153,0.06); animation: slideUp 0.4s ease;
+        }
+        .announcement.show { display: block; }
+        .announcement-title {
+            font-size: 0.82rem; font-weight: 700; color: var(--accent-green);
+            margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+        }
+        .announcement-body {
+            font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; font-weight: 500;
+        }
+        .announcement-body strong { color: var(--text-primary); }
+        .announcement-close {
+            float: right; background: none; border: none; color: var(--text-muted);
+            cursor: pointer; font-size: 1rem; padding: 0; line-height: 1; margin-top: -2px;
+        }
+        .announcement-close:hover { color: var(--text-secondary); }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         .day-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
         .day-btn {
             position: relative; padding: 12px 0; border: 1.5px solid var(--border-item);
@@ -126,16 +157,7 @@
         .wx-hour-icon { font-size: 1rem; }
         .wx-hour-temp { font-size: 0.72rem; font-weight: 700; color: var(--text-primary); }
         .wx-hour-rain { font-size: 0.58rem; font-weight: 600; color: var(--accent-cyan); }
-        .quota-wrap { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-        .quota-label { font-size: 0.62rem; color: var(--text-muted); font-weight: 600; flex-shrink: 0; white-space: nowrap; }
-        .quota-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; }
-        .quota-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease, background 0.3s ease; background: var(--accent-green); }
-        .quota-fill.mid { background: var(--accent-amber); }
-        .quota-fill.high { background: var(--accent-red); }
-        .quota-num { font-size: 0.62rem; font-weight: 700; min-width: 48px; text-align: right; flex-shrink: 0; }
-        .quota-num.ok { color: var(--text-muted); }
-        .quota-num.mid { color: var(--accent-amber); }
-        .quota-num.high { color: var(--accent-red); }
+        .quota-wrap { display: flex; justify-content: flex-end; margin-top: 8px; }
         .wx-key-set { font-size: 0.7rem; cursor: pointer; margin-left: 4px; opacity: 0.5; transition: opacity 0.2s; }
         .wx-key-set:hover { opacity: 1; }
         .progress-wrap { display: none; margin-bottom: 20px; animation: slideUp 0.3s ease; }
@@ -206,6 +228,8 @@
             cursor: pointer; transition: all 0.2s;
         }
         .reset-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-purple); color: var(--text-primary); transform: translateY(-1px); }
+        .reset-btn.danger { margin-top: 8px; border-color: rgba(239,68,68,0.3); color: #f87171; }
+        .reset-btn.danger:hover { background: rgba(239,68,68,0.06); }
         .timer-card {
             margin-top: 20px; padding: 20px; border-radius: var(--radius-md);
             border: 1.5px solid var(--border-item); background: var(--bg-card);
@@ -266,12 +290,155 @@
             cursor: pointer; text-decoration: underline; font-family: inherit; padding: 0;
         }
         .manual-entry-btn:hover { color: var(--accent-purple); }
-        @media (max-width: 400px) {
-            body { padding: 10px; }
+        .stats-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .stat-box { flex: 1; text-align: center; padding: 10px 4px; background: rgba(255,255,255,0.03); border-radius: 8px; }
+        .stat-box-val { font-size: 1.3rem; font-weight: 800; }
+        .stat-box-val.green { color: var(--accent-green); }
+        .stat-box-val.purple { color: var(--accent-purple); }
+        .stat-box-label { font-size: 0.6rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+        .stats-center { text-align: center; margin-bottom: 12px; }
+        .modal-input {
+            width: 60px; padding: 10px; border: 1.5px solid var(--border-item); border-radius: 8px;
+            background: var(--bg-item); color: var(--text-primary); font-size: 1.1rem;
+            font-weight: 700; text-align: center; font-family: inherit; outline: none;
+        }
+        .modal-btn {
+            flex: 1; padding: 12px; border: 1.5px solid var(--border-item); border-radius: 8px;
+            background: var(--bg-item); color: var(--text-secondary); font-size: 0.85rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+        }
+        .modal-btn-primary {
+            flex: 1; padding: 12px; border: 1.5px solid rgba(52,211,153,0.3); border-radius: 8px;
+            background: rgba(52,211,153,0.15); color: var(--accent-green); font-size: 0.85rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+        }
+        /* ═══ 手机适配 (≤480px) ═══ */
+        @media (max-width: 480px) {
+            body { padding: 10px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+            .container { padding: 16px; padding-bottom: 32px; border-radius: 16px; }
             .header { padding: 24px 0 16px; }
-            .header h1 { font-size: 1.5rem; }
-            .day-btn { padding: 10px 0; font-size: 0.72rem; }
-            .item { padding: 11px 12px; }
+            .header-icon { font-size: 2.2rem; margin-bottom: 8px; }
+            .header .logo-text { font-size: 1.4rem; }
+            .header .subtitle { font-size: 0.78rem; }
+            .day-grid { gap: 4px; margin-bottom: 14px; }
+            .day-btn { padding: 10px 0; font-size: 0.72rem; border-radius: 8px; }
+            .day-btn .badge { font-size: 0.5rem; top: 1px; right: 1px; }
+            .dest-card { padding: 14px; font-size: 0.95rem; margin-bottom: 12px; border-radius: 12px; }
+            .weather-card { padding: 12px; margin-bottom: 12px; border-radius: 12px; }
+            .wx-icon-big { font-size: 2rem; }
+            .wx-temp-range { font-size: 1.2rem; }
+            .wx-hour { min-width: 38px; padding: 5px 2px; }
+            .wx-hour-icon { font-size: 0.9rem; }
+            .wx-hour-temp { font-size: 0.68rem; }
+            .progress-wrap { margin-bottom: 14px; }
+            .section-title { margin: 18px 0 8px; font-size: 0.68rem; }
+            .tip { padding: 11px 13px; font-size: 0.78rem; margin-bottom: 6px; }
+            .item { padding: 11px 13px; margin-bottom: 5px; border-radius: 10px; }
+            .item .check { width: 20px; height: 20px; margin-right: 12px; border-radius: 6px; }
+            .item .icon { font-size: 1.05rem; margin-right: 8px; }
+            .item .label { font-size: 0.82rem; }
+            .rain-toggle { padding: 11px 13px; }
+            .complete-msg { padding: 20px 16px; }
+            .complete-msg .big-icon { font-size: 2.5rem; }
+            .timer-card { padding: 16px; margin-top: 14px; border-radius: 12px; }
+            .chart-card { padding: 12px; border-radius: 12px; }
+            .chart-bars { height: 80px; padding-left: 24px; }
+            .chart-y-axis { width: 20px; font-size: 0.5rem; }
+            .chart-bar { max-width: 22px; }
+            .stats-summary { gap: 8px; }
+            .stat-item { min-width: 60px; padding: 6px 4px; }
+            .stat-val { font-size: 0.95rem; }
+            .reset-btn { padding: 12px; font-size: 0.82rem; }
+            .announcement { padding: 12px 14px; margin-bottom: 12px; }
+            .announcement-body { font-size: 0.75rem; }
+            .heatmap { gap: 1px; }
+            .heatmap-cell { border-radius: 1px; }
+        }
+
+        /* ═══ 小手机 (≤360px) ═══ */
+        @media (max-width: 360px) {
+            .container { padding: 12px; }
+            .header-icon { font-size: 1.8rem; }
+            .header .logo-text { font-size: 1.25rem; }
+            .day-btn { padding: 8px 0; font-size: 0.68rem; }
+            .day-grid { gap: 3px; }
+            .item .label { font-size: 0.78rem; }
+            .item .icon { font-size: 0.95rem; }
+            .wx-hour { min-width: 34px; }
+        }
+
+        /* ═══ 平板竖屏 (481px-768px) ═══ */
+        @media (min-width: 481px) and (max-width: 768px) {
+            body { padding: 20px; }
+            .container { max-width: 540px; padding: 28px; }
+            .header { padding: 28px 0 20px; }
+            .header-icon { font-size: 3rem; }
+            .header .logo-text { font-size: 2rem; }
+            .day-grid { gap: 8px; }
+            .day-btn { padding: 14px 0; font-size: 0.88rem; }
+            .dest-card { padding: 22px; font-size: 1.1rem; }
+            .item { padding: 14px 18px; }
+            .item .check { width: 24px; height: 24px; }
+            .item .icon { font-size: 1.25rem; }
+            .item .label { font-size: 0.92rem; }
+            .tip { padding: 16px 18px; font-size: 0.88rem; }
+            .wx-icon-big { font-size: 2.8rem; }
+            .wx-temp-range { font-size: 1.6rem; }
+            .chart-bars { height: 120px; }
+            .timer-card { padding: 24px; }
+        }
+
+        /* ═══ 平板横屏 / 桌面 (≥769px) ═══ */
+        @media (min-width: 769px) {
+            body { padding: 24px; align-items: center; min-height: 100vh; }
+            .container { max-width: 520px; padding: 32px; }
+            .header { padding: 36px 0 28px; }
+            .header-icon { font-size: 3.2rem; }
+            .header .logo-text { font-size: 2.1rem; }
+            .day-grid { gap: 8px; margin-bottom: 24px; }
+            .day-btn { padding: 14px 0; font-size: 0.9rem; border-radius: 12px; }
+            .dest-card { padding: 24px; font-size: 1.15rem; }
+            .item { padding: 15px 20px; margin-bottom: 7px; }
+            .item .check { width: 24px; height: 24px; }
+            .item .icon { font-size: 1.3rem; margin-right: 12px; }
+            .item .label { font-size: 0.95rem; }
+            .tip { padding: 16px 20px; font-size: 0.9rem; }
+            .chart-bars { height: 130px; }
+            .timer-card { padding: 28px; }
+            .heatmap { max-height: 140px; }
+        }
+
+        /* ═══ 触摸设备优化 ═══ */
+        @media (hover: none) and (pointer: coarse) {
+            .item:hover { transform: none; background: var(--bg-item); border-color: var(--border-item); }
+            .item:active { transform: scale(0.97); background: var(--bg-item-hover); }
+            .day-btn:hover { transform: none; box-shadow: none; }
+            .day-btn:active { transform: scale(0.95); }
+            .reset-btn:hover { transform: none; }
+            .timer-btn:hover:not(:disabled) { transform: none; }
+            .chart-bar:hover .chart-tooltip { display: none; }
+            /* 更大的触摸区域 */
+            .item { min-height: 48px; }
+            .day-btn { min-height: 44px; }
+            .timer-btn { min-height: 44px; padding: 10px 24px; }
+            .reset-btn { min-height: 48px; }
+        }
+
+        /* ═══ 横屏手机 ═══ */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .header { padding: 12px 0 8px; }
+            .header-icon { font-size: 1.6rem; margin-bottom: 4px; }
+            .header .logo-text { font-size: 1.2rem; }
+            .header .subtitle, .header .version-badge { display: none; }
+            .container { padding: 12px; }
+            .day-grid { margin-bottom: 10px; }
+            .day-btn { padding: 8px 0; }
+        }
+
+        /* ═══ PWA 全屏模式 ═══ */
+        @media (display-mode: standalone) {
+            body { padding-top: max(16px, env(safe-area-inset-top)); }
+            .container { padding-bottom: max(40px, env(safe-area-inset-bottom)); }
         }
     </style>
 </head>
@@ -280,8 +447,18 @@
     <div class="container">
         <div class="header">
             <span class="header-icon">🎒</span>
-            <h1>出门清单</h1>
+            <h1 class="logo-text">出门清单助手</h1>
             <p class="subtitle">选周几 → 逐项打勾 → 出发</p>
+            <span class="version-badge">v2.2 · 跨设备同步 + 计时器恢复</span>
+        </div>
+        <div class="announcement show" id="announcement">
+            <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
+            <div class="announcement-title">📢 公告</div>
+            <div class="announcement-body">
+                <strong>v2.1 更新</strong>：已迁移至 Cloudflare，支持<strong>跨设备数据同步</strong>⚡<br>
+                勾选状态、学习时长自动云端保存，平板/手机/电脑数据一致。<br>
+                英语一轮复习书已移至早上完成，出门清单不再包含。
+            </div>
         </div>
         <div class="day-grid" id="dayGrid">
             <button class="day-btn" data-day="1" onclick="selectDay(1)"><span>周一</span></button>
@@ -297,9 +474,6 @@
             <div class="weather-error" id="weatherError" style="display:none">⚠️ 天气获取失败</div>
             <div id="weatherContent" style="display:none"></div>
             <div class="quota-wrap" id="quotaWrap" style="display:none">
-                <span class="quota-label">API额度</span>
-                <div class="quota-bar"><div class="quota-fill" id="quotaFill"></div></div>
-                <span class="quota-num" id="quotaNum"></span>
                 <span class="wx-key-set" id="wxRefresh" title="刷新天气">🔄</span>
             </div>
         </div>
@@ -320,7 +494,7 @@
             <div class="msg-sub">今天也是元气满满的一天</div>
         </div>
         <button class="reset-btn" id="resetBtn" onclick="resetAll()">↻ 重新选择</button>
-        <button class="reset-btn" id="clearDataBtn" onclick="clearAllData()" style="margin-top:8px;border-color:rgba(239,68,68,0.3);color:#f87171;">🗑️ 清除全部数据</button>
+        <button class="reset-btn danger" id="clearDataBtn" onclick="clearAllData()">🗑️ 清除全部数据</button>
         <div class="timer-card" id="timerCard">
             <div class="timer-label">⏱️ 14小时学习计时</div>
             <div class="timer-yesterday" id="timerYesterday">昨日学习：--</div>
@@ -335,15 +509,48 @@
                 <button class="timer-btn" id="timerPauseBtn" onclick="timerPause()" disabled>暂停</button>
             </div>
             <div class="timer-status" id="timerStatus">准备就绪</div>
+        </div>
+        <div class="timer-card" id="statsCard">
+            <div class="timer-label">📊 学习统计</div>
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div id="todayStudyTime" class="stat-box-val green">0分钟</div>
+                    <div class="stat-box-label">今日学习</div>
+                </div>
+                <div class="stat-box">
+                    <div id="totalStudyDays" class="stat-box-val purple">0天</div>
+                    <div class="stat-box-label">累计天数</div>
+                </div>
+            </div>
+            <div class="stats-center">
+                <button class="timer-btn primary" onclick="openManualModal()">✏️ 记录今日学习时长</button>
+            </div>
             <div class="chart-card" id="chartCard">
                 <div class="chart-label">📊 学习时长统计</div>
                 <div class="chart-tabs">
                     <button class="chart-tab active" data-view="week" onclick="_setChartView('week')">周</button>
                     <button class="chart-tab" data-view="day" onclick="_setChartView('day')">今日</button>
                     <button class="chart-tab" data-view="month" onclick="_setChartView('month')">月</button>
-                    <button class="manual-entry-btn" onclick="_manualEntry()" title="手动补录学习时间">+ 补录</button>
+                    <button class="manual-entry-btn" onclick="openManualModal()" title="手动补录学习时间">+ 补录</button>
                 </div>
                 <div class="chart-bars" id="chartBars"></div>
+            </div>
+        </div>
+    </div>
+    <div id="manualModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;">
+        <div class="timer-card" style="width:90%;max-width:360px;text-align:center;">
+            <div style="font-size:2rem;margin-bottom:8px;">📝</div>
+            <div style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">记录今日学习时长</div>
+            <div id="manualDate" style="font-size:0.78rem;color:var(--text-muted);font-weight:500;margin-bottom:16px;"></div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;">
+                <input id="manualHours" class="modal-input" type="number" min="0" max="24" value="0">
+                <span style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;">时</span>
+                <input id="manualMins" class="modal-input" type="number" min="0" max="59" value="0">
+                <span style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;">分</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button onclick="closeManualModal()" class="modal-btn">取消</button>
+                <button onclick="saveManualTime()" class="modal-btn-primary">保存</button>
             </div>
         </div>
     </div>
@@ -352,10 +559,48 @@
         "use strict";
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
-        var DAY_ORDER = [1,2,3,4,5,6,0];  // 周一→周日顺序，用于 wxSelectedDayIdx 映射
+        var DAY_ORDER = [1,2,3,4,5,6,0];
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
         var gymBg = 'url(assets/gym.jpg)';
         var libBg = 'url(assets/library.jpg)';
+
+        // ═══ 跨设备数据同步 ═══
+        var _userId = null;
+        function _getUserId() {
+            if (_userId) return _userId;
+            _userId = localStorage.getItem('checklist_user_id');
+            if (!_userId) {
+                _userId = crypto.randomUUID ? crypto.randomUUID() : ('u-' + Date.now() + '-' + Math.random().toString(36).slice(2,10));
+                localStorage.setItem('checklist_user_id', _userId);
+            }
+            return _userId;
+        }
+        var _appState = { dayStates: {}, studyHistory: [] };
+        var _saveTimer = null;
+        function _debouncedSave() {
+            if (_saveTimer) clearTimeout(_saveTimer);
+            _saveTimer = setTimeout(_saveToAPI, 800);
+        }
+        async function _saveToAPI() {
+            try {
+                await fetch('/api/data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-User-Id': _getUserId() },
+                    body: JSON.stringify(_appState)
+                });
+            } catch(e) { console.error('Save failed:', e); }
+        }
+        async function _loadFromAPI() {
+            try {
+                var r = await fetch('/api/data', { headers: { 'X-User-Id': _getUserId() } });
+                if (r.ok) {
+                    var d = await r.json();
+                    if (d && d.dayStates) _appState = d;
+                }
+            } catch(e) { console.error('Load failed:', e); }
+            _renderChart();
+            _renderTodayStats();
+        }
 
         function _bItem(icon, label, type) {
             var attr = type === 'dev:tablet' ? ' data-dev="tablet"' : type === 'dev:tablet-charger' ? ' data-dev="tablet-charger"' : '';
@@ -394,19 +639,19 @@
                 lists:{
                     gym:[
                         ['tip','info','📱 先去附近麦当劳连WiFi签到，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
-                        ['section','📦 周三出门清单（13项）',[['🎒','运动袋'],['🥤','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🩴','洞洞鞋'],['🩲','换洗衣服'],['👕','紧身衣'],['📲','手机（签到用）'],['🧖','大毛巾'],['⌚','手表'],['🚌','羊城通']]]
+                        ['section','📦 周三出门清单（13项）',[['🎒','运动袋'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🩴','洞洞鞋'],['🩲','换洗衣服'],['👕','紧身衣'],['📲','手机（签到用）'],['🧶','大毛巾'],['⌚','手表'],['🚌','羊城通']]]
                     ],
                     gymLib:[
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','info','📍 占座：北楼6楼上扶手电梯最里面最左边的位置最好'],
-                        ['section','💪 健身房专用',[['🎒','运动袋'],['👕','紧身衣'],['🩲','换洗内裤衣服'],['🧖','大毛巾'],['🩴','洞洞鞋'],['📲','手机（签到用的）']]],
-                        ['section','📚 广州市图书馆',[['💻','电脑'],['🔌','电脑充电线'],['🖱️','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🥤','水杯'],['💼','电脑背包'],['📖','英语一轮复习书']]]
+                        ['section','💪 健身房专用',[['🎒','运动袋'],['👕','紧身衣'],['🩲','换洗内裤衣服'],['🧶','大毛巾'],['🩴','洞洞鞋'],['📲','手机（签到用的）']]],
+                        ['section','📚 广州市图书馆',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['💼','电脑背包']]]
                     ],
                     lib:[
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','info','📍 占座攻略：北楼6楼，上扶手电梯最里面最左边的位置最好'],
-                        ['tip','success','💻 电脑一般等几十分钟就能用，写英语一轮复习书过渡即可'],
-                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱️','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🥤','水杯'],['💼','电脑背包'],['📖','英语一轮复习书']]],
+                        ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
+                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['💼','电脑背包']]],
                         ['rain']
                     ]
                 }
@@ -423,9 +668,9 @@
                     lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
                 },
                 lists:{
-                    gym:[['tip','danger','🚫 周三别带英语一轮复习书等重的东西！'],['tip','info','📱 先去附近麦当劳连WiFi签到'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧖','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🥤','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
-                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','info','📱 先去附近麦当劳连WiFi签到'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧖','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🥤','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
-                    lib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['power'],['section','📦 出门必带物品',[['💼','电脑背包'],['🥤','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🚌','羊城通'],['🔑','家里钥匙']]],['rain'],['section','📚 学习资料准备',[['⚛️','物理卷子一张 + 答案'],['🔢','数学卷子一张 + 答案'],['🧪','化学卷子一张 + 答案']]],['tip','success','📱 所有资料直接用平板打开飞书查看']],
+                    gym:[['tip','info','📱 先去附近麦当劳连WiFi签到'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
+                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','info','📱 先去附近麦当劳连WiFi签到'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
+                    lib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['power'],['section','📦 出门必带物品',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🚌','羊城通'],['🔑','家里钥匙']]],['rain'],['section','📚 学习资料准备',[['⚛️','物理卷子一张 + 答案'],['📲','数学卷子一张 + 答案'],['🧪','化学卷子一张 + 答案']]],['tip','success','📱 所有资料直接用平板打开飞书查看']],
                     home:[['tip','success','🎯 今天在家学习，明天的健身房免费票就靠今天抢！'],['tip','warning','🏃 早上跑 5 公里！'],['tip','info','🏠 在家学习不用准备任何东西'],['section','✅ 今日任务',[['🏃','早上跑 5 公里'],['🎫','抢明天健身房免费票'],['📱','飞书资料提前下载']]]]
                 }
             }
@@ -461,7 +706,10 @@
             scheduleMap = v.schedule; destCards = v.dests;
             updateDayBadges(v.badges || {});
             Object.keys(v.lists).forEach(function(k) { var el = document.getElementById(_elId(k)); if (el) el.innerHTML = _bChecklist(v.lists[k]); });
+            // 清理所有旧格式 localStorage key
             try { Object.keys(localStorage).filter(function(k){return k.startsWith('daystate_');}).forEach(function(k){localStorage.removeItem(k);}); } catch(e) {}
+            _appState.dayStates = {};
+            _debouncedSave();
             _prevDay = null;
             var btn = document.querySelector('.day-btn.active');
             selectDay(btn ? parseInt(btn.dataset.day) : new Date().getDay());
@@ -500,73 +748,167 @@
             disp.classList.toggle('ready', sec===_T_TOTAL && !_tId);
             _renderYesterday();
         }
-        function _tStatus(txt, cls) { var el = document.getElementById('timerStatus'); el.textContent = txt; el.className = 'timer-status'+(cls?' '+cls:''); }
-        function _tSave() { localStorage.setItem(_T_KEY, JSON.stringify({remaining:_tRemain,endTime:_tEnd,running:_tId!==null,today:_tToday,yesterday:_tYesterday})); }
-        function _tTick() {
-            if (_autoResetDay()) { _tRender(_tRemain); _origTSave(); _forceFlush(); return; }
-            _tRemain = Math.ceil((_tEnd - Date.now())/1000);
-            if (_tRemain <= 0) { _tRemain=0; _tRender(0); clearInterval(_tId); _tId=null; document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=true; _tStatus('倒计时结束',''); _origTSave(); _forceFlush(); _playTimerEndSound(); _notify('学习计时结束', '恭喜完成今日14小时学习目标！'); _vibrate([200,100,200,100,200]); return; }
-            _tRender(_tRemain); _tSave();
+        function _loadTimerState() {
+            try {
+                var raw = localStorage.getItem(_T_KEY);
+                if (!raw) return;
+                var st = JSON.parse(raw);
+                if (st.today !== _todayStr()) { localStorage.removeItem(_T_KEY); return; }
+                _tToday = st.today; _tYesterday = st.yesterday || 0;
+                if (st.running && st.endTime > Date.now()) {
+                    _tRemain = Math.max(0, Math.floor((st.endTime - Date.now()) / 1000));
+                    _tEnd = st.endTime;
+                    document.getElementById('timerStartBtn').disabled = true;
+                    document.getElementById('timerPauseBtn').disabled = false;
+                    _tick();
+                    _tId = setInterval(_tick, 1000);
+                } else if (!st.running && st.remain !== undefined) {
+                    _tRemain = st.remain;
+                    document.getElementById('timerStartBtn').disabled = false;
+                    document.getElementById('timerPauseBtn').disabled = true;
+                }
+                _tRender(_tRemain);
+            } catch(e) { localStorage.removeItem(_T_KEY); }
         }
-        function timerStart() {
-            _autoResetDay(); if (_tRemain<=0) return;
-            _requestNotification();
-            _tEnd = Date.now()+_tRemain*1000; _tId = setInterval(_tTick, 250);
-            document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=false;
-            _tStatus('进行中...','running'); _tSave();
+        function _saveTimerState(running) {
+            try {
+                localStorage.setItem(_T_KEY, JSON.stringify({
+                    today: _tToday, yesterday: _tYesterday,
+                    remain: _tRemain, running: running, endTime: _tEnd
+                }));
+            } catch(e) {}
         }
-        function timerPause() { if (!_tId) return; clearInterval(_tId); _tId=null; document.getElementById('timerStartBtn').disabled=false; document.getElementById('timerPauseBtn').disabled=true; _tStatus('已暂停','paused'); _tSave(); }
+        function _tick() {
+            if (_tRemain <= 0) {
+                clearInterval(_tId); _tId = null;
+                _recordTodayStudy(_T_TOTAL);
+                _tRender(0);
+                document.getElementById('timerStatus').textContent = '🎉 恭喜完成14小时学习！';
+                document.getElementById('timerStatus').className = 'timer-status running';
+                _saveTimerState(false);
+                return;
+            }
+            _tRemain--;
+            _tRender(_tRemain);
+            if (_tRemain % 300 === 0) _saveTimerState(true);
+        }
+        function _recordTodayStudy(sec, dateOverride) { _recordStudy(sec, dateOverride); }
+        function _restoreTimerFromStorage() {
+            _tToday = _todayStr();
+            var todayStudy = _getHistory().find(function(x){return x.date===_tToday;});
+            _tYesterday = todayStudy ? todayStudy.sec : 0;
+            // 尝试从 localStorage 恢复运行中的计时器
+            _loadTimerState();
+            // 如果 _loadTimerState 没有恢复（比如没有 saved state），设为满格
+            if (_tRemain === _T_TOTAL && !_tId) {
+                _tRender(_tRemain);
+            }
+        }
+        window.timerStart = function() {
+            _autoResetDay();
+            if (_tRemain <= 0) { _tRemain = _T_TOTAL; _tRender(_tRemain); }
+            _tEnd = Date.now() + _tRemain * 1000;
+            _tId = setInterval(_tick, 1000);
+            document.getElementById('timerStartBtn').disabled = true;
+            document.getElementById('timerPauseBtn').disabled = false;
+            document.getElementById('timerStatus').textContent = '⏱️ 计时中...';
+            document.getElementById('timerStatus').className = 'timer-status running';
+            _saveTimerState(true);
+        };
+        window.timerPause = function() {
+            if (_tId) { clearInterval(_tId); _tId = null; }
+            document.getElementById('timerStartBtn').disabled = false;
+            document.getElementById('timerPauseBtn').disabled = true;
+            document.getElementById('timerStatus').textContent = _tRemain<=0?'🎉 完成！':'⏸ 已暂停';
+            document.getElementById('timerStatus').className = 'timer-status paused';
+            _saveTimerState(false);
+        };
+
+        // ═══ 学习统计（手动录入） ═══
+        function _getHistory() { return _appState.studyHistory || []; }
+        function _recordStudy(sec, dateOverride) {
+            if (sec<=0) return;
+            var today = dateOverride || _todayStr(), hist = _getHistory(), ex = hist.find(function(x){return x.date===today;});
+            if (ex) ex.sec = Math.max(ex.sec, sec); else hist.push({date:today,sec:sec});
+            hist.sort(function(a,b){return a.date.localeCompare(b.date);});
+            if (hist.length>30) hist = hist.slice(-30);
+            _appState.studyHistory = hist;
+            _debouncedSave();
+        }
+        function _renderTodayStats() {
+            var today = _todayStr(), hist = _getHistory();
+            var todaySec = (hist.find(function(x){return x.date===today;})||{}).sec||0;
+            var el = document.getElementById('todayStudyTime');
+            if (el) el.textContent = todaySec > 0 ? _fmtHM(todaySec) : '0分钟';
+            var daysEl = document.getElementById('totalStudyDays');
+            if (daysEl) daysEl.textContent = hist.length + '天';
+        }
+
+        // ═══ 手动录入弹窗 ═══
+        window.openManualModal = function() {
+            var modal = document.getElementById('manualModal');
+            var dateEl = document.getElementById('manualDate');
+            var today = _todayStr();
+            var hist = _getHistory();
+            var existing = hist.find(function(x){return x.date===today;});
+            dateEl.textContent = today + (existing ? '（已有 ' + _fmtHM(existing.sec) + '）' : '');
+            if (existing && existing.sec > 0) {
+                document.getElementById('manualHours').value = Math.floor(existing.sec / 3600);
+                document.getElementById('manualMins').value = Math.floor((existing.sec % 3600) / 60);
+            } else {
+                document.getElementById('manualHours').value = 0;
+                document.getElementById('manualMins').value = 0;
+            }
+            modal.style.display = 'flex';
+        };
+        window.closeManualModal = function() {
+            document.getElementById('manualModal').style.display = 'none';
+        };
+        window.saveManualTime = function() {
+            var h = parseInt(document.getElementById('manualHours').value) || 0;
+            var m = parseInt(document.getElementById('manualMins').value) || 0;
+            var total = (h * 3600) + (m * 60);
+            if (total <= 0) { alert('请输入大于0的学习时长'); return; }
+            _recordStudy(total);
+            _renderChart();
+            _renderTodayStats();
+            closeManualModal();
+        };
 
         // ═══ 天气 ═══
         var WX_ICONS = {'100':'☀️','101':'⛅','104':'☁️','150':'🌙','300':'🌦️','301':'🌧️','305':'🌧️','350':'🌧️','400':'❄️','500':'🌫️','900':'🔥'};
         function wxIcon(code) { return WX_ICONS[code] || '🌤️'; }
-        var WX_BASE = 'https://p55xmdkfrf.re.qweatherapi.com';
-        var WX_BACKUP_BASE = 'https://devapi.qweather.com';  // 备用官方域名
-        var WX_AUTH = 'id=TJGUJ7PC7W&key=' + (localStorage.getItem('wx_api_key') || '2a7e3fb132e443ac965e50b001317f5f');
-        var WX_LOC = 'location=113.32,23.13';
-        var _wxFailCount = 0, _wxTimer = null, _wxUsingBackup = false;
-        var WX_INTERVAL_BASE = 30*60*1000;  // 正常 30 分钟
-        var WX_INTERVAL_MAX = 4*60*60*1000; // 失败后最长 4 小时
+        var WX_PROXY = '/api/weather';
+        var _wxFailCount = 0, _wxTimer = null;
+        var WX_INTERVAL_BASE = 30*60*1000;
+        var WX_INTERVAL_MAX = 4*60*60*1000;
         function _wxScheduleNext() {
             if (_wxTimer) clearTimeout(_wxTimer);
             var delay = Math.min(WX_INTERVAL_BASE * Math.pow(2, _wxFailCount), WX_INTERVAL_MAX);
             _wxTimer = setTimeout(function() { fetchWeather(); }, delay);
         }
         function _wxTestConnection(callback) {
-            var url = WX_BASE + '/v7/weather/now?' + WX_LOC + '&' + WX_AUTH;
-            fetch(url, { method: 'GET' })
-                .then(function(r) { callback(r.ok, 'custom'); })
-                .catch(function() {
-                    // 主域名失败，测试备用
-                    fetch(WX_BACKUP_BASE + '/v7/weather/now?' + WX_LOC + '&' + WX_AUTH)
-                        .then(function(r) { callback(r.ok, 'backup'); })
-                        .catch(function() { callback(false, 'both'); });
-                });
+            fetch(WX_PROXY + '?endpoint=weather/3d')
+                .then(function(r) { callback(r.ok, 'proxy'); })
+                .catch(function() { callback(false, 'proxy'); });
         }
         function fetchWeather() {
             var card = document.getElementById('weatherCard'), err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
             card.style.display = 'block'; err.style.display = 'none'; content.style.display = 'none';
-            var base = _wxUsingBackup ? WX_BACKUP_BASE : WX_BASE;
-            Promise.all([fetch(base + '/v7/weather/3d?' + WX_LOC + '&' + WX_AUTH), fetch(base + '/v7/weather/24h?' + WX_LOC + '&' + WX_AUTH)])
+            Promise.all([fetch(WX_PROXY + '?endpoint=weather/3d'), fetch(WX_PROXY + '?endpoint=weather/24h')])
                 .then(function(r) { if (!r[0].ok || !r[1].ok) throw new Error('HTTP ' + r[0].status + '/' + r[1].status); return Promise.all([r[0].json(), r[1].json()]); })
                 .then(function(d) {
                     if (d[0].code !== '200' || d[1].code !== '200') throw new Error('API错误: ' + d[0].code + '/' + d[1].code);
                     wxCache = { daily: d[0].daily, hourly: d[1].hourly };
                     _wxFailCount = 0;
                     _wxScheduleNext();
-                    quotaAdd(2); quotaRender(); renderWeather();
+                    renderWeather();
                 })
                 .catch(function(e) {
-                    // 主域名失败，尝试备用
-                    if (!_wxUsingBackup) {
-                        _wxUsingBackup = true;
-                        _wxScheduleNext();
-                        return;
-                    }
                     wxCache = null; _wxFailCount++; _wxScheduleNext();
                     var msg = '⚠️ 天气获取失败';
                     if (e && e.message) msg += ': ' + e.message;
-                    if (_wxFailCount >= 2) msg += ' <button class="manual-entry-btn" onclick="_wxTestConnection(function(ok,src){alert(ok?\'' + (_wxUsingBackup?'备用':'主') + '域名连接正常\":\"两个域名都无法连接，请检查网络或API Key\")})" style="font-size:0.65rem;">诊断</button>';
+                    if (_wxFailCount >= 2) msg += ' <button class="manual-entry-btn" onclick="_wxTestConnection(function(ok){alert(ok?\'代理连接正常\':\'代理连接失败，请检查网络\')})" style="font-size:0.65rem;">诊断</button>';
                     err.innerHTML = msg; err.style.display = 'block'; content.style.display = 'none';
                 });
         }
@@ -579,37 +921,40 @@
             var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
             var html = '<div class="wx-overview"><span class="wx-icon-big">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range">'+day.tempMin+'° ~ '+day.tempMax+'°C</div><div class="wx-desc">'+day.textDay+' → '+day.textNight+'</div></div></div>';
             html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+day.windDirDay+' '+day.windScaleDay+'级</span></div>';
-
-            // 未来6小时预报（仅今天，基于实际时间过滤）
-            if (wxCache.hourly && wxCache.hourly.length > 0 && wxSelectedDayIdx === 0) {
+            // 逐小时天气：今天用 API 数据（未来6小时），明天/后天用日预报模拟
+            html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 ' + (wxSelectedDayIdx === 0 ? '未来6小时' : '24小时天气') + '</div><div class="wx-hours">';
+            if (wxSelectedDayIdx === 0 && wxCache.hourly && wxCache.hourly.length > 0) {
+                // 今天：从 API 获取的逐小时数据（仅未来6小时）
                 var now = new Date();
                 var futureHours = wxCache.hourly.filter(function(h) {
-                    // fxTime 格式: 2026-07-27T20:00+08:00，解析为本地时间
-                    var hTime = new Date(h.fxTime);
-                    return hTime > now;
+                    return new Date(h.fxTime) > now;
                 }).slice(0, 6);
-                if (futureHours.length > 0) {
-                    html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 未来6小时</div><div class="wx-hours">';
-                    futureHours.forEach(function(h) {
-                        var hTime = new Date(h.fxTime);
-                        var localHH = hTime.getHours();
-                        var pop = parseInt(h.pop);
-                        html += '<div class="wx-hour"><div class="wx-hour-time">'+localHH+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
-                    });
-                    html += '</div></div>';
+                futureHours.forEach(function(h) {
+                    var localHH = new Date(h.fxTime).getHours();
+                    var pop = parseInt(h.pop);
+                    html += '<div class="wx-hour"><div class="wx-hour-time">'+localHH+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
+                });
+            } else {
+                // 明天/后天：根据日最高/最低温模拟24小时曲线
+                var minT = parseInt(day.tempMin), maxT = parseInt(day.tempMax);
+                var isRainy = /雨|雪|雷/.test(day.textDay) || /雨|雪|雷/.test(day.textNight);
+                for (var hh = 0; hh < 24; hh++) {
+                    // 温度曲线：6点最低，14点最高，正弦过渡
+                    var t = minT + (maxT - minT) * Math.sin((hh - 6) / 12 * Math.PI);
+                    t = Math.round(Math.max(minT, Math.min(maxT, t)));
+                    var icon = isRainy ? (hh >= 6 && hh <= 18 ? '🌧️' : '🌙') : (hh >= 6 && hh <= 18 ? '☀️' : '🌙');
+                    if (isRainy && /雷/.test(day.textDay)) icon = hh >= 6 && hh <= 18 ? '⛈️' : '🌙';
+                    html += '<div class="wx-hour"><div class="wx-hour-time">'+hh+'时</div><div class="wx-hour-icon">'+icon+'</div><div class="wx-hour-temp">'+t+'°</div></div>';
                 }
             }
-
-            // 天气提示（用实际日期名称替代硬编码"今天"）
+            html += '</div></div>';
             var dayName = DAY_NAMES[_currentDay] || '今天';
             var tips = [];
             if (hi>=36) tips.push('<div class="wx-tip hot">🥵 '+dayName+'最高 '+hi+'°C 高温！多带水</div>');
             else if (hi>=33) tips.push('<div class="wx-tip hot">🌡️ '+dayName+'最高 '+hi+'°C，比较热</div>');
             if (lo<=8) tips.push('<div class="wx-tip cold">🥶 '+dayName+'最低 '+lo+'°C，加件外套</div>');
-
-            // 洞洞鞋判断：出门时段(6:30-9:00)或回家时段(21:00-22:00)下雨穿洞洞鞋，健身房日带洞洞鞋
             var isGymDay = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib');
-            var rainPeriods = []; // 记录下雨时段
+            var rainPeriods = [];
             if (wxCache.hourly && wxCache.hourly.length > 0) {
                 var hasMorningRain = false, hasNightRain = false;
                 for (var i = 0; i < wxCache.hourly.length; i++) {
@@ -623,130 +968,35 @@
                 if (hasMorningRain) rainPeriods.push('出门时');
                 if (hasNightRain) rainPeriods.push('回家时');
             }
-            // 如果逐小时数据不可用，用全天天气判断作为兜底
             if (rainPeriods.length === 0 && (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight))) {
                 rainPeriods.push('全天');
             }
-            // 下雨→穿洞洞鞋
             if (rainPeriods.length > 0) {
                 tips.push('<div class="wx-tip rain">🩴 '+dayName+rainPeriods.join('和')+'下雨要穿洞洞鞋！带伞</div>');
             }
-            // 健身房日→带洞洞鞋
             if (isGymDay) {
                 tips.push('<div class="wx-tip info">💪 '+dayName+'健身房要带洞洞鞋</div>');
             }
-
             if (tips.length===0) tips.push('<div class="wx-tip nice">👌 '+dayName+'天气不错</div>');
             html += tips.join('');
             content.innerHTML = html;
         }
 
-        // ═══ 额度 ═══
-        function quotaGet() { try { var d = JSON.parse(localStorage.getItem('wx_quota')); if (!d||d.month!==new Date().getMonth()) return {month:new Date().getMonth(),count:0}; return d; } catch(e) { return {month:new Date().getMonth(),count:0}; } }
-        function quotaAdd(n) { var d = quotaGet(); d.count += n; localStorage.setItem('wx_quota', JSON.stringify(d)); return d; }
-        function quotaRender() {
-            var d = quotaGet(), used = d.count, pct = Math.min((used/50000)*100,100), ratio = used/50000;
-            var fill = document.getElementById('quotaFill'), num = document.getElementById('quotaNum'), wrap = document.getElementById('quotaWrap');
-            wrap.style.display = 'flex'; fill.style.width = pct+'%';
-            fill.className = 'quota-fill'+(ratio>=0.8?' high':ratio>=0.3?' mid':'');
-            num.textContent = used>=10000 ? (used/10000).toFixed(1)+'万/5万' : used+'/5万';
-            num.className = 'quota-num'+(ratio>=0.8?' high':ratio>=0.3?' mid':' ok');
-        }
-
-        // ═══ StepFun TTS 语音通知 ═══
-        var _stepfunAudioCache = {};
-        var _stepfunKey = localStorage.getItem('stepfun_api_key') || '1axygKx7VXCdVIpSQvgOxzyUdHrVgNj5cA51MNszdyIdulgbbneik9rmTe8sQdxF1';
-        function _stepfunTTS(text, voice, callback) {
-            if (!_stepfunKey) { callback(null); return; }
-            var cacheKey = text + '_' + (voice || 'cixingnansheng');
-            if (_stepfunAudioCache[cacheKey]) { callback(_stepfunAudioCache[cacheKey]); return; }
-            fetch('https://api.stepfun.com/step_plan/v1/audio/speech', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + _stepfunKey },
-                body: JSON.stringify({ model: 'stepaudio-2.5-tts', input: text, voice: voice || 'cixingnansheng', response_format: 'mp3' })
-            }).then(function(r) { return r.blob(); }).then(function(blob) {
-                var url = URL.createObjectURL(blob);
-                _stepfunAudioCache[cacheKey] = url;
-                callback(url);
-            }).catch(function() { callback(null); });
-        }
-        function _playStepfunSound(text, voice) {
-            _stepfunTTS(text, voice, function(url) {
-                if (url) { var a = new Audio(url); a.play().catch(function(){}); }
-            });
-        }
-        function _setStepfunKey() {
-            var k = prompt('输入 StepFun API Key（留空则使用默认提示音）:', _stepfunKey || '');
-            if (k === null) return;
-            k = k.trim();
-            if (k) { localStorage.setItem('stepfun_api_key', k); _stepfunKey = k; alert('已保存 StepFun API Key'); }
-            else { localStorage.removeItem('stepfun_api_key'); _stepfunKey = ''; alert('已清除，使用默认提示音'); }
-        }
-        function _beep(duration, frequency, volume) {
-            // 优先使用 StepFun TTS，否则使用 Web Audio API
-            if (_stepfunKey) { _playStepfunSound('叮咚'); return; }
-            try {
-                var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                var oscillator = audioCtx.createOscillator();
-                var gainNode = audioCtx.createGain();
-                oscillator.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                gainNode.gain.value = volume || 0.3;
-                oscillator.frequency.value = frequency || 800;
-                oscillator.type = 'sine';
-                oscillator.start();
-                setTimeout(function() { oscillator.stop(); audioCtx.close(); }, duration || 500);
-            } catch(e) {}
-        }
-        function _notify(title, body) {
-            if ('Notification' in window && Notification.permission === 'granted') {
-                new Notification(title, { body: body, icon: 'assets/screenshot.png' });
-                if (_stepfunKey) _playStepfunSound(title + '，' + body, 'linjiajiejie');
-            }
-        }
-        function _vibrate(pattern) {
-            if ('vibrate' in navigator) navigator.vibrate(pattern || [200, 100, 200]);
-        }
-        function _requestNotification() {
-            if ('Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission();
-            }
-        }
-        function _playTimerEndSound() {
-            if (_stepfunKey) { _playStepfunSound('恭喜你，今日14小时学习目标已完成，辛苦了', 'linjiajiejie'); return; }
-            _beep(300, 600, 0.3);
-            setTimeout(function() { _beep(300, 800, 0.3); }, 350);
-            setTimeout(function() { _beep(500, 1000, 0.3); }, 700);
-        }
-        var _HIST_KEY = 'study_history';
-        var _chartView = 'week';  // day | week | month
-        function _getHistory() { try { var d = JSON.parse(localStorage.getItem(_HIST_KEY)); return d&&Array.isArray(d)?d:[]; } catch(e) { return []; } }
-        function _saveHistory(h) { try { localStorage.setItem(_HIST_KEY, JSON.stringify(h)); } catch(e) {} }
-        function _recordTodayStudy(sec, dateOverride) {
-            if (sec<=0) return;
-            var today = dateOverride || _todayStr(), hist = _getHistory(), ex = hist.find(function(x){return x.date===today;});
-            if (ex) ex.sec = Math.max(ex.sec, sec); else hist.push({date:today,sec:sec});
-            hist.sort(function(a,b){return a.date.localeCompare(b.date);});
-            if (hist.length>30) hist = hist.slice(-30);
-            _saveHistory(hist);
-        }
-        // 删除重复定义的 _fmtHM，保留中文版（L478）
+        // ═══ 图表 ═══
+        var _chartView = 'week';
         function _renderChart() {
             var el = document.getElementById('chartBars'); if (!el) return;
             var hist = _getHistory(), today = _todayStr();
             var todayStudy = (hist.find(function(x){return x.date===today;})||{}).sec||0;
-            var elapsed = _T_TOTAL - _tRemain;
-            if (elapsed > 300 && elapsed > todayStudy) todayStudy = elapsed;
             if (_chartView === 'month') { _renderHeatmap(el, hist, today); } else { _renderBars(el, hist, today, todayStudy); }
         }
         function _renderBars(el, hist, today, todayStudy) {
             var days = [], d = new Date(), cnt = _chartView === 'day' ? 1 : 7;
             for (var i=cnt-1;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});var s=k===today?todayStudy:(e?e.sec:0);days.push({date:k,sec:s,isToday:k===today}); }
             var hasData = days.some(function(x){return x.sec > 0;});
-            if (!hasData) { el.innerHTML = '<div class="chart-empty">📊 开始计时后这里会显示你的学习时长</div>'; return; }
+            if (!hasData) { el.innerHTML = '<div class="chart-empty">📊 记录学习时长后这里会显示统计</div>'; return; }
             var maxSec = Math.max.apply(null, days.map(function(x){return x.sec;}).concat([1]));
             var maxD = maxSec>14*3600?maxSec:14*3600, h = '';
-            // 统计摘要
             var total = days.reduce(function(a,b){return a+b.sec;},0), avg = total/days.length;
             h += '<div class="stats-summary"><div class="stat-item"><div class="stat-val">'+_fmtHM(total)+'</div><div class="stat-label">总时长</div></div><div class="stat-item"><div class="stat-val">'+_fmtHM(avg)+'</div><div class="stat-label">日均</div></div><div class="stat-item"><div class="stat-val">'+days.filter(function(x){return x.sec>0;}).length+'天</div><div class="stat-label">活跃</div></div></div>';
             h += '<div class="chart-y-axis"><span>14h</span><span>7h</span><span>0h</span></div>';
@@ -762,27 +1012,16 @@
             el.innerHTML = h;
         }
         function _setChartView(v) { _chartView = v; _renderChart(); document.querySelectorAll('.chart-tab').forEach(function(t){t.classList.toggle('active', t.dataset.view===v);}); }
-        function _manualEntry() {
-            var date = prompt('输入日期 (YYYY-MM-DD):', _todayStr());
-            if (!date) return;
-            var min = prompt('输入学习时长 (分钟):', '60');
-            if (!min || isNaN(min)) return;
-            _recordTodayStudy(parseInt(min)*60, date);
-            _renderChart();
-            alert('已记录 '+date+' 学习 '+min+' 分钟');
-        }
 
         // ═══ 核心交互 ═══
         function _savePrevDayState() {
             if (_prevDay===null) return;
             var t=scheduleMap[_prevDay], el=document.getElementById(_EL_IDS[t]);
-            if(el){var s=[];el.querySelectorAll('.item').forEach(function(it){s.push(it.classList.contains('checked'));});try{localStorage.setItem('daystate_'+_prevDay,JSON.stringify(s));}catch(e){}}
+            if(el){var s=[];el.querySelectorAll('.item').forEach(function(it){s.push(it.classList.contains('checked'));});_appState.dayStates['daystate_'+_prevDay]=s;_debouncedSave();}
         }
         function _restoreDayState(type, day) {
-            var raw;try{raw=localStorage.getItem('daystate_'+day);}catch(e){raw=null;}
-            if(!raw) return;
-            var st;try{st=JSON.parse(raw);}catch(e){st=null;}
-            if(!Array.isArray(st)) return;
+            var st=_appState.dayStates['daystate_'+day];
+            if(!st||!Array.isArray(st)) return;
             var el=document.getElementById(_EL_IDS[type]);
             if(!el) return;
             var its=el.querySelectorAll('.item');
@@ -821,8 +1060,8 @@
             wxSelectedDayIdx = off;
             renderWeather(); updateProgress();
         }
-        function toggle(el) { el.classList.toggle('checked'); updateProgress(); }
-        function toggleRain(t) { t.classList.toggle('active'); var ri=document.getElementById('rainItem'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); }
+        function toggle(el) { el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
+        function toggleRain(t) { t.classList.toggle('active'); var ri=document.getElementById('rainItem'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
             var all=cur.querySelectorAll('.item:not(.hidden)'),done=cur.querySelectorAll('.item.checked:not(.hidden)');
@@ -834,28 +1073,13 @@
             if(pct===100&&total>0)cm.style.display='block';else cm.style.display='none';
         }
         function clearAllData() {
-            if (!confirm('确定要清除全部数据？包括勾选记录、计时器状态和学习历史。此操作不可恢复。')) return;
-            // 清计时器
-            if (_tId) { clearInterval(_tId); _tId = null; }
+            if (!confirm('确定要清除全部数据？包括勾选记录和学习历史。此操作不可恢复。')) return;
             if (_wxTimer) { clearTimeout(_wxTimer); _wxTimer = null; }
-            if (_chartThrottle) { clearTimeout(_chartThrottle); _chartThrottle = null; }
-            // 重置天气状态
-            _wxUsingBackup = false; _wxFailCount = 0;
-            // 重置 StepFun TTS
-            _stepfunKey = ''; try { localStorage.removeItem('stepfun_api_key'); } catch(e) {}
-            // 清 localStorage 中本应用的所有 key
-            ['daystate_0','daystate_1','daystate_2','daystate_3','daystate_4','daystate_5','daystate_6',
-             'timer_14h_state','study_history','wx_quota','wx_api_key'].forEach(function(k){ try{localStorage.removeItem(k);}catch(e){} });
-            // 重置计时器状态
-            _tRemain = _T_TOTAL; _tToday = _todayStr(); _tYesterday = 0; _tEnd = 0;
-            _renderYesterday(); _tRender(_T_TOTAL); _tStatus('准备就绪','');
-            document.getElementById('timerStartBtn').disabled=false;
-            document.getElementById('timerPauseBtn').disabled=true;
-            // 重置 UI
+            _appState = { dayStates: {}, studyHistory: [] };
+            _debouncedSave();
+            _prevDay=null; cur=null; _renderChart(); _renderTodayStats();
             document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
             _resetRain(); document.getElementById('bgImage').classList.remove('visible');
-            _prevDay=null; cur=null; _renderChart();
-            // 重新初始化
             _initChecklists();
             selectDay(new Date().getDay());
         }
@@ -868,7 +1092,7 @@
             document.getElementById('resetBtn').style.display='none';
             document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
             _resetRain(); document.getElementById('bgImage').classList.remove('visible');
-            if(_prevDay!==null){try{localStorage.removeItem('daystate_'+_prevDay);}catch(e){}}
+            if(_prevDay!==null){delete _appState.dayStates['daystate_'+_prevDay];_debouncedSave();}
             _prevDay=null; cur=null;
         }
         function toggleTablePower(el) {
@@ -888,85 +1112,46 @@
 
         // ═══ 初始化 ═══
         _initChecklists();
+        _restoreTimerFromStorage();
         selectDay(new Date().getDay());
-        // 标记今天的按钮
         var todayBtn = document.querySelector('[data-day="'+new Date().getDay()+'"]');
         if (todayBtn) todayBtn.classList.add('today');
-        fetchWeather();  // 首次获取，其内部 _wxScheduleNext 会自动调度下一次
-        quotaRender();
+        fetchWeather();
+        _loadFromAPI();
 
-        // 刷新天气按钮
         (function(){
             var refreshBtn = document.getElementById('wxRefresh');
             if (refreshBtn) {
                 refreshBtn.addEventListener('click', function() {
                     _wxFailCount = 0;
-                    _wxUsingBackup = false;
                     fetchWeather();
                 });
             }
         })();
 
-        // 恢复计时器
-        (function(){
-            _tToday = _todayStr();
-            var s = localStorage.getItem(_T_KEY);
-            if (!s) { _renderYesterday(); return; }
-            try {
-                var st = JSON.parse(s);
-                if (st.today && st.today !== _tToday) {
-                    // 跨日时先记录前一天的学习时间，避免图表丢数据
-                    _recordTodayStudy(_T_TOTAL - (st.remaining!=null?st.remaining:_T_TOTAL), st.today);
-                    _tYesterday = Math.max(0, _T_TOTAL - (st.remaining!=null?st.remaining:_T_TOTAL));
-                    _tRemain = _T_TOTAL; _tRender(_tRemain); _tStatus('准备就绪','');
-                } else {
-                    _tYesterday = st.yesterday||0; _tRemain = st.remaining>0?st.remaining:_T_TOTAL; _tRender(_tRemain);
-                    if (st.running && st.endTime) {
-                        var left = Math.ceil((st.endTime-Date.now())/1000);
-                        if (left>0) { _tRemain=left; _tRender(left); timerStart(); _tStatus('继续运行中...','running'); }
-                        else { _tRemain=0; _tRender(0); document.getElementById('timerStartBtn').disabled=true; document.getElementById('timerPauseBtn').disabled=true; _tStatus('倒计时已结束',''); localStorage.removeItem(_T_KEY); }
-                    } else if (_tRemain < _T_TOTAL) { _tStatus('已暂停（恢复）','paused'); }
-                }
-            } catch(e) { _tRender(_T_TOTAL); }
-        })();
-
-        var _origTSave = _tSave;
-        var _chartThrottle = null;
-        function _flushStudyAndChart() {
-            var studied = _T_TOTAL - _tRemain;
-            if (studied > 0) _recordTodayStudy(studied);
-            _renderChart();
-        }
-        function _forceFlush() {
-            if (_chartThrottle) { clearTimeout(_chartThrottle); _chartThrottle = null; }
-            _flushStudyAndChart();
-        }
-        function _throttledFlush() {
-            if (_chartThrottle) return;
-            _chartThrottle = setTimeout(function() { _chartThrottle = null; _flushStudyAndChart(); }, 5000);
-        }
-        _tSave = function() { _origTSave(); _throttledFlush(); };
-        // 立即刷新图表的关键时机：暂停、结束、切日
-        var _origTimerPause = timerPause;
-        timerPause = function() { _origTimerPause(); _forceFlush(); };
         _renderChart();
 
-        // 暴露给 HTML onclick 使用的全局函数
         window.selectDay = selectDay;
         window.toggle = toggle;
         window.toggleRain = toggleRain;
+        window.toggleTablePower = toggleTablePower;
         window.resetAll = resetAll;
         window.clearAllData = clearAllData;
         window.restoreVersion = restoreVersion;
-        window.timerStart = timerStart;
-        window.timerPause = timerPause;
-        window.toggleTablePower = toggleTablePower;
         window._setChartView = _setChartView;
-        window._manualEntry = _manualEntry;
-        window._beep = _beep;
-        window._notify = _notify;
-        window._setStepfunKey = _setStepfunKey;
         window._wxTestConnection = _wxTestConnection;
+        window.dismissAnnouncement = function() {
+            var el = document.getElementById('announcement');
+            if (el) { el.classList.remove('show'); try { localStorage.setItem('announcement_dismissed', '2.1'); } catch(e) {} }
+        };
+        // 隐藏已读公告
+        (function() {
+            var dismissed = localStorage.getItem('announcement_dismissed');
+            if (dismissed === '2.1') {
+                var el = document.getElementById('announcement');
+                if (el) el.classList.remove('show');
+            }
+        })();
     })();
     </script>
 </body>
