@@ -82,12 +82,6 @@ test('4 个清单容器都存在', () => {
     });
 });
 
-test('计时器显示元素都存在', () => {
-    ['tH', 'tM', 'tS', 'timerStartBtn', 'timerPauseBtn'].forEach(id => {
-        assert(doc.getElementById(id), `missing timer element: ${id}`);
-    });
-});
-
 test('天气卡片元素都存在', () => {
     ['weatherCard', 'weatherError', 'weatherContent'].forEach(id => {
         assert(doc.getElementById(id), `missing weather element: ${id}`);
@@ -129,22 +123,6 @@ test('toggle 切换 checked 状态', () => {
         window.toggle(first);  // 还原
         eq(first.classList.contains('checked'), wasChecked, 'double toggle should restore');
     }
-});
-
-test('计时器开始/暂停改变按钮状态', () => {
-    const startBtn = doc.getElementById('timerStartBtn');
-    const pauseBtn = doc.getElementById('timerPauseBtn');
-    // 重置计时器到满格
-    window.timerStart();
-    window.timerPause();
-    // 开始
-    window.timerStart();
-    eq(startBtn.disabled, true, 'start button should be disabled after start');
-    eq(pauseBtn.disabled, false, 'pause button should be enabled after start');
-    // 暂停
-    window.timerPause();
-    eq(startBtn.disabled, false, 'start button should be enabled after pause');
-    eq(pauseBtn.disabled, true, 'pause button should be disabled after pause');
 });
 
 test('resetAll 清空所有 checked', () => {
@@ -212,8 +190,7 @@ console.log(`\n${'='.repeat(40)}`);
 console.log(`测试完成：通过 ${passed} / 失败 ${failed}`);
 console.log('='.repeat(40) + '\n');
 
-// 清理计时器，让进程正常退出
-if (window._tId) window.clearInterval(window._tId);
+// 清理定时器，让进程正常退出
 if (window._wxTimer) window.clearTimeout(window._wxTimer);
 
 if (failed > 0) process.exit(1);

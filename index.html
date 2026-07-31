@@ -231,34 +231,6 @@
         .reset-btn.danger { margin-top: 8px; border-color: rgba(239,68,68,0.3); color: #f87171; }
         .reset-btn.danger:hover { background: rgba(239,68,68,0.06); }
         .timer-card {
-            margin-top: 20px; padding: 20px; border-radius: var(--radius-md);
-            border: 1.5px solid var(--border-item); background: var(--bg-card);
-        }
-        .timer-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; text-align: center; margin-bottom: 12px; }
-        .timer-display { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 12px; }
-        .timer-num { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-primary); min-width: 2.5ch; text-align: center; }
-        .timer-sep { font-size: 1.8rem; font-weight: 700; color: var(--text-muted); }
-        .timer-display.done .timer-num { color: var(--accent-green); }
-        .timer-progress { height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; margin-bottom: 12px; }
-        .timer-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-purple), var(--accent-gym-lib)); border-radius: 2px; transition: width 0.3s ease; width: 0%; }
-        .timer-controls { display: flex; gap: 8px; justify-content: center; }
-        .timer-btn {
-            padding: 8px 20px; border: 1.5px solid var(--border-item); border-radius: 8px;
-            background: var(--bg-item); color: var(--text-secondary); font-size: 0.82rem;
-            font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s;
-        }
-        .timer-btn:hover:not(:disabled) { background: var(--bg-item-hover); border-color: var(--accent-purple); color: var(--text-primary); }
-        .timer-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .timer-btn.primary { background: rgba(167,139,250,0.15); border-color: rgba(167,139,250,0.3); color: var(--accent-purple); }
-        .timer-yesterday { text-align: center; font-size: 0.78rem; font-weight: 600; color: var(--accent-amber); margin-top: 6px; min-height: 1.2em; }
-        .timer-status { font-size: 0.78rem; color: var(--text-muted); text-align: center; font-weight: 500; margin-top: 8px; }
-        .timer-status.running { color: var(--accent-green); }
-        .timer-status.paused { color: var(--accent-amber); }
-        .timer-display.ready .timer-num { color: var(--text-muted); opacity: 0.6; }
-        .chart-empty { text-align: center; padding: 20px 0; color: var(--text-muted); font-size: 0.78rem; font-weight: 500; }
-        .day-btn.today { border-color: rgba(167,139,250,0.4); }
-        .day-btn.today::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent-purple); z-index: 2; }
-        .chart-card { margin-top: 12px; padding: 16px; border-radius: var(--radius-md); border: 1.5px solid var(--border-item); background: var(--bg-card); }
         .chart-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
         .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 18px; position: relative; padding-left: 28px; }
         .chart-y-axis { position: absolute; left: 0; top: 0; bottom: 18px; width: 24px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.55rem; color: var(--text-muted); font-weight: 600; text-align: right; padding-right: 4px; }
@@ -415,12 +387,10 @@
             .day-btn:hover { transform: none; box-shadow: none; }
             .day-btn:active { transform: scale(0.95); }
             .reset-btn:hover { transform: none; }
-            .timer-btn:hover:not(:disabled) { transform: none; }
             .chart-bar:hover .chart-tooltip { display: none; }
             /* 更大的触摸区域 */
             .item { min-height: 48px; }
             .day-btn { min-height: 44px; }
-            .timer-btn { min-height: 44px; padding: 10px 24px; }
             .reset-btn { min-height: 48px; }
         }
 
@@ -449,7 +419,7 @@
             <span class="header-icon">🎒</span>
             <h1 class="logo-text">出门清单助手</h1>
             <p class="subtitle">选周几 → 逐项打勾 → 出发</p>
-            <span class="version-badge">v2.2 · 跨设备同步 + 计时器恢复</span>
+            <span class="version-badge">v2.2 · 跨设备同步</span>
         </div>
         <div class="announcement show" id="announcement">
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
@@ -495,21 +465,6 @@
         </div>
         <button class="reset-btn" id="resetBtn" onclick="resetAll()">↻ 重新选择</button>
         <button class="reset-btn danger" id="clearDataBtn" onclick="clearAllData()">🗑️ 清除全部数据</button>
-        <div class="timer-card" id="timerCard">
-            <div class="timer-label">⏱️ 14小时学习计时</div>
-            <div class="timer-yesterday" id="timerYesterday">昨日学习：--</div>
-            <div class="timer-display" id="timerDisplay">
-                <span class="timer-num" id="tH">14</span><span class="timer-sep">:</span>
-                <span class="timer-num" id="tM">00</span><span class="timer-sep">:</span>
-                <span class="timer-num" id="tS">00</span>
-            </div>
-            <div class="timer-progress"><div class="timer-progress-fill" id="timerProgress"></div></div>
-            <div class="timer-controls">
-                <button class="timer-btn primary" id="timerStartBtn" onclick="timerStart()">开始</button>
-                <button class="timer-btn" id="timerPauseBtn" onclick="timerPause()" disabled>暂停</button>
-            </div>
-            <div class="timer-status" id="timerStatus">准备就绪</div>
-        </div>
         <div class="timer-card" id="statsCard">
             <div class="timer-label">📊 学习统计</div>
             <div class="stats-row">
@@ -715,116 +670,11 @@
             selectDay(btn ? parseInt(btn.dataset.day) : new Date().getDay());
         }
 
-        // ═══ 计时器 ═══
-        var _T_TOTAL = 14*60*60, _T_KEY = 'timer_14h_state';
-        var _tRemain = _T_TOTAL, _tEnd = 0, _tId = null, _tToday = '', _tYesterday = 0;
+        // ═══ 学习统计 ═══
         function _todayStr() { var d = new Date(Date.now() + 8 * 60 * 60 * 1000); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
         function _fmtHM(sec) { sec = Math.max(0, sec); var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60); if (h>0&&m>0) return h+'小时'+m+'分'; if (h>0) return h+'小时'; return m+'分'; }
-        function _tPad(n) { return String(n).padStart(2,'0'); }
-        function _autoResetDay() {
-            var today = _todayStr();
-            if (_tToday === today) return false;
-            // 跨零时前先记录当天已学时间，避免进度丢失
-            if (_tToday) {
-                _recordTodayStudy(_T_TOTAL - _tRemain, _tToday);
-                _tYesterday = Math.max(0, _T_TOTAL - _tRemain);
-            }
-            _tRemain = _T_TOTAL; _tToday = today;
-            if (_tId) { clearInterval(_tId); _tId = null; }
-            _tEnd = 0;
-            document.getElementById('timerStartBtn').disabled = false;
-            document.getElementById('timerPauseBtn').disabled = true;
-            _renderYesterday(); return true;
-        }
-        function _renderYesterday() { var el = document.getElementById('timerYesterday'); if (el) el.textContent = '昨日学习：'+(_tYesterday>0?_fmtHM(_tYesterday):'0分钟'); }
-        function _tRender(sec) {
-            sec = Math.max(0, sec);
-            document.getElementById('tH').textContent = _tPad(Math.floor(sec/3600));
-            document.getElementById('tM').textContent = _tPad(Math.floor((sec%3600)/60));
-            document.getElementById('tS').textContent = _tPad(sec%60);
-            document.getElementById('timerProgress').style.width = ((sec/_T_TOTAL)*100).toFixed(1)+'%';
-            var disp = document.getElementById('timerDisplay');
-            disp.classList.toggle('done', sec<=0);
-            disp.classList.toggle('ready', sec===_T_TOTAL && !_tId);
-            _renderYesterday();
-        }
-        function _loadTimerState() {
-            try {
-                var raw = localStorage.getItem(_T_KEY);
-                if (!raw) return;
-                var st = JSON.parse(raw);
-                if (st.today !== _todayStr()) { localStorage.removeItem(_T_KEY); return; }
-                _tToday = st.today; _tYesterday = st.yesterday || 0;
-                if (st.running && st.endTime > Date.now()) {
-                    _tRemain = Math.max(0, Math.floor((st.endTime - Date.now()) / 1000));
-                    _tEnd = st.endTime;
-                    document.getElementById('timerStartBtn').disabled = true;
-                    document.getElementById('timerPauseBtn').disabled = false;
-                    _tick();
-                    _tId = setInterval(_tick, 1000);
-                } else if (!st.running && st.remain !== undefined) {
-                    _tRemain = st.remain;
-                    document.getElementById('timerStartBtn').disabled = false;
-                    document.getElementById('timerPauseBtn').disabled = true;
-                }
-                _tRender(_tRemain);
-            } catch(e) { localStorage.removeItem(_T_KEY); }
-        }
-        function _saveTimerState(running) {
-            try {
-                localStorage.setItem(_T_KEY, JSON.stringify({
-                    today: _tToday, yesterday: _tYesterday,
-                    remain: _tRemain, running: running, endTime: _tEnd
-                }));
-            } catch(e) {}
-        }
-        function _tick() {
-            if (_tRemain <= 0) {
-                clearInterval(_tId); _tId = null;
-                _recordTodayStudy(_T_TOTAL);
-                _tRender(0);
-                document.getElementById('timerStatus').textContent = '🎉 恭喜完成14小时学习！';
-                document.getElementById('timerStatus').className = 'timer-status running';
-                _saveTimerState(false);
-                return;
-            }
-            _tRemain--;
-            _tRender(_tRemain);
-            if (_tRemain % 300 === 0) _saveTimerState(true);
-        }
-        function _recordTodayStudy(sec, dateOverride) { _recordStudy(sec, dateOverride); }
-        function _restoreTimerFromStorage() {
-            _tToday = _todayStr();
-            var todayStudy = _getHistory().find(function(x){return x.date===_tToday;});
-            _tYesterday = todayStudy ? todayStudy.sec : 0;
-            // 尝试从 localStorage 恢复运行中的计时器
-            _loadTimerState();
-            // 如果 _loadTimerState 没有恢复（比如没有 saved state），设为满格
-            if (_tRemain === _T_TOTAL && !_tId) {
-                _tRender(_tRemain);
-            }
-        }
-        window.timerStart = function() {
-            _autoResetDay();
-            if (_tRemain <= 0) { _tRemain = _T_TOTAL; _tRender(_tRemain); }
-            _tEnd = Date.now() + _tRemain * 1000;
-            _tId = setInterval(_tick, 1000);
-            document.getElementById('timerStartBtn').disabled = true;
-            document.getElementById('timerPauseBtn').disabled = false;
-            document.getElementById('timerStatus').textContent = '⏱️ 计时中...';
-            document.getElementById('timerStatus').className = 'timer-status running';
-            _saveTimerState(true);
-        };
-        window.timerPause = function() {
-            if (_tId) { clearInterval(_tId); _tId = null; }
-            document.getElementById('timerStartBtn').disabled = false;
-            document.getElementById('timerPauseBtn').disabled = true;
-            document.getElementById('timerStatus').textContent = _tRemain<=0?'🎉 完成！':'⏸ 已暂停';
-            document.getElementById('timerStatus').className = 'timer-status paused';
-            _saveTimerState(false);
-        };
 
-        // ═══ 学习统计（手动录入） ═══
+        // ═══ 手动录入弹窗 ═══
         function _getHistory() { return _appState.studyHistory || []; }
         function _recordStudy(sec, dateOverride) {
             if (sec<=0) return;
@@ -1112,7 +962,6 @@
 
         // ═══ 初始化 ═══
         _initChecklists();
-        _restoreTimerFromStorage();
         selectDay(new Date().getDay());
         var todayBtn = document.querySelector('[data-day="'+new Date().getDay()+'"]');
         if (todayBtn) todayBtn.classList.add('today');

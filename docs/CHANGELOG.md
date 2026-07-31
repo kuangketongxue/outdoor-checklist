@@ -4,13 +4,12 @@
 
 ### 修复
 - **HTML 结构修复** — 多余的 `</div>` 闭合标签和缩进错误，导致 DOM 树异常
-- **14h 计时器模块恢复** — 计时器的 start/pause/tick/localStorage 持久化全部恢复，修复跨设备同步迁移时丢失的核心功能
-- **`restoreVersion` localStorage 泄漏** — 切换日程版本时旧的 `daystate_` key 未清理
 - **CSS 清除按钮 inline style** — `clearDataBtn` 的 inline style 提取为 `.reset-btn.danger` 类
-- **`_restoreTimerFromStorage` 缺失** — 页面加载时不再从 localStorage 恢复计时器状态
+- **14h 计时器已删除** — 移除计时器 HTML/CSS/JS（用户有意删除），保留学习统计+手动录入
 
 ### 清理
-- **手动录入弹窗 inline style** — 保留不变（结构简单，提取类无实际收益）
+- **移除计时器相关 CSS** — `timer-display`/`timer-num`/`timer-sep`/`timer-progress`/`timer-controls`/`timer-status`/`timer-yesterday` 及媒体查询中的 `timer-btn`
+- **移除计时器测试用例** — 适配无计时器架构
 
 ## v2.0.4 (2026-07-26)
 
