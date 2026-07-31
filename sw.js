@@ -5,7 +5,8 @@ const ASSETS = [
   '/assets/gym.jpg',
   '/assets/library.jpg',
   '/favicon.png',
-  '/icon-192.png'
+  '/icon-192.png',
+  '/study-location-data.json'
 ];
 
 self.addEventListener('install', e => {

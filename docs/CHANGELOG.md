@@ -2,16 +2,29 @@
 
 ## v2.2.0 (2026-07-31)
 
+### 新增
+- **学习日历** — 2026.8→2027.6 完整排程，含节假日标注、台风季提醒、路费统计
+- **AHP 决策数据** — `study-location-data.json`（15对比较 + 权重 + CR + 排名）
+
 ### 修复
 - **HTML 结构修复** — 多余的 `</div>` 闭合标签和缩进错误，导致 DOM 树异常
 - **CSS 清除按钮 inline style** — `clearDataBtn` 的 inline style 提取为 `.reset-btn.danger` 类
+- **CSS `.timer-card` 规则** — 缺少闭合括号导致解析失败
+- **版本号统一** — 公告版本号 v2.1 → v2.2（与 version-badge 一致）
+- **路费计算修正** — 同和→珠江新城 3元→5元（实际地铁票价），市图 10元→14元
+
+### 移除
 - **14h 计时器已删除** — 移除计时器 HTML/CSS/JS（用户有意删除），保留学习统计+手动录入
 
-### 清理
-- **移除计时器相关 CSS** — `timer-display`/`timer-num`/`timer-sep`/`timer-progress`/`timer-controls`/`timer-status`/`timer-yesterday` 及媒体查询中的 `timer-btn`
-- **移除计时器测试用例** — 适配无计时器架构
+## v2.1.0 (2026-07-31)
 
-## v2.0.4 (2026-07-26)
+### 新增
+- **跨设备数据同步** — Cloudflare KV 存储，手机/平板/电脑数据一致
+- **天气 API 代理** — Cloudflare Pages Function，隐藏 API Key
+- **PWA 离线支持** — Service Worker 缓存策略
+- **Cloudflare Pages 部署** — 自动部署 + 自定义域名
+
+## v2.0.5 (2026-07-27)
 
 ### 修复
 - **`closeChangelog()` 未定义** — `restoreVersion()` 调用该函数但从未声明，切换版本时会报错崩溃，已添加空函数
