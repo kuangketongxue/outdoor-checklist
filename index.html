@@ -637,7 +637,7 @@
             <div class="cal-rules">
                 <strong>📍 规则</strong>：每天去市图（12h·美女·氛围）· 周三健身房后东山口（电脑+平板）· 周六健身房后市图占座<br>
                 <strong>💰 路费</strong>：747=2元 · 同和→珠江新城=5元 · 东山口换乘=2元<br>
-                <strong>⚠️ 限制</strong>：周三市图闭馆 · 东山口无插座 · 节假日缩短至16:00 · 7-9月台风风险
+                <strong>⚠️ 限制</strong>：周三市图闭馆 · 东山口无电脑位 · 节假日缩短至16:00 · 7-9月台风风险
             </div>
             <div class="cal-legend">
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-shitu"></div>市图 14元</div>
@@ -768,7 +768,7 @@
                 },
                 lists:{
                     gym:[
-                        ['tip','warning','⚠️ 东山口全馆无插座！电脑撑3-4小时，到了先用电脑做最需要的事'],
+                        ['tip','warning','⚠️ 东山口座位不适合用电脑，建议优先用平板学习'],
                         ['section','💪 健身房专用',[['🎒','运动袋'],['👕','紧身衣'],['🩲','换洗内裤衣服'],['🧶','大毛巾'],['🩴','洞洞鞋'],['📲','手机（签到用）']]],
                         ['section','🏖 东山口图书馆（下午）',[['💻','电脑'],['🔌','电脑充电线'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🎒','电脑背包'],['📄','草稿纸'],['✏️','笔袋'],['🧣','水杯'],['☂️','雨伞'],['⌚','手表'],['🚌','羊城通'],['🔑','家里钥匙']]]
                     ],
@@ -1251,7 +1251,7 @@
                     // 周三：健身房 → 东山口
                     dest = '东山口'; destLabel = '💪→🏖 健身+东山口';
                     cost = 16; dotClass = 'dot-dongshankou'; costClass = 'cost-dongshankou';
-                    note = '无插座·带电脑';
+                    note = '无电脑位·用平板';
                     gymDays++;
                 } else if (dow === 6) {
                     // 周六：健身房 → 市图占座
@@ -1351,7 +1351,7 @@
             var d = new Date(dateStr), dow = d.getDay();
             var holiday = _CAL_HOLIDAYS[dateStr];
             if (holiday) return {label:'📚 市图·缩短',cost:14,dot:'var(--accent-purple)',note:holiday+'·缩短',type:'holiday'};
-            if (dow===3) return {label:'💪→🏖 东山口',cost:16,dot:'#f59e0b',note:'无插座·带电脑',type:'gym'};
+            if (dow===3) return {label:'💪→🏖 东山口',cost:16,dot:'#f59e0b',note:'无电脑位·用平板',type:'gym'};
             if (dow===6) return {label:'💪→📚 市图占座',cost:18,dot:'var(--accent-gym)',note:'先占座再健身',type:'gymLib'};
             return {label:'📚 广州市图书馆',cost:14,dot:'var(--accent-library)',note:d.getMonth()+1>=7&&d.getMonth()+1<=9?'⚠️台风季':'',type:'lib'};
         }
