@@ -231,14 +231,13 @@
         .reset-btn.danger { margin-top: 8px; border-color: rgba(239,68,68,0.3); color: #f87171; }
         .reset-btn.danger:hover { background: rgba(239,68,68,0.06); }
         .timer-card { padding: 16px; margin-top: 16px; border-radius: var(--radius-md); background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); }
-        .timer-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .timer-label, .chart-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
         .timer-btn {
             padding: 12px 18px; border: 1.5px solid rgba(52,211,153,0.3); border-radius: 8px;
             background: rgba(52,211,153,0.15); color: var(--accent-green); font-size: 0.85rem;
             font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s;
         }
         .timer-btn:hover { background: rgba(52,211,153,0.25); transform: translateY(-1px); }
-        .chart-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
         .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 18px; position: relative; padding-left: 28px; }
         .chart-empty { display: flex; align-items: center; justify-content: center; height: 100px; color: var(--text-muted); font-size: 0.78rem; font-weight: 500; }
         .chart-y-axis { position: absolute; left: 0; top: 0; bottom: 18px; width: 24px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.55rem; color: var(--text-muted); font-weight: 600; text-align: right; padding-right: 4px; }
@@ -613,6 +612,7 @@
     <script>
     (function(){
         "use strict";
+        var ANN_VERSION = '2.2';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -1092,12 +1092,12 @@
         window._wxTestConnection = _wxTestConnection;
         window.dismissAnnouncement = function() {
             var el = document.getElementById('announcement');
-            if (el) { el.classList.remove('show'); try { localStorage.setItem('announcement_dismissed', '2.2'); } catch(e) {} }
+            if (el) { el.classList.remove('show'); try { localStorage.setItem('announcement_dismissed', ANN_VERSION); } catch(e) {} }
         };
         // 隐藏已读公告
         (function() {
             var dismissed = localStorage.getItem('announcement_dismissed');
-            if (dismissed === '2.2') {
+            if (dismissed === ANN_VERSION) {
                 var el = document.getElementById('announcement');
                 if (el) el.classList.remove('show');
             }
