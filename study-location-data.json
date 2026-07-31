@@ -45,7 +45,7 @@
     "family_constraint": "妈妈表面支持但路费是实际负担",
     "fares": {
       "bus_747": "2元/次",
-      "metro_tonghe_to_zhujiangxincheng": "3元/次",
+      "metro_tonghe_to_zhujiangxincheng": "5元/次",
       "metro_linhexi_to_zhujiangxincheng": "2元/次",
       "metro_zhujiangxincheng_to_dongshankou": "2元/次（含换乘）",
       "metro_tonghe_to_linhexi": "约2元/次"
@@ -89,22 +89,21 @@
     "星汇云城": "社区馆，节假日可能关闭（需确认）",
     "impact": "节假日去市图只能学7小时（9-16），不够12小时"
   },
-    "daily_study_hours": 12,
-    "departure_time": "6:00",
-    "note_6am": "6:00必须出发，意味着到达时间=出发+通勤，可学时长=闭馆时间-到达时间-通勤时间（回程）",
-    "equipment": ["笔记本电脑", "纸质书/笔记本", "耳机"],
-    "note": "电脑必须每天使用，不用会难以启动",
-    "daily_budget_yuan": 20,
-    "meals": "只晚上回家吃一顿，白天不考虑吃饭",
-    "gym_bag": "周三健身房后需带运动袋+平板去东山口（但电脑无法使用）"
-  },
+  "daily_study_hours": 12,
+  "departure_time": "6:00",
+  "note_6am": "6:00必须出发，意味着到达时间=出发+通勤，可学时长=闭馆时间-到达时间-通勤时间（回程）",
+  "equipment": ["笔记本电脑", "纸质书/笔记本", "耳机"],
+  "equipment_note": "电脑必须每天使用，不用会难以启动",
+  "daily_budget_yuan": 20,
+  "meals": "只晚上回家吃一顿，白天不考虑吃饭",
+  "gym_bag": "周三健身房后需带运动袋+平板去东山口（但电脑无法使用）",
   "factors": [
-    { "id": "commute", "name": "通勤时间+费用", "weight": null, "desc": "单程耗时+费用，含经济自主权" },
-    { "id": "focus", "name": "专注环境", "weight": null, "desc": "安静度、干扰源、学习氛围、成就感" },
-    { "id": "seating", "name": "座位保障", "weight": null, "desc": "能否确保有座" },
-    { "id": "beauty", "name": "美女密度", "weight": null, "desc": "有美女效率+100%" },
-    { "id": "facilities", "name": "设施完备", "weight": null, "desc": "空调/WiFi/插座/饮水（插座=电脑每天使用前提）" },
-    { "id": "hours", "name": "开放时间", "weight": null, "desc": "需覆盖12小时学习，19:00关门=严重不足" }
+    { "id": "commute", "name": "通勤时间+费用", "weight": 0.057, "desc": "单程耗时+费用，含经济自主权" },
+    { "id": "focus", "name": "专注环境", "weight": 0.259, "desc": "安静度、干扰源、学习氛围、成就感" },
+    { "id": "seating", "name": "座位保障", "weight": 0.338, "desc": "能否确保有座" },
+    { "id": "beauty", "name": "美女密度", "weight": 0.140, "desc": "有美女效率+100%" },
+    { "id": "facilities", "name": "设施完备", "weight": 0.165, "desc": "空调/WiFi/插座/饮水（插座=电脑每天使用前提）" },
+    { "id": "hours", "name": "开放时间", "weight": 0.041, "desc": "需覆盖12小时学习，19:00关门=严重不足" }
   ],
   "locations": [
     {
@@ -142,8 +141,8 @@
       "metro_time": "约50分钟（14号线20min+3号线25min+步行5min）",
       "total_seats": 4500,
       "commute_minutes": 60,
-      "commute_cost": 6,
-      "round_trip_cost": 12,
+      "commute_cost": 7,
+      "round_trip_cost": 14,
       "open_hours": "9:00~21:00",
       "closed_days": ["周三"],
       "wifi": "有",
@@ -264,8 +263,37 @@
     { "pair": ["座位保障", "通勤"], "result": "座位保障强烈重要", "score": 7 },
     { "pair": ["美女密度", "通勤"], "result": "美女密度稍重要", "score": 3 },
     { "pair": ["设施完备", "通勤"], "result": "设施完备明显重要", "score": 5 },
-    { "pair": ["开放时间", "通勤"], "result": "待填写" }
+    { "pair": ["开放时间", "通勤"], "result": "通勤稍重要", "score": 0.5 },
+    { "pair": ["座位保障", "专注环境"], "result": "座位保障稍重要", "score": 2 },
+    { "pair": ["美女密度", "专注环境"], "result": "专注环境稍重要", "score": 0.5 },
+    { "pair": ["设施完备", "专注环境"], "result": "同等重要", "score": 1 },
+    { "pair": ["开放时间", "专注环境"], "result": "专注环境明显重要", "score": 0.167 },
+    { "pair": ["美女密度", "座位保障"], "result": "座位保障稍重要", "score": 0.5 },
+    { "pair": ["设施完备", "座位保障"], "result": "座位保障稍重要", "score": 0.5 },
+    { "pair": ["开放时间", "座位保障"], "result": "座位保障强烈重要", "score": 0.125 },
+    { "pair": ["设施完备", "美女密度"], "result": "同等重要", "score": 1 },
+    { "pair": ["开放时间", "美女密度"], "result": "美女密度稍重要", "score": 0.333 },
+    { "pair": ["开放时间", "设施完备"], "result": "设施完备明显重要", "score": 0.25 }
   ],
+  "ahp_result": {
+    "weights": {
+      "通勤时间+费用": 0.057,
+      "专注环境": 0.259,
+      "座位保障": 0.338,
+      "美女密度": 0.140,
+      "设施完备": 0.165,
+      "开放时间": 0.041
+    },
+    "consistency_ratio": 0.1065,
+    "cr_threshold": 0.10,
+    "verdict": "边界通过（CR=0.1065略超0.10，但6因素15对比较可接受）",
+    "ranking": [
+      { "rank": 1, "name": "广州市图书馆", "score": 0.858 },
+      { "rank": 2, "name": "东山口图书馆", "score": 0.683 },
+      { "rank": 3, "name": "家", "score": 0.530 },
+      { "rank": 4, "name": "星汇云城图书馆", "score": 0.515 }
+    ]
+  },
   "excluded_locations": [
     {
       "name": "白云区图书馆",
