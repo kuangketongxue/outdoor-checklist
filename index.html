@@ -762,15 +762,14 @@
                 schedule: {1:'lib',2:'lib',3:'gym',4:'lib',5:'lib',6:'gymLib',0:'lib'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
-                    gym:{cls:'gym-lib',text:'💪📚 上午健身房 + 下午回家补全未完成内容',sub:'补全上周四~本周二所有没做完的东西'},
+                    gym:{cls:'gym-lib',text:'💪 周三健身房（只需带健身装备）',sub:'运动袋/手机/紧身衣/手表/水杯/大毛巾/换洗衣服/洞洞鞋/眼镜盒/羊城通/钥匙'},
                     gymLib:{cls:'gym-lib',text:'💪📚 9:00图书馆占位 → 9:30健身房 → 中午回图书馆',sub:'两场活动的东西都要带齐'},
                     lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
                 },
                 lists:{
                     gym:[
-                        ['tip','warning','⚠️ 东山口座位不适合用电脑，建议优先用平板学习'],
-                        ['section','💪 健身房专用',[['🎒','运动袋'],['👕','紧身衣'],['🩲','换洗内裤衣服'],['🧶','大毛巾'],['🩴','洞洞鞋'],['📲','手机（签到用）']]],
-                        ['section','🏠 回家补全（下午）',[['📋','检查上周四~本周二各科作业/卷子'],['📝','补做未完成的错题本'],['📚','整理各科笔记缺漏'],['🎯','完成未做完的套卷'],['📱','回看飞书/平板未读资料'],['🧹','收拾书包准备明天市图']]]
+                        ['tip','info','📱 先去附近麦当劳连WiFi签到，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
+                        ['section','💪 周三健身房（11项）',[['🎒','运动袋'],['📲','手机（签到）'],['👕','紧身衣'],['⌚','手表'],['🧣','水杯'],['🧶','大毛巾'],['🩲','换洗衣服'],['🩴','洞洞鞋'],['👓','眼镜盒'],['🚌','羊城通'],['🔑','家里钥匙']]]
                     ],
                     gymLib:[
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
@@ -1249,10 +1248,10 @@
                     note = isHoliday + '·缩短';
                     libDays++;
                 } else if (dow === 3) {
-                    // 周三：健身房 → 回家补全未完成内容
-                    dest = '回家补全'; destLabel = '💪→🏠 健身+回家补全';
-                    cost = 14; dotClass = 'dot-home'; costClass = 'cost-home';
-                    note = '补全上周四~本周二';
+                    // 周三：健身房（只需带健身物品）
+                    dest = '健身房'; destLabel = '💪 健身房';
+                    cost = 14; dotClass = 'dot-gym'; costClass = 'cost-gym';
+                    note = '11项健身装备';
                     gymDays++;
                 } else if (dow === 6) {
                     // 周六：健身房 → 市图占座
@@ -1358,7 +1357,7 @@
             var holiday = _CAL_HOLIDAYS[dateStr];
             var isFirstWeek = d.getDate() <= 7;
             if (holiday) return {label:'📚 市图·缩短',cost:12,dot:'var(--accent-purple)',note:holiday+'·缩短',type:'holiday'};
-            if (dow===3) return {label:'💪→🏠 回家补全',cost:14,dot:'var(--text-muted)',note:'补全上周四~本周二',type:'gym'};
+            if (dow===3) return {label:'💪 健身房',cost:14,dot:'var(--accent-gym)',note:'11项健身装备',type:'gym'};
             if (dow===6) return {label:'💪→📚 市图占座',cost:18,dot:'var(--accent-gym)',note:'先占座再健身',type:'gymLib'};
             if (isFirstWeek) return {label:'🏠 在家学习',cost:0,dot:'var(--text-muted)',note:'充值羊城通·留足时间',type:'home'};
             return {label:'📚 广州市图书馆',cost:12,dot:'var(--accent-library)',note:d.getMonth()+1>=7&&d.getMonth()+1<=9?'⚠️台风季':'',type:'lib'};
