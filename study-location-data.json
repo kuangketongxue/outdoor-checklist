@@ -45,16 +45,16 @@
     "family_constraint": "妈妈表面支持但路费是实际负担",
     "fares": {
       "bus_747": "2元/次",
-      "metro_tonghe_to_zhujiangxincheng": "5元/次",
+      "metro_tonghe_to_zhujiangxincheng": "4元/次",
       "metro_linhexi_to_zhujiangxincheng": "2元/次",
       "metro_zhujiangxincheng_to_dongshankou": "2元/次（含换乘）",
       "metro_tonghe_to_linhexi": "约2元/次"
     },
     "monthly_cost_by_destination": {
       "市图": {
-        "daily": "747(2×2) + 地铁(5×2) ≈ 14元/天",
-        "monthly_26days": "约364元",
-        "with_student_card": "约182元"
+        "daily": "747(2×2) + 地铁(4×2) ≈ 12元/天",
+        "monthly_26days": "约312元",
+        "with_student_card": "约156元"
       },
       "星汇云城": {
         "daily": "747(2×2) ≈ 4元/天",
@@ -141,8 +141,8 @@
       "metro_time": "约50分钟（14号线20min+3号线25min+步行5min）",
       "total_seats": 4500,
       "commute_minutes": 60,
-      "commute_cost": 7,
-      "round_trip_cost": 14,
+      "commute_cost": 6,
+      "round_trip_cost": 12,
       "open_hours": "9:00~21:00",
       "closed_days": ["周三"],
       "wifi": "有",

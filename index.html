@@ -636,11 +636,11 @@
         <div class="cal-panel" id="calPanel">
             <div class="cal-rules">
                 <strong>📍 规则</strong>：每天去市图（12h·美女·氛围）· 周三健身房后东山口（电脑+平板）· 周六健身房后市图占座<br>
-                <strong>💰 路费</strong>：747=2元 · 同和→珠江新城=5元 · 东山口换乘=2元<br>
+                <strong>💰 路费</strong>：747=2元 · 同和→珠江新城=4元 · 东山口换乘=2元<br>
                 <strong>⚠️ 限制</strong>：周三市图闭馆 · 东山口无电脑位 · 节假日缩短至16:00 · 7-9月台风风险
             </div>
             <div class="cal-legend">
-                <div class="cal-legend-item"><div class="cal-legend-dot dot-shitu"></div>市图 14元</div>
+                <div class="cal-legend-item"><div class="cal-legend-dot dot-shitu"></div>市图 12元</div>
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-dongshankou"></div>东山口 16元</div>
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-gym"></div>市图占座 18元</div>
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-holiday"></div>节假日缩短</div>
@@ -1244,7 +1244,7 @@
                 if (isHoliday) {
                     // 节假日：市图开放但缩短至16:00
                     dest = '市图(缩短)'; destLabel = '📚 市图 · 9-16点';
-                    cost = 14; dotClass = 'dot-holiday'; costClass = 'cost-shitu';
+                    cost = 12; dotClass = 'dot-holiday'; costClass = 'cost-shitu';
                     note = isHoliday + '·缩短';
                     libDays++;
                 } else if (dow === 3) {
@@ -1262,7 +1262,7 @@
                 } else {
                     // 周一/二/四/五/日：市图
                     dest = '市图'; destLabel = '📚 广州市图书馆';
-                    cost = 14; dotClass = 'dot-shitu'; costClass = 'cost-shitu';
+                    cost = 12; dotClass = 'dot-shitu'; costClass = 'cost-shitu';
                     note = TYPHOON_MONTHS.indexOf(month) >= 0 ? '⚠️台风季' : '';
                     libDays++;
                 }
@@ -1350,10 +1350,10 @@
         function _dayInfo(dateStr) {
             var d = new Date(dateStr), dow = d.getDay();
             var holiday = _CAL_HOLIDAYS[dateStr];
-            if (holiday) return {label:'📚 市图·缩短',cost:14,dot:'var(--accent-purple)',note:holiday+'·缩短',type:'holiday'};
+            if (holiday) return {label:'📚 市图·缩短',cost:12,dot:'var(--accent-purple)',note:holiday+'·缩短',type:'holiday'};
             if (dow===3) return {label:'💪→🏖 东山口',cost:16,dot:'#f59e0b',note:'无电脑位·用平板',type:'gym'};
             if (dow===6) return {label:'💪→📚 市图占座',cost:18,dot:'var(--accent-gym)',note:'先占座再健身',type:'gymLib'};
-            return {label:'📚 广州市图书馆',cost:14,dot:'var(--accent-library)',note:d.getMonth()+1>=7&&d.getMonth()+1<=9?'⚠️台风季':'',type:'lib'};
+            return {label:'📚 广州市图书馆',cost:12,dot:'var(--accent-library)',note:d.getMonth()+1>=7&&d.getMonth()+1<=9?'⚠️台风季':'',type:'lib'};
         }
         function renderCalGrid() {
             var WEEKDAYS = ['一','二','三','四','五','六','日'];
