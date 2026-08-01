@@ -764,7 +764,8 @@
                 dests: {
                     gym:{cls:'gym-lib',text:'💪 周三健身房（只需带健身装备）',sub:'运动袋/手机/紧身衣/手表/水杯/大毛巾/换洗衣服/洞洞鞋/眼镜盒/羊城通/钥匙'},
                     gymLib:{cls:'gym-lib',text:'💪📚 9:00图书馆占位 → 9:30健身房 → 中午回图书馆',sub:'两场活动的东西都要带齐'},
-                    lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
+                    lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''},
+                    home:{cls:'home',text:'🏠 {day} · 在家学习',sub:'抢明天健身房免费票 · 早上跑5公里'}
                 },
                 lists:{
                     gym:[
@@ -783,6 +784,10 @@
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['💼','电脑背包']]],
                         ['rain']
+                    ],
+                    home:[
+                        ['tip','info','🏠 在家学习不用准备任何带出门的东西'],
+                        ['section','🏠 出门只带',[['🚌','羊城通'],['🔑','家里钥匙']]]
                     ]
                 }
             },
@@ -1076,7 +1081,16 @@
             document.querySelector('[data-day="'+day+'"]').classList.add('active');
             document.querySelectorAll('.checklist').forEach(function(el){el.classList.remove('visible');el.style.display='none';});
             _resetRain();
+            // 动态判断：计算选中日期的实际日期，检测是否为月初第一周
             var type = scheduleMap[day]||'lib';
+            var today = new Date(); today.setHours(0,0,0,0);
+            var td = today.getDay();
+            var off = ((day-td)%7+7)%7;
+            var selectedDate = new Date(today);
+            selectedDate.setDate(today.getDate() + off);
+            if (isFirstWeekOfMonth(selectedDate) && day !== 3 && day !== 6) {
+                type = 'home';
+            }
             _showDestCard(type, day);
             var cl = document.getElementById(_elId(type));
             if (cl) { cl.style.display='block'; cl.classList.add('visible'); }
@@ -1089,7 +1103,6 @@
             _restoreDayState(type, day);
             _prevDay = day;
             _currentDay = day;
-            var td = new Date().getDay(), off = ((day-td)%7+7)%7;
             wxSelectedDayIdx = off;
             renderWeather(); updateProgress();
         }
@@ -1196,6 +1209,17 @@
         }
         window.toggleCal = toggleCal;
 
+        // 月初第一周判断（与飞书"周"字段逻辑一致）：日期所在周的周一在本月，且为第1周
+        function isFirstWeekOfMonth(d) {
+            var dow = d.getDay(); // 0=周日
+            var weekday2 = dow === 0 ? 7 : dow; // 转周一=1
+            var monday = new Date(d);
+            monday.setDate(d.getDate() - weekday2 + 1);
+            if (monday.getMonth() !== d.getMonth()) return false;
+            var weekNum = Math.floor((monday.getDate() + 6) / 7);
+            return weekNum === 1;
+        }
+
         (function renderCal() {
             var WEEKDAY_NAMES = ['周日','周一','周二','周三','周四','周五','周六'];
             // 中国法定节假日 2026-2027 (简化版，只含主要节日)
@@ -1239,7 +1263,7 @@
 
                 var isHoliday = HOLIDAYS[dateStr];
                 var isWeekday = dow >= 1 && dow <= 5;
-                var isFirstWeek = d.getDate() <= 7; // 每月第一周
+                var isFirstWeek = isFirstWeekOfMonth(d); // 每月第一周
 
                 if (isHoliday) {
                     // 节假日：市图开放但缩短至16:00
@@ -1355,7 +1379,11 @@
         function _dayInfo(dateStr) {
             var d = new Date(dateStr), dow = d.getDay();
             var holiday = _CAL_HOLIDAYS[dateStr];
-            var isFirstWeek = d.getDate() <= 7;
+            // 月初第一周判断（与飞书"周"字段逻辑一致）
+            var weekday2 = dow === 0 ? 7 : dow;
+            var monday = new Date(d);
+            monday.setDate(d.getDate() - weekday2 + 1);
+            var isFirstWeek = monday.getMonth() === d.getMonth() && Math.floor((monday.getDate() + 6) / 7) === 1;
             if (holiday) return {label:'📚 市图·缩短',cost:12,dot:'var(--accent-purple)',note:holiday+'·缩短',type:'holiday'};
             if (dow===3) return {label:'💪 健身房',cost:14,dot:'var(--accent-gym)',note:'11项健身装备',type:'gym'};
             if (dow===6) return {label:'💪→📚 市图占座',cost:18,dot:'var(--accent-gym)',note:'先占座再健身',type:'gymLib'};
