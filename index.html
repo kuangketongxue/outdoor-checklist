@@ -547,13 +547,13 @@
         </button>
         <div class="cal-panel" id="calPanel">
             <div class="cal-rules">
-                <strong>📍 规则</strong>：每天去市图（12h·美女·氛围）· 周三健身房后回家补全未完成内容 · 周六健身房后市图占座 · 每月第一周（1-7号）非健身日在家学习（给妈妈充值羊城通）<br>
+                <strong>📍 规则</strong>：每天去市图（12h·美女·氛围）· 周三健身房后回家补全未完成内容 · 周六健身房后市图占座 · 每月第一周（1-7号）非周三周六去星汇云城图书馆（747直达·30分钟·2元）<br>
                 <strong>💰 路费</strong>：747=2元 · 同和→珠江新城=4元 · 东山口换乘=2元<br>
                 <strong>⚠️ 限制</strong>：周三市图闭馆 · 周三回家补全上周四~本周二未完成内容 · 节假日缩短至16:00 · 7-9月台风风险
             </div>
             <div class="cal-legend">
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-shitu"></div>市图 12元</div>
-                <div class="cal-legend-item"><div class="cal-legend-dot dot-home"></div>在家学习 0元</div>
+                <div class="cal-legend-item"><div class="cal-legend-dot dot-xinghui"></div>星汇云城 4元</div>
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-gym"></div>市图占座 18元</div>
                 <div class="cal-legend-item"><div class="cal-legend-dot dot-holiday"></div>节假日缩短</div>
             </div>
@@ -1074,10 +1074,10 @@
                     note = '先占座再健身';
                     gymDays++; libDays++;
                 } else if (isFirstWeek) {
-                    // 每月第一周（非周三周六）：在家学习，给妈妈充值羊城通
-                    dest = '在家学习'; destLabel = '🏠 在家学习';
-                    cost = 0; dotClass = 'dot-home'; costClass = 'cost-home';
-                    note = '给妈妈充值羊城通·留足时间';
+                    // 每月第一周（非周三周六）：星汇云城图书馆（近·便宜·747直达）
+                    dest = '星汇云城'; destLabel = '📚 星汇云城图书馆';
+                    cost = 4; dotClass = 'dot-xinghui'; costClass = 'cost-xinghui';
+                    note = '747直达·30分钟·2元';
                 } else {
                     // 周一/二/四/五/日：市图
                     dest = '市图'; destLabel = '📚 广州市图书馆';
@@ -1177,7 +1177,7 @@
             if (holiday) return {label:'📚 市图·缩短',cost:12,dot:'var(--accent-purple)',note:holiday+'·缩短',type:'holiday'};
             if (dow===3) return {label:'💪 健身房',cost:14,dot:'var(--accent-gym)',note:'11项健身装备',type:'gym'};
             if (dow===6) return {label:'💪→📚 市图占座',cost:18,dot:'var(--accent-gym)',note:'先占座再健身',type:'gymLib'};
-            if (isFirstWeek) return {label:'🏠 在家学习',cost:0,dot:'var(--text-muted)',note:'充值羊城通·留足时间',type:'home'};
+            if (isFirstWeek) return {label:'📚 星汇云城图书馆',cost:4,dot:'var(--accent-green)',note:'747直达·30分钟·2元',type:'xinghui'};
             return {label:'📚 广州市图书馆',cost:12,dot:'var(--accent-library)',note:d.getMonth()+1>=7&&d.getMonth()+1<=9?'⚠️台风季':'',type:'lib'};
         }
         function renderCalGrid() {
