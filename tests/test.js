@@ -60,7 +60,7 @@ test('JS 语法正确（new Function 解析）', () => {
 
 test('CSS 中定义的类在 HTML/JS 中被使用', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    const classes = ['container', 'day-grid', 'checklist', 'timer-card', 'chart-bars', 'weather-card'];
+    const classes = ['container', 'day-grid', 'checklist', 'weather-card'];
     classes.forEach(c => assert(html.includes(c), `missing class: ${c}`));
 });
 
@@ -88,10 +88,7 @@ test('天气卡片元素都存在', () => {
     });
 });
 
-test('图表容器存在', () => {
-    assert(doc.getElementById('chartBars'), 'missing chartBars');
-    assert(doc.getElementById('chartCard'), 'missing chartCard');
-});
+// 图表已移除（学习统计功能删除）
 
 // ═══ 3. 核心功能测试（通过 window 暴露的函数） ═══
 console.log('\n【核心功能】');

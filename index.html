@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
     <meta name="theme-color" content="#0f0f14">
-    <meta name="description" content="高三生出门清单助手 - 每日清单、天气预报、学习统计，跨设备同步">
+    <meta name="description" content="高三生出门清单助手 - 每日清单、天气预报，跨设备同步">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <style>
@@ -230,52 +230,6 @@
         .reset-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-purple); color: var(--text-primary); transform: translateY(-1px); }
         .reset-btn.danger { margin-top: 8px; border-color: rgba(239,68,68,0.3); color: #f87171; }
         .reset-btn.danger:hover { background: rgba(239,68,68,0.06); }
-        .timer-card { padding: 16px; margin-top: 16px; border-radius: var(--radius-md); background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); }
-        .timer-label, .chart-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-        .timer-btn {
-            padding: 12px 18px; border: 1.5px solid rgba(52,211,153,0.3); border-radius: 8px;
-            background: rgba(52,211,153,0.15); color: var(--accent-green); font-size: 0.85rem;
-            font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s;
-        }
-        .timer-btn:hover { background: rgba(52,211,153,0.25); transform: translateY(-1px); }
-        .chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding-bottom: 18px; position: relative; padding-left: 28px; }
-        .chart-empty { display: flex; align-items: center; justify-content: center; height: 100px; color: var(--text-muted); font-size: 0.78rem; font-weight: 500; }
-        .chart-y-axis { position: absolute; left: 0; top: 0; bottom: 18px; width: 24px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.55rem; color: var(--text-muted); font-weight: 600; text-align: right; padding-right: 4px; }
-        .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
-        .chart-bar { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.4s ease; background: linear-gradient(to top, var(--accent-purple), #a78bfa); position: relative; cursor: pointer; }
-        .chart-bar.today { background: linear-gradient(to top, var(--accent-green), #34d399); }
-        .chart-bar-label { position: absolute; bottom: -18px; font-size: 0.6rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
-        .chart-bar .chart-tooltip { display: none; position: absolute; top: -28px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; font-size: 0.65rem; font-weight: 600; padding: 3px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; z-index: 10; }
-        .chart-bar:hover .chart-tooltip { display: block; }
-        .chart-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
-        .chart-tab {
-            padding: 4px 12px; border: 1.5px solid var(--border-item); border-radius: 6px;
-            background: transparent; color: var(--text-secondary); font-size: 0.7rem; font-weight: 600;
-            cursor: pointer; transition: all 0.2s; font-family: inherit;
-        }
-        .chart-tab.active { background: rgba(167,139,250,0.15); border-color: var(--accent-purple); color: var(--accent-purple); }
-        .heatmap { display: grid; grid-template-columns: repeat(53, 1fr); gap: 2px; max-height: 120px; overflow: hidden; }
-        .heatmap-cell { width: 100%; aspect-ratio: 1; border-radius: 2px; background: rgba(255,255,255,0.05); }
-        .heatmap-cell.l1 { background: rgba(52,211,153,0.2); }
-        .heatmap-cell.l2 { background: rgba(52,211,153,0.4); }
-        .heatmap-cell.l3 { background: rgba(52,211,153,0.6); }
-        .heatmap-cell.l4 { background: rgba(52,211,153,0.9); }
-        .stats-summary { display: flex; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-        .stat-item { flex: 1; min-width: 70px; text-align: center; padding: 8px 4px; background: rgba(255,255,255,0.03); border-radius: 8px; }
-        .stat-val { font-size: 1.1rem; font-weight: 800; color: var(--text-primary); }
-        .stat-label { font-size: 0.6rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
-        .manual-entry-btn {
-            font-size: 0.68rem; color: var(--text-muted); background: none; border: none;
-            cursor: pointer; text-decoration: underline; font-family: inherit; padding: 0;
-        }
-        .manual-entry-btn:hover { color: var(--accent-purple); }
-        .stats-row { display: flex; gap: 8px; margin-bottom: 12px; }
-        .stat-box { flex: 1; text-align: center; padding: 10px 4px; background: rgba(255,255,255,0.03); border-radius: 8px; }
-        .stat-box-val { font-size: 1.3rem; font-weight: 800; }
-        .stat-box-val.green { color: var(--accent-green); }
-        .stat-box-val.purple { color: var(--accent-purple); }
-        .stat-box-label { font-size: 0.6rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
-        .stats-center { text-align: center; margin-bottom: 12px; }
         .modal-input {
             width: 60px; padding: 10px; border: 1.5px solid var(--border-item); border-radius: 8px;
             background: var(--bg-item); color: var(--text-primary); font-size: 1.1rem;
@@ -331,19 +285,9 @@
             .rain-toggle { padding: 11px 13px; }
             .complete-msg { padding: 20px 16px; }
             .complete-msg .big-icon { font-size: 2.5rem; }
-            .timer-card { padding: 16px; margin-top: 14px; border-radius: 12px; }
-            .chart-card { padding: 12px; border-radius: 12px; }
-            .chart-bars { height: 80px; padding-left: 24px; }
-            .chart-y-axis { width: 20px; font-size: 0.5rem; }
-            .chart-bar { max-width: 22px; }
-            .stats-summary { gap: 8px; }
-            .stat-item { min-width: 60px; padding: 6px 4px; }
-            .stat-val { font-size: 0.95rem; }
             .reset-btn { padding: 12px; font-size: 0.82rem; }
             .announcement { padding: 12px 14px; margin-bottom: 12px; }
             .announcement-body { font-size: 0.75rem; }
-            .heatmap { gap: 1px; }
-            .heatmap-cell { border-radius: 1px; }
         }
 
         /* ═══ 小手机 (≤360px) ═══ */
@@ -375,8 +319,6 @@
             .tip { padding: 16px 18px; font-size: 0.88rem; }
             .wx-icon-big { font-size: 2.8rem; }
             .wx-temp-range { font-size: 1.6rem; }
-            .chart-bars { height: 120px; }
-            .timer-card { padding: 24px; }
         }
 
         /* ═══ 平板横屏 / 桌面 (≥769px) ═══ */
@@ -394,9 +336,6 @@
             .item .icon { font-size: 1.3rem; margin-right: 12px; }
             .item .label { font-size: 0.95rem; }
             .tip { padding: 16px 20px; font-size: 0.9rem; }
-            .chart-bars { height: 130px; }
-            .timer-card { padding: 28px; }
-            .heatmap { max-height: 140px; }
         }
 
         /* ═══ 触摸设备优化 ═══ */
@@ -406,7 +345,6 @@
             .day-btn:hover { transform: none; box-shadow: none; }
             .day-btn:active { transform: scale(0.95); }
             .reset-btn:hover { transform: none; }
-            .chart-bar:hover .chart-tooltip { display: none; }
             /* 更大的触摸区域 */
             .item { min-height: 48px; }
             .day-btn { min-height: 44px; }
@@ -562,7 +500,7 @@
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
                 <strong>v2.2 更新</strong>：已迁移至 Cloudflare，支持<strong>跨设备数据同步</strong>⚡<br>
-                勾选状态、学习时长自动云端保存，平板/手机/电脑数据一致。<br>
+                勾选状态自动云端保存，平板/手机/电脑数据一致。<br>
                 英语一轮复习书已移至早上完成，出门清单不再包含。
             </div>
         </div>
@@ -601,32 +539,6 @@
         </div>
         <button class="reset-btn" id="resetBtn" onclick="resetAll()">↻ 重新选择</button>
         <button class="reset-btn danger" id="clearDataBtn" onclick="clearAllData()">🗑️ 清除全部数据</button>
-        <div class="timer-card" id="statsCard">
-            <div class="timer-label">📊 学习统计</div>
-            <div class="stats-row">
-                <div class="stat-box">
-                    <div id="todayStudyTime" class="stat-box-val green">0分钟</div>
-                    <div class="stat-box-label">今日学习</div>
-                </div>
-                <div class="stat-box">
-                    <div id="totalStudyDays" class="stat-box-val purple">0天</div>
-                    <div class="stat-box-label">累计天数</div>
-                </div>
-            </div>
-            <div class="stats-center">
-                <button class="timer-btn primary" onclick="openManualModal()">✏️ 记录今日学习时长</button>
-            </div>
-            <div class="chart-card" id="chartCard">
-                <div class="chart-label">📊 学习时长统计</div>
-                <div class="chart-tabs">
-                    <button class="chart-tab active" data-view="week" onclick="_setChartView('week')">周</button>
-                    <button class="chart-tab" data-view="day" onclick="_setChartView('day')">今日</button>
-                    <button class="chart-tab" data-view="month" onclick="_setChartView('month')">月</button>
-                    <button class="manual-entry-btn" onclick="openManualModal()" title="手动补录学习时间">+ 补录</button>
-                </div>
-                <div class="chart-bars" id="chartBars"></div>
-            </div>
-        </div>
     </div>
     <div class="container" id="calContainer" style="display:none;">
         <button class="cal-toggle" id="calToggle" onclick="toggleCal()">
@@ -658,31 +570,8 @@
             <div id="calContent"></div>
         </div>
     </div>
-    <div id="manualModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-        <div class="timer-card" style="width:90%;max-width:360px;text-align:center;">
-            <div style="font-size:2rem;margin-bottom:4px;">📝</div>
-            <div style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:2px;">记录今日学习时长</div>
-            <div id="manualDate" style="font-size:0.78rem;color:var(--text-muted);font-weight:500;margin-bottom:6px;"></div>
-            <div id="manualExisting" style="font-size:0.82rem;font-weight:600;color:var(--accent-green);margin-bottom:14px;min-height:1.2em;"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-                <button class="time-preset" onclick="savePreset(6)">6 小时</button>
-                <button class="time-preset" onclick="savePreset(8)">8 小时</button>
-                <button class="time-preset" onclick="savePreset(10)">10 小时</button>
-                <button class="time-preset" onclick="savePreset(12)">12 小时</button>
-            </div>
-            <button class="time-custom-toggle" onclick="toggleCustom()">自定义时长 ▾</button>
-            <div id="customArea" style="display:none;margin-top:12px;">
-                <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;">
-                    <input id="manualHours" class="modal-input" type="number" min="0" max="24" value="0">
-                    <span style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;">时</span>
-                    <input id="manualMins" class="modal-input" type="number" min="0" max="59" value="0">
-                    <span style="font-size:0.85rem;color:var(--text-secondary);font-weight:600;">分</span>
-                </div>
-                <button onclick="saveManualTime()" class="modal-btn-primary" style="width:100%;">保存</button>
-            </div>
-            <button onclick="closeManualModal()" class="modal-btn" style="width:100%;margin-top:10px;">取消</button>
-        </div>
-    </div>
+    </body>
+</div>
     <script>
     (function(){
         "use strict";
@@ -705,7 +594,7 @@
             }
             return _userId;
         }
-        var _appState = { dayStates: {}, studyHistory: [] };
+        var _appState = { dayStates: {} };
         var _saveTimer = null;
         function _debouncedSave() {
             if (_saveTimer) clearTimeout(_saveTimer);
@@ -728,8 +617,6 @@
                     if (d && d.dayStates) _appState = d;
                 }
             } catch(e) { console.error('Load failed:', e); }
-            _renderChart();
-            _renderTodayStats();
         }
 
         function _bItem(icon, label, type) {
@@ -850,69 +737,6 @@
             selectDay(btn ? parseInt(btn.dataset.day) : new Date().getDay());
         }
 
-        // ═══ 学习统计 ═══
-        function _todayStr() { var d = new Date(Date.now() + 8 * 60 * 60 * 1000); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
-        function _fmtHM(sec) { sec = Math.max(0, sec); var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60); if (h>0&&m>0) return h+'小时'+m+'分'; if (h>0) return h+'小时'; return m+'分'; }
-
-        // ═══ 手动录入弹窗 ═══
-        function _getHistory() { return _appState.studyHistory || []; }
-        function _recordStudy(sec, dateOverride) {
-            if (sec<=0) return;
-            var today = dateOverride || _todayStr(), hist = _getHistory(), ex = hist.find(function(x){return x.date===today;});
-            if (ex) ex.sec = Math.max(ex.sec, sec); else hist.push({date:today,sec:sec});
-            hist.sort(function(a,b){return a.date.localeCompare(b.date);});
-            if (hist.length>30) hist = hist.slice(-30);
-            _appState.studyHistory = hist;
-            _debouncedSave();
-        }
-        function _renderTodayStats() {
-            var today = _todayStr(), hist = _getHistory();
-            var todaySec = (hist.find(function(x){return x.date===today;})||{}).sec||0;
-            var el = document.getElementById('todayStudyTime');
-            if (el) el.textContent = todaySec > 0 ? _fmtHM(todaySec) : '0分钟';
-            var daysEl = document.getElementById('totalStudyDays');
-            if (daysEl) daysEl.textContent = hist.length + '天';
-        }
-
-        // ═══ 手动录入弹窗 ═══
-        window.openManualModal = function() {
-            var modal = document.getElementById('manualModal');
-            var dateEl = document.getElementById('manualDate');
-            var existingEl = document.getElementById('manualExisting');
-            var today = _todayStr();
-            var hist = _getHistory();
-            var existing = hist.find(function(x){return x.date===today;});
-            dateEl.textContent = today;
-            existingEl.textContent = existing ? '已记录 ' + _fmtHM(existing.sec) : '';
-            document.getElementById('manualHours').value = existing ? Math.floor(existing.sec / 3600) : 0;
-            document.getElementById('manualMins').value = existing ? Math.floor((existing.sec % 3600) / 60) : 0;
-            document.getElementById('customArea').style.display = 'none';
-            modal.style.display = 'flex';
-        };
-        window.closeManualModal = function() {
-            document.getElementById('manualModal').style.display = 'none';
-        };
-        window.savePreset = function(hours) {
-            _recordStudy(hours * 3600);
-            _renderChart();
-            _renderTodayStats();
-            closeManualModal();
-        };
-        window.toggleCustom = function() {
-            var area = document.getElementById('customArea');
-            area.style.display = area.style.display === 'none' ? 'block' : 'none';
-        };
-        window.saveManualTime = function() {
-            var h = parseInt(document.getElementById('manualHours').value) || 0;
-            var m = parseInt(document.getElementById('manualMins').value) || 0;
-            var total = (h * 3600) + (m * 60);
-            if (total <= 0) { alert('请输入大于0的学习时长'); return; }
-            _recordStudy(total);
-            _renderChart();
-            _renderTodayStats();
-            closeManualModal();
-        };
-
         // ═══ 天气 ═══
         var WX_ICONS = {'100':'☀️','101':'⛅','104':'☁️','150':'🌙','300':'🌦️','301':'🌧️','305':'🌧️','350':'🌧️','400':'❄️','500':'🌫️','900':'🔥'};
         function wxIcon(code) { return WX_ICONS[code] || '🌤️'; }
@@ -1020,37 +844,6 @@
             content.innerHTML = html;
         }
 
-        // ═══ 图表 ═══
-        var _chartView = 'week';
-        function _renderChart() {
-            var el = document.getElementById('chartBars'); if (!el) return;
-            var hist = _getHistory(), today = _todayStr();
-            var todayStudy = (hist.find(function(x){return x.date===today;})||{}).sec||0;
-            if (_chartView === 'month') { _renderHeatmap(el, hist, today); } else { _renderBars(el, hist, today, todayStudy); }
-        }
-        function _renderBars(el, hist, today, todayStudy) {
-            var days = [], d = new Date(), cnt = _chartView === 'day' ? 1 : 7;
-            for (var i=cnt-1;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});var s=k===today?todayStudy:(e?e.sec:0);days.push({date:k,sec:s,isToday:k===today}); }
-            var hasData = days.some(function(x){return x.sec > 0;});
-            if (!hasData) { el.innerHTML = '<div class="chart-empty">📊 记录学习时长后这里会显示统计</div>'; return; }
-            var maxSec = Math.max.apply(null, days.map(function(x){return x.sec;}).concat([1]));
-            var maxD = maxSec>14*3600?maxSec:14*3600, h = '';
-            var total = days.reduce(function(a,b){return a+b.sec;},0), avg = total/days.length;
-            h += '<div class="stats-summary"><div class="stat-item"><div class="stat-val">'+_fmtHM(total)+'</div><div class="stat-label">总时长</div></div><div class="stat-item"><div class="stat-val">'+_fmtHM(avg)+'</div><div class="stat-label">日均</div></div><div class="stat-item"><div class="stat-val">'+days.filter(function(x){return x.sec>0;}).length+'天</div><div class="stat-label">活跃</div></div></div>';
-            h += '<div class="chart-y-axis"><span>14h</span><span>7h</span><span>0h</span></div>';
-            days.forEach(function(day){var p=day.sec>0?(day.sec/maxD)*100:1;h+='<div class="chart-bar-wrap"><div class="chart-bar'+(day.isToday?' today':'')+'" style="height:'+p+'%"><div class="chart-tooltip">'+(day.sec/3600).toFixed(1)+'h</div></div><div class="chart-bar-label">'+(_chartView==='day'?day.date.slice(5):day.date.slice(8))+'</div></div>';});
-            el.innerHTML = h;
-        }
-        function _renderHeatmap(el, hist, today) {
-            var h = '<div class="stats-summary"><div class="stat-item"><div class="stat-val">'+hist.length+'天</div><div class="stat-label">记录天数</div></div><div class="stat-item"><div class="stat-val">'+_fmtHM(hist.reduce(function(a,b){return a+b.sec;},0))+'</div><div class="stat-label">总时长</div></div></div>';
-            h += '<div class="heatmap">';
-            var d = new Date(), total = d.getDate();
-            for (var i=total-1;i>=0;i--) { var dd=new Date(d);dd.setDate(dd.getDate()-i);var k=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');var e=hist.find(function(x){return x.date===k;});var s=e?e.sec:0;var lvl=0;if(s>0)lvl=s<1800?1:s<3600?2:s<7200?3:4;h+='<div class="heatmap-cell'+(lvl?' l'+lvl:'')+'" title="'+k+(e?' '+_fmtHM(s):'')+'"></div>'; }
-            h += '</div><div style="display:flex;gap:8px;margin-top:6px;font-size:0.55rem;color:var(--text-muted);align-items:center;"><span>少</span><div class="heatmap-cell" style="width:8px;height:8px;"></div><div class="heatmap-cell l1" style="width:8px;height:8px;"></div><div class="heatmap-cell l2" style="width:8px;height:8px;"></div><div class="heatmap-cell l3" style="width:8px;height:8px;"></div><div class="heatmap-cell l4" style="width:8px;height:8px;"></div><span>多</span></div>';
-            el.innerHTML = h;
-        }
-        function _setChartView(v) { _chartView = v; _renderChart(); document.querySelectorAll('.chart-tab').forEach(function(t){t.classList.toggle('active', t.dataset.view===v);}); }
-
         // ═══ 核心交互 ═══
         function _savePrevDayState() {
             if (_prevDay===null) return;
@@ -1119,11 +912,11 @@
             if(pct===100&&total>0)cm.style.display='block';else cm.style.display='none';
         }
         function clearAllData() {
-            if (!confirm('确定要清除全部数据？包括勾选记录和学习历史。此操作不可恢复。')) return;
+            if (!confirm('确定要清除全部数据？包括勾选记录。此操作不可恢复。')) return;
             if (_wxTimer) { clearTimeout(_wxTimer); _wxTimer = null; }
-            _appState = { dayStates: {}, studyHistory: [] };
+            _appState = { dayStates: {} };
             _debouncedSave();
-            _prevDay=null; cur=null; _renderChart(); _renderTodayStats();
+            _prevDay=null; cur=null;
             document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
             _resetRain(); document.getElementById('bgImage').classList.remove('visible');
             _initChecklists();
@@ -1174,8 +967,6 @@
             }
         })();
 
-        _renderChart();
-
         window.selectDay = selectDay;
         window.toggle = toggle;
         window.toggleRain = toggleRain;
@@ -1183,7 +974,6 @@
         window.resetAll = resetAll;
         window.clearAllData = clearAllData;
         window.restoreVersion = restoreVersion;
-        window._setChartView = _setChartView;
         window._wxTestConnection = _wxTestConnection;
         window.dismissAnnouncement = function() {
             var el = document.getElementById('announcement');
