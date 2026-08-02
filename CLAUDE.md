@@ -60,6 +60,12 @@ outdoor-checklist/
 - 遇到样式问题 → 用浏览器 DevTools 看实际渲染
 - 每次修复后验证完整功能（不要只验证你改的那一点）
 
+### 部署与发版
+1. **部署命令**：`wrangler pages deploy . --project-name=outdoor-checklist --branch=main`（必须带 `--branch=main`，否则进 Preview 不更新主域名）
+2. **发版后必改**：升级 `sw.js` 的 `CACHE_NAME`（如 `checklist-v2.3.1` → `checklist-v2.3.2`）。不改则旧设备 SW 一直用旧缓存，看不到新版本
+3. **部署后验证**：`curl -s https://outdoor-checklist.pages.dev/ | grep -oE '<div class="announcement[^"]*"'` 检查**具体代码特征**（不要看版本号徽章，那是硬编码文本不可靠）
+4. **推送顺序**：先 `git push origin main` → 再 `wrangler pages deploy`
+
 ## 数据持久化
 
 | Key | 用途 |
