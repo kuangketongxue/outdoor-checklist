@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>出门清单助手</title>
+    <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <meta name="theme-color" content="#0f0f14">
+    <meta name="theme-color" content="#0b0f16">
     <meta name="description" content="高三生出门清单助手 - 每日清单、天气预报，跨设备同步">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -486,7 +487,7 @@
     (function(){
         "use strict";
         var ANN_VERSION = '2.2';
-        var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
+        var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0, _wxFromCache = false;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
@@ -682,12 +683,28 @@
                 .then(function(d) {
                     if (d[0].code !== '200' || d[1].code !== '200') throw new Error('API错误: ' + d[0].code + '/' + d[1].code);
                     wxCache = { daily: d[0].daily, hourly: d[1].hourly };
+                    _wxFromCache = false;
+                    try { localStorage.setItem('wx_cache', JSON.stringify(wxCache)); localStorage.setItem('wx_cache_time', Date.now()); } catch(e) {}
                     _wxFailCount = 0;
                     _wxScheduleNext();
                     renderWeather();
                 })
                 .catch(function(e) {
-                    wxCache = null; _wxFailCount++; _wxScheduleNext();
+                    _wxFailCount++; _wxScheduleNext();
+                    // 离线/失败时尝试读取缓存
+                    try {
+                        var cached = localStorage.getItem('wx_cache'), t = localStorage.getItem('wx_cache_time');
+                        if (cached) {
+                            wxCache = JSON.parse(cached); _wxFromCache = true;
+                            var msg = '⚠️ 离线模式 · 上次更新: ' + (t ? new Date(parseInt(t)).toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'}) : '未知');
+                            if (e && e.message) msg += ' (' + e.message + ')';
+                            if (_wxFailCount >= 2) msg += ' <button class="manual-entry-btn" onclick="_wxTestConnection(function(ok){alert(ok?\'代理连接正常\':\'代理连接失败，请检查网络\')})" style="font-size:0.65rem;">诊断</button>';
+                            err.innerHTML = msg; err.style.display = 'block'; content.style.display = 'none';
+                            renderWeather();
+                            return;
+                        }
+                    } catch(e2) {}
+                    wxCache = null; _wxFromCache = false;
                     var msg = '⚠️ 天气获取失败';
                     if (e && e.message) msg += ': ' + e.message;
                     if (_wxFailCount >= 2) msg += ' <button class="manual-entry-btn" onclick="_wxTestConnection(function(ok){alert(ok?\'代理连接正常\':\'代理连接失败，请检查网络\')})" style="font-size:0.65rem;">诊断</button>';
@@ -761,6 +778,7 @@
             }
             if (tips.length===0) tips.push('<div class="wx-tip nice">👌 '+dayName+'天气不错</div>');
             html += tips.join('');
+            if (_wxFromCache) html += '<div class="wx-tip" style="color:var(--text-muted);font-size:0.65rem;margin-top:6px;">📡 离线缓存数据</div>';
             content.innerHTML = html;
         }
 

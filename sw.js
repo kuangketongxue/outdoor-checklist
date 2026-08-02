@@ -2,6 +2,7 @@ const CACHE_NAME = 'checklist-v2.3.1';
 const ASSETS = [
   '/',
   '/index.html',
+  '/manifest.json',
   '/assets/gym.jpg',
   '/assets/library.jpg',
   '/favicon.png',
@@ -40,7 +41,21 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // 静态资源：缓存优先，失败时网络
+  // HTML 文档（/ 和 /index.html）：网络优先，确保发版后首次访问拿到新版
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    e.respondWith(
+      fetch(e.request)
+        .then(r => {
+          const clone = r.clone();
+          caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
+          return r;
+        })
+        .catch(() => caches.match(e.request))
+    );
+    return;
+  }
+
+  // 其他静态资源：缓存优先，失败时网络
   e.respondWith(
     caches.match(e.request).then(cached => cached || fetch(e.request))
   );
