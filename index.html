@@ -392,7 +392,7 @@
             <p class="subtitle">选周几 → 逐项打勾 → 出发</p>
             <span class="version-badge">v2.2 · 跨设备同步</span>
         </div>
-        <div class="announcement show" id="announcement">
+        <div class="announcement" id="announcement">
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
@@ -838,12 +838,12 @@
             var el = document.getElementById('announcement');
             if (el) { el.classList.remove('show'); try { localStorage.setItem('announcement_dismissed', ANN_VERSION); } catch(e) {} }
         };
-        // 隐藏已读公告
+        // 公告：未关闭过则显示
         (function() {
             var dismissed = localStorage.getItem('announcement_dismissed');
-            if (dismissed === ANN_VERSION) {
+            if (dismissed !== ANN_VERSION) {
                 var el = document.getElementById('announcement');
-                if (el) el.classList.remove('show');
+                if (el) el.classList.add('show');
             }
         })();
 
