@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checklist-v2.2';
+const CACHE_NAME = 'checklist-v2.3.1';
 const ASSETS = [
   '/',
   '/index.html',
