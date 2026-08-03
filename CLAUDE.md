@@ -85,7 +85,7 @@ outdoor-checklist/
 - Google Fonts 在中国被墙 → 用系统字体（PingFang SC / 微软雅黑）
 - jsdom 测试时 localStorage 需设 `url: 'http://localhost/'`（否则 opaque origin 报错）
 - 文件被误删代码时 → 用 `git checkout` 恢复，不要手动重写
-- 市图周三闭馆 → 周三去东山口图书馆（带平板+充电器）
+- 市图周三闭馆 → 周三上午健身房 + 下午东山口图书馆（带平板+充电器，东山口无插座）
 - 东山口无插座 → 只能带平板，电脑用不了
 
 ---

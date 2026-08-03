@@ -170,15 +170,16 @@ test('版本切换会清空 daystate', () => {
     window.restoreVersion(0);  // 确保切回 v2.0
 });
 
-test('周三清单为东山口图书馆且含平板充电器', () => {
+test('周三为上午健身房+下午东山口，清单含平板充电器', () => {
     window.selectDay(3);  // 周三
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Wednesday');
     const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
     assert(labels.includes('平板充电器'), 'Wednesday list should include 平板充电器');
     assert(labels.includes('平板'), 'Wednesday list should include 平板');
+    assert(labels.includes('运动袋'), 'Wednesday list should include 运动袋 (morning gym)');
     const title = doc.getElementById('destCard').textContent;
-    assert(title.includes('东山口'), 'Wednesday dest should be 东山口图书馆');
+    assert(title.includes('东山口'), 'Wednesday dest should include 东山口');
 });
 
 // ═══ 5. 天气功能测试 ═══

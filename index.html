@@ -483,7 +483,7 @@
         <div class="day-grid" id="dayGrid">
             <button class="day-btn" data-day="1" onclick="selectDay(1)"><span>周一</span></button>
             <button class="day-btn" data-day="2" onclick="selectDay(2)"><span>周二</span></button>
-            <button class="day-btn" data-day="3" onclick="selectDay(3)"><span>周三<span class="badge">📚</span></span></button>
+            <button class="day-btn" data-day="3" onclick="selectDay(3)"><span>周三<span class="badge">💪</span></span></button>
             <button class="day-btn" data-day="4" onclick="selectDay(4)"><span>周四</span></button>
             <button class="day-btn" data-day="5" onclick="selectDay(5)"><span>周五</span></button>
             <button class="day-btn" data-day="6" onclick="selectDay(6)"><span>周六<span class="badge">💪</span></span></button>
@@ -527,7 +527,7 @@
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
-        var _EL_IDS = { gym:'gymChecklist', dong:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
+        var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
         var gymBg = 'url(assets/gym.jpg)';
         var libBg = 'url(assets/library.jpg)';
 
@@ -594,18 +594,21 @@
             {
                 ver: '2.0', date: '2026-07-23',
                 changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新'],
-                schedule: {1:'lib',2:'lib',3:'dong',4:'lib',5:'lib',6:'gymLib',0:'lib'},
-                badges: {'3':'📚','6':'💪'},
+                schedule: {1:'lib',2:'lib',3:'gym',4:'lib',5:'lib',6:'gymLib',0:'lib'},
+                badges: {'3':'💪','6':'💪'},
                 dests: {
-                    dong:{cls:'library',text:'📚 {day} · 东山口图书馆',sub:'只能带平板 + 平板充电器（无插座）'},
+                    gym:{cls:'gym-lib',text:'💪 上午健身房 + 📚 下午东山口图书馆',sub:'健身装备 + 平板（东山口无插座）'},
                     gymLib:{cls:'gym-lib',text:'💪📚 9:00图书馆占位 → 9:30健身房 → 中午回图书馆',sub:'两场活动的东西都要带齐'},
                     lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''},
                     home:{cls:'home',text:'🏠 {day} · 在家学习',sub:'抢明天健身房免费票 · 早上跑5公里'}
                 },
                 lists:{
-                    dong:[
-                        ['tip','warning','⚠️ 东山口无插座！只能带平板，电脑用不了'],
-                        ['section','📦 出门必带物品',[['💼','背包'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['🚌','羊城通'],['🔑','家里钥匙']]],
+                    gym:[
+                        ['tip','info','📱 在家用家里WiFi签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
+                        ['tip','warning','⚠️ 东山口无插座！下午只能带平板，电脑用不了'],
+                        ['section','💪 上午健身房',[['🎒','运动袋'],['📲','手机（签到）'],['👕','紧身衣'],['⌚','手表'],['🧶','大毛巾'],['🩲','换洗衣服'],['🩴','洞洞鞋'],['👓','眼镜盒']]],
+                        ['section','📚 下午东山口图书馆',[['💼','背包'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸']]],
+                        ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]],
                         ['rain']
                     ],
                     gymLib:[
