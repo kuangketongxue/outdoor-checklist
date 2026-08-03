@@ -573,6 +573,7 @@
                     gymLib:[
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','info','📍 占座：北楼6楼上扶手电梯最里面最左边的位置最好'],
+                        ['tip','info','📱 在家用家里WiFi签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
                         ['section','💪 健身房专用',[['🎒','运动袋'],['👕','紧身衣'],['🩲','换洗内裤衣服'],['🧶','大毛巾'],['🩴','洞洞鞋'],['📲','手机（签到用的）']]],
                         ['section','📚 广州市图书馆',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['💼','电脑背包']]]
                     ],
@@ -601,8 +602,8 @@
                     lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
                 },
                 lists:{
-                    gym:[['tip','info','📱 先去附近麦当劳连WiFi签到'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
-                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','info','📱 先去附近麦当劳连WiFi签到'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
+                    gym:[['tip','info','📱 在家用家里WiFi签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
+                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','info','📱 在家用家里WiFi签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]]],
                     lib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['power'],['section','📦 出门必带物品',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🚌','羊城通'],['🔑','家里钥匙']]],['rain'],['section','📚 学习资料准备',[['⚛️','物理卷子一张 + 答案'],['📲','数学卷子一张 + 答案'],['🧪','化学卷子一张 + 答案']]],['tip','success','📱 所有资料直接用平板打开飞书查看']],
                     home:[['tip','success','🎯 今天在家学习，明天的健身房免费票就靠今天抢！'],['tip','warning','🏃 早上跑 5 公里！'],['tip','info','🏠 在家学习不用准备任何东西'],['section','✅ 今日任务',[['🏃','早上跑 5 公里'],['🎫','抢明天健身房免费票'],['📱','飞书资料提前下载']]]]
                 }
@@ -724,7 +725,7 @@
             var html = '<div class="wx-overview"><span class="wx-icon-big">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range">'+day.tempMin+'° ~ '+day.tempMax+'°C</div><div class="wx-desc">'+day.textDay+' → '+day.textNight+'</div></div></div>';
             html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+day.windDirDay+' '+day.windScaleDay+'级</span></div>';
             // 逐小时天气：今天用 API 数据（未来6小时），明天/后天用日预报模拟
-            html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 ' + (wxSelectedDayIdx === 0 ? '未来6小时' : '24小时天气') + '</div><div class="wx-hours">';
+            html += '<div class="wx-hourly"><div class="wx-hourly-title">🕐 ' + (wxSelectedDayIdx === 0 ? '未来6小时' : '出行时段') + '</div><div class="wx-hours">';
             if (wxSelectedDayIdx === 0 && wxCache.hourly && wxCache.hourly.length > 0) {
                 // 今天：从 API 获取的逐小时数据（仅未来6小时）
                 var now = new Date();
@@ -737,17 +738,22 @@
                     html += '<div class="wx-hour"><div class="wx-hour-time">'+localHH+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
                 });
             } else {
-                // 明天/后天：根据日最高/最低温模拟24小时曲线
+                // 明天/后天：只显示关键出行时段（6-9时出门 + 21-22时回家），健身房日加中午12-13时
                 var minT = parseInt(day.tempMin), maxT = parseInt(day.tempMax);
                 var isRainy = /雨|雪|雷/.test(day.textDay) || /雨|雪|雷/.test(day.textNight);
-                for (var hh = 0; hh < 24; hh++) {
+                var isGymDay = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib');
+                var hours = [];
+                for (var hh = 6; hh <= 9; hh++) hours.push(hh);
+                if (isGymDay) hours.push(12, 13);
+                for (var hh = 21; hh <= 22; hh++) hours.push(hh);
+                hours.forEach(function(hh) {
                     // 温度曲线：6点最低，14点最高，正弦过渡
                     var t = minT + (maxT - minT) * Math.sin((hh - 6) / 12 * Math.PI);
                     t = Math.round(Math.max(minT, Math.min(maxT, t)));
                     var icon = isRainy ? (hh >= 6 && hh <= 18 ? '🌧️' : '🌙') : (hh >= 6 && hh <= 18 ? '☀️' : '🌙');
                     if (isRainy && /雷/.test(day.textDay)) icon = hh >= 6 && hh <= 18 ? '⛈️' : '🌙';
                     html += '<div class="wx-hour"><div class="wx-hour-time">'+hh+'时</div><div class="wx-hour-icon">'+icon+'</div><div class="wx-hour-temp">'+t+'°</div></div>';
-                }
+                });
             }
             html += '</div></div>';
             var dayName = DAY_NAMES[_currentDay] || '今天';
