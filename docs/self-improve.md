@@ -70,3 +70,13 @@
 3. 所有资源本地化，不依赖外网
 
 **原则**：为中国大陆用户开发时，默认所有 Google/Unsplash/Cloudflare 资源都可能被墙。
+
+---
+
+## LRN-20260803-001: jsdom 验证脚本需清理定时器或强制退出
+
+**场景**：用 `node -e` + jsdom 写临时验证脚本（mock fetch 为 reject），验证两个版本的周三渲染
+**错误**：脚本输出正常结果后进程不退出，被挂到后台（fetchWeather 的指数退避重试定时器一直排队）
+**原因**：mock fetch 后 `fetchWeather()` 每次失败都会 `_wxScheduleNext()` 重新排定时器，node 事件循环永远非空
+**解决**：临时脚本末尾加 `process.exit(0)`，或像 tests/test.js 一样 `clearTimeout(window._wxTimer)` 再退出
+
