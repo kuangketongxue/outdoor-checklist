@@ -616,8 +616,8 @@
                         ['tip','info','📱 在家用家里WiFi签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边刷英语一轮复习书一边等，有人走了立刻坐过去'],
-                        ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）']]],
-                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['📱','手机'],['✏️','笔袋'],['🧣','水杯'],['📖','英语一轮复习书'],['🧻','纸巾'],['☂️','雨伞']]],
+                        ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','data-phone="gym"']]],
+                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['📱','手机','data-phone="gym"'],['✏️','笔袋'],['🧣','水杯'],['📖','英语一轮复习书'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['rain']
                     ],
                     lib:[
@@ -895,6 +895,12 @@
             // 手机项：周二/五图书馆抢票带手机，周三/六健身房签到带手机，其余不带
             document.querySelectorAll('[data-phone="library"]').forEach(function(it) {
                 var show = (day === 2 || day === 5);
+                it.style.display = show ? '' : 'none';
+                if (!show) it.classList.remove('checked');
+            });
+            // 周三/六健身房签到带手机
+            document.querySelectorAll('[data-phone="gym"]').forEach(function(it) {
+                var show = (day === 3 || day === 6);
                 it.style.display = show ? '' : 'none';
                 if (!show) it.classList.remove('checked');
             });
