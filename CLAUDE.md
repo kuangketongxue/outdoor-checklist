@@ -54,6 +54,9 @@ outdoor-checklist/
 1. `git add` + `git commit`（写清楚改了什么）
 2. `git push` 推送到 GitHub 私有仓库
 3. 更新 docs/CHANGELOG.md
+4. **部署到线上** — `wrangler pages deploy . --project-name=outdoor-checklist --branch=main`
+5. **线上验证** — 部署后必须 `curl` 检查线上版本号 + 具体代码特征（不要看版本号徽章，看实际内容），确认更新到位
+6. **正确性红线** — 提交和部署前必须跑测试（`node tests/test.js`）且全部通过；测试不通过禁止 push、禁止部署。禁止把未验证的代码推送到线上，防止无法回退
 
 ### 调试策略
 - 遇到 JS 错误 → 先用 `node -e` + jsdom 跑一遍定位，不要盲改

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出门清单 — 24 种方案打分排名</title>
+<style>
+:root {
+  --night-top: #0b0f16; --night-bottom: #121722;
+  --bg-surface: #141a25; --bg-card: #171d29; --bg-card-hover: #1d2431;
+  --bg-item: #1a2130; --bg-item-hover: #232c3d;
+  --border: rgba(148,158,178,0.14); --border-warm: rgba(224,178,106,0.32);
+  --text-primary: #e9e7e2; --text-secondary: #8b94a6; --text-muted: #525b6d; --text-checked: #6b7485;
+  --teal: #2eb67d; --amber: #e0b26a; --gold: #e6c46a; --coral: #de6b4a;
+  --lib: #5b7fd4; --blue: #5b7fd4; --indigo: #8074d0;
+  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; --radius-pill: 999px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(180deg, var(--night-top) 0%, var(--night-bottom) 100%);
+  min-height: 100vh; padding: 16px; color: var(--text-primary); -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 1400px; margin: 0 auto; }
+.header { text-align: center; padding: 24px 0 20px; }
+.header h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: 1px; }
+.header .sub { font-size: 0.82rem; color: var(--text-secondary); margin-top: 6px; }
+.header .legend { display: flex; gap: 12px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.legend-item { font-size: 0.7rem; padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--border); }
+.legend-item.shitu { background: rgba(91,127,212,0.12); color: var(--lib); border-color: rgba(91,127,212,0.3); }
+.legend-item.xinghui { background: rgba(128,116,208,0.12); color: var(--indigo); border-color: rgba(128,116,208,0.3); }
+.legend-item.dongshan { background: rgba(222,107,74,0.12); color: var(--coral); border-color: rgba(222,107,74,0.3); }
+.legend-item.home { background: rgba(224,178,106,0.10); color: var(--amber); border-color: var(--border-warm); }
+.legend-item.gym { background: rgba(46,182,125,0.10); color: var(--teal); border-color: rgba(46,182,125,0.25); }
+
+.toolbar { display: flex; gap: 10px; align-items: center; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+.toolbar button { padding: 8px 16px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; }
+.toolbar button.active { border-color: var(--amber); background: var(--amber-glow); color: var(--amber); }
+.toolbar button:hover { border-color: var(--border-warm); color: var(--text-primary); }
+.toolbar .weights-summary { font-size: 0.7rem; color: var(--text-muted); }
+
+.schemes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.scheme-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 16px 16px 14px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; position: relative;
+}
+.scheme-card:hover { border-color: var(--border-warm); }
+.scheme-card.current { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal), 0 0 20px rgba(46,182,125,0.1); }
+.scheme-card.top1 { border-color: var(--amber); box-shadow: 0 0 0 1.5px var(--amber), 0 0 24px rgba(224,178,106,0.2); }
+.scheme-card.top2 { border-color: #c0c0c0; box-shadow: 0 0 0 1px #c0c0c0, 0 0 16px rgba(192,192,192,0.12); }
+.scheme-card.top3 { border-color: #cd7f32; box-shadow: 0 0 0 1px #cd7f32, 0 0 16px rgba(205,127,50,0.12); }
+.scheme-title { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.scheme-title .num { background: var(--bg-item); border: 1px solid var(--border); padding: 2px 8px; border-radius: var(--radius-pill); font-size: 0.65rem; }
+.scheme-title .tag { font-size: 0.6rem; padding: 2px 7px; border-radius: var(--radius-pill); background: rgba(46,182,125,0.12); color: var(--teal); border: 1px solid rgba(46,182,125,0.25); margin-left: auto; }
+.scheme-title .rank-badge { font-size: 0.6rem; padding: 2px 7px; border-radius: var(--radius-pill); margin-left: auto; }
+.rank-badge.r1 { background: var(--amber-glow); color: var(--amber); border: 1px solid var(--border-warm); }
+.rank-badge.r2 { background: rgba(192,192,192,0.12); color: #c0c0c0; border: 1px solid rgba(192,192,192,0.3); }
+.rank-badge.r3 { background: rgba(205,127,50,0.12); color: #cd7f32; border: 1px solid rgba(205,127,50,0.3); }
+
+.day-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(148,158,178,0.07); }
+.day-row:last-child { border-bottom: none; }
+.day-name { width: 42px; font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); flex-shrink: 0; }
+.day-name.gym-day { color: var(--teal); }
+.day-schedule { flex: 1; font-size: 0.74rem; line-height: 1.55; }
+.day-schedule .am { color: var(--text-secondary); }
+.day-schedule .pm { color: var(--text-primary); }
+.day-schedule .sep { color: var(--text-muted); margin: 0 2px; }
+.loc { padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+.loc.shitu { background: rgba(91,127,212,0.14); color: var(--lib); }
+.loc.xinghui { background: rgba(128,116,208,0.14); color: var(--indigo); }
+.loc.dongshan { background: rgba(222,107,74,0.14); color: var(--coral); }
+.loc.home { background: rgba(224,178,106,0.10); color: var(--amber); }
+.loc.gym { background: rgba(46,182,125,0.12); color: var(--teal); }
+.day-note { font-size: 0.62rem; color: var(--text-muted); margin-top: 2px; }
+
+/* Scoring area */
+.scoring-area { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); display: none; }
+.scheme-card.scoring .scoring-area { display: block; }
+.scoring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.score-item { display: flex; align-items: center; gap: 6px; }
+.score-item .dim-name { font-size: 0.62rem; color: var(--text-secondary); flex: 1; white-space: nowrap; }
+.score-item .dim-weight { font-size: 0.58rem; color: var(--text-muted); }
+.score-item input {
+  width: 48px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg-item); color: var(--text-primary); font-size: 0.72rem; font-weight: 600;
+  text-align: center; font-family: inherit; outline: none; transition: border-color 0.2s;
+}
+.score-item input:focus { border-color: var(--amber); }
+.score-item input.invalid { border-color: var(--coral); }
+.total-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.total-label { font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); }
+.total-score { font-size: 1.1rem; font-weight: 900; color: var(--amber); font-variant-numeric: tabular-nums; }
+.total-score.zero { color: var(--text-muted); }
+
+.save-bar { display: none; gap: 10px; align-items: center; justify-content: center; margin-top: 16px; padding: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); position: sticky; bottom: 10px; z-index: 10; }
+.save-bar.visible { display: flex; }
+.save-bar .saved { font-size: 0.7rem; color: var(--teal); }
+.save-bar button { padding: 8px 16px; border: 1.5px solid var(--border-warm); border-radius: 8px; background: var(--amber-glow); color: var(--amber); font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+.save-bar button.secondary { border-color: var(--border); background: var(--bg-item); color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📋 24 种方案打分排名</h1>
+    <div class="sub">基于真实约束：周三/周六上午健身房 · 周三下午市图+星汇云城闭馆 · 东山口周一闭馆</div>
+    <div class="legend">
+      <span class="legend-item gym">💪 健身房 9:00-12:00</span>
+      <span class="legend-item shitu">📚 市图 周三闭馆</span>
+      <span class="legend-item xinghui">📕 星汇云城 周三闭馆</span>
+      <span class="legend-item dongshan">📖 东山口 周一闭馆 无插座</span>
+      <span class="legend-item home">🏠 家</span>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button id="toggleScore" onclick="toggleScoring()">✏️ 打分模式</button>
+    <button id="sortBtn" onclick="sortByScore()" style="display:none">📊 按总分排序</button>
+    <button onclick="clearScores()" style="display:none" id="clearBtn">🗑️ 清空分数</button>
+    <span class="weights-summary">权重：清华30% · 健康25% · 复用15% · 专注15% · 时长8% · 花销4% · 方便3%</span>
+  </div>
+  <div class="schemes-grid" id="schemesGrid"></div>
+  <div class="save-bar" id="saveBar">
+    <span style="font-size:0.78rem;color:var(--text-secondary);">填完后点保存，Claude 可以看到你的打分</span>
+    <button onclick="saveScores()">💾 保存打分</button>
+    <button class="secondary" onclick="toggleScoring()">返回查看</button>
+    <span class="saved" id="savedMsg"></span>
+  </div>
+</div>
+<script>
+const WEIGHTS = [
+  { id: 'tsinghua', name: '考上清华', weight: 0.30 },
+  { id: 'health', name: '健康', weight: 0.25 },
+  { id: 'reuse', name: '长期复用', weight: 0.15 },
+  { id: 'focus', name: '专注度', weight: 0.15 },
+  { id: 'hours', name: '学习时长', weight: 0.08 },
+  { id: 'cost', name: '花销', weight: 0.04 },
+  { id: 'convenience', name: '方便', weight: 0.03 },
+];
+
+const LOC = {
+  shitu: { cls: 'shitu', name: '市图', icon: '📚' },
+  xinghui: { cls: 'xinghui', name: '星汇云城', icon: '📕' },
+  dongshan: { cls: 'dongshan', name: '东山口', icon: '📖' },
+  home: { cls: 'home', name: '家', icon: '🏠' },
+  gym: { cls: 'gym', name: '健身房', icon: '💪' }
+};
+
+const normalOptions = [LOC.shitu, LOC.xinghui, LOC.home];
+const wedPmOptions = [LOC.home, LOC.dongshan];
+const satPmOptions = [LOC.shitu, LOC.xinghui, LOC.dongshan, LOC.home];
+
+function locTag(loc) {
+  return `<span class="loc ${loc.cls}">${loc.icon}${loc.name}</span>`;
+}
+
+const schemes = [];
+let num = 0;
+for (const normal of normalOptions) {
+  for (const wedPm of wedPmOptions) {
+    for (const satPm of satPmOptions) {
+      num++;
+      const days = [
+        { name: '周一', am: null, pm: normal, isGym: false, note: normal === LOC.dongshan ? '⚠️ 东山口周一闭馆' : '' },
+        { name: '周二', am: null, pm: normal, isGym: false, note: '' },
+        { name: '周三', am: LOC.gym, pm: wedPm, isGym: true, note: '' },
+        { name: '周四', am: null, pm: normal, isGym: false, note: '' },
+        { name: '周五', am: null, pm: normal, isGym: false, note: '' },
+        { name: '周六', am: LOC.gym, pm: satPm, isGym: true, note: '' },
+        { name: '周日', am: null, pm: normal, isGym: false, note: '' },
+      ];
+      let cost = 0;
+      if (normal === LOC.shitu) cost += 12 * 5;
+      else if (normal === LOC.xinghui) cost += 4 * 5;
+      if (wedPm === LOC.dongshan) cost += 16;
+      if (satPm === LOC.shitu) cost += 12;
+      else if (satPm === LOC.xinghui) cost += 4;
+      else if (satPm === LOC.dongshan) cost += 16;
+      cost += 8;
+      schemes.push({ num, normal, wedPm, satPm, days, cost, scores: {}, total: 0 });
+    }
+  }
+}
+
+function calcTotal(scheme) {
+  let total = 0;
+  for (const w of WEIGHTS) {
+    const s = scheme.scores[w.id];
+    if (s !== undefined && s !== '') {
+      total += parseFloat(s) * w.weight;
+    }
+  }
+  return Math.round(total * 10) / 10;
+}
+
+const grid = document.getElementById('schemesGrid');
+
+function renderSchemes() {
+  grid.innerHTML = '';
+  schemes.forEach(s => {
+    const isCurrent = s.normal === LOC.shitu && s.wedPm === LOC.dongshan && s.satPm === LOC.shitu;
+    const card = document.createElement('div');
+    card.className = 'scheme-card';
+    card.id = 'card-' + s.num;
+    if (isCurrent) card.classList.add('current');
+
+    let titleHtml = `<span class="num">#${s.num}</span> ${s.normal.icon}普通日${s.normal.name} · 周③${s.wedPm.icon}${s.wedPm.name} · 周⑥${s.satPm.icon}${s.satPm.name}`;
+    let tagHtml = '';
+    if (isCurrent) tagHtml += '<span class="tag">当前方案</span>';
+    if (s._rank === 1) tagHtml += '<span class="rank-badge r1">🥇 第1名</span>';
+    else if (s._rank === 2) tagHtml += '<span class="rank-badge r2">🥈 第2名</span>';
+    else if (s._rank === 3) tagHtml += '<span class="rank-badge r3">🥉 第3名</span>';
+
+    let html = `<div class="scheme-title">${titleHtml}${tagHtml}</div>`;
+    s.days.forEach(d => {
+      const dayCls = d.isGym ? 'day-name gym-day' : 'day-name';
+      const amHtml = d.am ? `<span class="am">${locTag(d.am)} 9:00-12:00</span><span class="sep"> → </span>` : '';
+      const pmHtml = `<span class="pm">${locTag(d.pm)}</span>`;
+      const noteHtml = d.note ? `<div class="day-note">${d.note}</div>` : '';
+      html += `<div class="day-row"><span class="${dayCls}">${d.name}</span><div class="day-schedule">${amHtml}${pmHtml}${noteHtml}</div></div>`;
+    });
+
+    // Scoring area
+    html += '<div class="scoring-area"><div class="scoring-grid">';
+    WEIGHTS.forEach(w => {
+      const val = s.scores[w.id] !== undefined ? s.scores[w.id] : '';
+      html += `<div class="score-item"><span class="dim-name">${w.name}</span><span class="dim-weight">${(w.weight*100).toFixed(0)}%</span><input type="number" min="0" max="100" data-scheme="${s.num}" data-dim="${w.id}" value="${val}" placeholder="0-100" oninput="onScoreChange(this)"></div>`;
+    });
+    html += '</div>';
+    const total = calcTotal(s);
+    html += `<div class="total-row"><span class="total-label">加权总分</span><span class="total-score ${total === 0 ? 'zero' : ''}" id="total-${s.num}">${total}</span></div>`;
+    html += '</div>';
+
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+}
+
+function onScoreChange(input) {
+  const num = parseInt(input.dataset.scheme);
+  const dim = input.dataset.dim;
+  let val = input.value;
+  if (val === '') {
+    val = '';
+  } else {
+    let n = parseFloat(val);
+    if (isNaN(n) || n < 0 || n > 100) {
+      input.classList.add('invalid');
+      return;
+    }
+    input.classList.remove('invalid');
+    val = n;
+  }
+  const scheme = schemes.find(s => s.num === num);
+  if (val === '') delete scheme.scores[dim];
+  else scheme.scores[dim] = val;
+  const total = calcTotal(scheme);
+  const el = document.getElementById('total-' + num);
+  el.textContent = total;
+  el.classList.toggle('zero', total === 0);
+  document.getElementById('saveBar').classList.add('visible');
+}
+
+let scoringMode = false;
+function toggleScoring() {
+  scoringMode = !scoringMode;
+  document.getElementById('toggleScore').classList.toggle('active', scoringMode);
+  document.getElementById('sortBtn').style.display = scoringMode ? 'inline-block' : 'none';
+  document.getElementById('clearBtn').style.display = scoringMode ? 'inline-block' : 'none';
+  document.getElementById('saveBar').classList.toggle('visible', scoringMode);
+  document.querySelectorAll('.scheme-card').forEach(c => c.classList.toggle('scoring', scoringMode));
+}
+
+function sortByScore() {
+  const sorted = [...schemes].sort((a, b) => calcTotal(b) - calcTotal(a));
+  sorted.forEach((s, i) => { s._rank = i < 3 ? i + 1 : 0; });
+  // Reorder schemes array to match sorted
+  schemes.sort((a, b) => calcTotal(b) - calcTotal(a));
+  renderSchemes();
+  if (scoringMode) {
+    document.querySelectorAll('.scheme-card').forEach(c => c.classList.add('scoring'));
+  }
+}
+
+function clearScores() {
+  schemes.forEach(s => { s.scores = {}; });
+  renderSchemes();
+  if (scoringMode) {
+    document.querySelectorAll('.scheme-card').forEach(c => c.classList.add('scoring'));
+  }
+}
+
+async function saveScores() {
+  const data = schemes.map(s => ({
+    num: s.num,
+    normal: s.normal.name,
+    wedPm: s.wedPm.name,
+    satPm: s.satPm.name,
+    scores: s.scores,
+    total: calcTotal(s),
+  }));
+  try {
+    await fetch('/save-scores', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ timestamp: new Date().toISOString(), schemes: data }),
+    });
+    document.getElementById('savedMsg').textContent = '✅ 已保存，Claude 可以看到';
+  } catch (e) {
+    document.getElementById('savedMsg').textContent = '❌ 保存失败：' + e.message;
+  }
+}
+
+renderSchemes();
+</script>
+</body>
+</html>
