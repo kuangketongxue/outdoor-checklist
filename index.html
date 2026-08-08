@@ -667,12 +667,19 @@
                 el.innerHTML = _bChecklist(list);
             });
         }
-        function _renderDate() {
-            var d = new Date();
+        function _renderDate(selectedDay) {
+            var td = new Date().getDay();
             var el = document.getElementById('dateText');
-            if (el) el.innerHTML = (d.getMonth()+1)+'月'+d.getDate()+'日 · '+DAY_NAMES[d.getDay()] + ' <span class="date-today">今日</span>';
+            if (typeof selectedDay === 'number' && selectedDay !== td) {
+                var d = new Date();
+                d.setDate(d.getDate() + ((selectedDay - td) % 7 + 7) % 7);
+                if (el) el.innerHTML = (d.getMonth()+1)+'月'+d.getDate()+'日 · '+DAY_NAMES[selectedDay];
+            } else {
+                var d2 = new Date();
+                if (el) el.innerHTML = (d2.getMonth()+1)+'月'+d2.getDate()+'日 · '+DAY_NAMES[d2.getDay()] + ' <span class="date-today">今日</span>';
+            }
             var v = document.getElementById('voucherNo');
-            if (v) v.textContent = 'NO.' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+            if (v) v.textContent = 'NO.' + new Date().getFullYear() + String(new Date().getMonth()+1).padStart(2,'0') + String(new Date().getDate()).padStart(2,'0');
         }
 
         var destCards = {};
@@ -863,6 +870,7 @@
             dest.style.display = 'block';
         }
         function selectDay(day) {
+            _renderDate(day);
             document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active');});
             document.querySelector('[data-day="'+day+'"]').classList.add('active');
             document.querySelectorAll('.checklist').forEach(function(el){el.classList.remove('visible');el.style.display='none';});
