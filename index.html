@@ -465,7 +465,7 @@
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.4.1 · 跨设备同步</span>
+                <span class="version-badge">v2.4.2 · 手机显示修复</span>
             </div>
             <div class="date-row">
                 <span class="date-text" id="dateText">—</span>
@@ -475,7 +475,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.4.1 更新</strong>：图书馆必带手机（电脑登微信抢免费健身房票），周六占座策略更新 ✨<br>
+                <strong>v2.4.2 更新</strong>：修复手机显示逻辑（周二/五在家带手机抢票），格式修正后过滤生效 ✨<br>
                 签到改家里WiFi截图，天气只显示关键出行时段。
             </div>
         </div>
@@ -522,7 +522,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.4.1';
+        var ANN_VERSION = '2.4.2';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -608,7 +608,7 @@
                     gym:[
                         ['tip','info','📱 在家用家里WiFi签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
                         ['tip','warning','⚠️ 下午图书馆无电脑位！只带平板，不带电脑（也不用电脑背包）'],
-                        ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','data-phone="gym"']]],
+                        ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym']]],
                         ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['📖','英语一轮复习书'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['rain']
                     ],
@@ -616,8 +616,8 @@
                         ['tip','info','📱 在家用家里WiFi签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边刷英语一轮复习书一边等，有人走了立刻坐过去'],
-                        ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','data-phone="gym"']]],
-                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['📱','手机','data-phone="gym"'],['✏️','笔袋'],['🧣','水杯'],['📖','英语一轮复习书'],['🧻','纸巾'],['☂️','雨伞']]],
+                        ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym']]],
+                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['📱','手机','phone:gym'],['✏️','笔袋'],['🧣','水杯'],['📖','英语一轮复习书'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['rain']
                     ],
                     lib:[
@@ -625,12 +625,12 @@
                         ['tip','info','📍 占座攻略：北楼6楼，上扶手电梯最里面最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['📱','手机（电脑登微信抢免费健身房票）','data-phone="library"'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
+                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['📱','手机（电脑登微信抢免费健身房票）','phone:library'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
                         ['rain']
                     ],
                     home:[
                         ['tip','info','🏠 在家学习不用准备任何带出门的东西'],
-                        ['section','🏠 出门只带',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾']]]
+                        ['section','🏠 出门只带',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾'],['📱','手机（电脑登微信抢免费健身房票）','phone:library']]]
                     ]
                 }
             },
@@ -656,9 +656,9 @@
 
         function _elId(type) { return _EL_IDS[type] || 'gzLibChecklist'; }
         function _resetRain() {
-            var rt = document.getElementById('rainToggle');
+            var rt = $.rainToggle;
             if (rt) { rt.style.display = 'none'; rt.classList.remove('active'); }
-            var ri = document.getElementById('rainItem');
+            var ri = $.rainItem;
             if (ri) { ri.classList.add('hidden'); ri.classList.remove('checked'); }
         }
         function _initChecklists() {
@@ -672,7 +672,7 @@
         }
         function _renderDate(selectedDay) {
             var td = new Date().getDay();
-            var el = document.getElementById('dateText');
+            var el = $.dateText;
             if (typeof selectedDay === 'number' && selectedDay !== td) {
                 var d = new Date();
                 d.setDate(d.getDate() + ((selectedDay - td) % 7 + 7) % 7);
@@ -681,7 +681,7 @@
                 var d2 = new Date();
                 if (el) el.innerHTML = (d2.getMonth()+1)+'月'+d2.getDate()+'日 · '+DAY_NAMES[d2.getDay()] + ' <span class="date-today">今日</span>';
             }
-            var v = document.getElementById('voucherNo');
+            var v = $.voucherNo;
             if (v) v.textContent = 'NO.' + new Date().getFullYear() + String(new Date().getMonth()+1).padStart(2,'0') + String(new Date().getDate()).padStart(2,'0');
         }
 
@@ -734,7 +734,7 @@
             return t ? (Date.now() - parseInt(t)) / 3600000 : 0;
         }
         function fetchWeather() {
-            var card = document.getElementById('weatherCard'), err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
+            var card = $.weatherCard, err = $.weatherError, content = $.weatherContent;
             card.style.display = 'block'; err.style.display = 'none'; content.style.display = 'none';
             Promise.all([fetch(WX_PROXY + '?endpoint=weather/3d'), fetch(WX_PROXY + '?endpoint=weather/24h')])
                 .then(function(r) { if (!r[0].ok || !r[1].ok) throw new Error('HTTP ' + r[0].status + '/' + r[1].status); return Promise.all([r[0].json(), r[1].json()]); })
@@ -770,7 +770,7 @@
                 });
         }
         function renderWeather() {
-            var err = document.getElementById('weatherError'), content = document.getElementById('weatherContent');
+            var err = $.weatherError, content = $.weatherContent;
             if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; return; }
             var day = wxCache.daily[wxSelectedDayIdx];
             if (!day) { err.textContent = '📋 预报只覆盖未来3天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; return; }
@@ -962,6 +962,33 @@
         // ═══ 初始化 ═══
         _renderDate();
         _initChecklists();
+        // 缓存高频 DOM 元素（避免重复 querySelector）
+        var $ = {
+            bgImage: document.getElementById('bgImage'),
+            dateText: document.getElementById('dateText'),
+            announcement: document.getElementById('announcement'),
+            dayGrid: document.getElementById('dayGrid'),
+            destCard: document.getElementById('destCard'),
+            weatherCard: document.getElementById('weatherCard'),
+            weatherError: document.getElementById('weatherError'),
+            weatherContent: document.getElementById('weatherContent'),
+            quotaWrap: document.getElementById('quotaWrap'),
+            wxRefresh: document.getElementById('wxRefresh'),
+            progressWrap: document.getElementById('progressWrap'),
+            progressFill: document.getElementById('progressFill'),
+            progressPct: document.getElementById('progressPct'),
+            progressLabel: document.getElementById('progressLabel'),
+            gymChecklist: document.getElementById('gymChecklist'),
+            gymLibChecklist: document.getElementById('gymLibChecklist'),
+            homeChecklist: document.getElementById('homeChecklist'),
+            gzLibChecklist: document.getElementById('gzLibChecklist'),
+            completeMsg: document.getElementById('completeMsg'),
+            resetBtn: document.getElementById('resetBtn'),
+            clearDataBtn: document.getElementById('clearDataBtn'),
+            voucherNo: document.getElementById('voucherNo'),
+            rainToggle: document.getElementById('rainToggle'),
+            rainItem: document.getElementById('rainItem')
+        };
         selectDay(new Date().getDay());
         var todayBtn = document.querySelector('[data-day="'+new Date().getDay()+'"]');
         if (todayBtn) todayBtn.classList.add('today');
