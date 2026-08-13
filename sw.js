@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checklist-v2.4.2';
+const CACHE_NAME = 'checklist-v2.4.3';
 const ASSETS = [
   '/',
   '/index.html',
@@ -6,8 +6,7 @@ const ASSETS = [
   '/assets/gym.jpg',
   '/assets/library.jpg',
   '/favicon.png',
-  '/icon-192.png',
-  '/study-location-data.json'
+  '/icon-192.png'
 ];
 
 self.addEventListener('install', e => {
@@ -24,14 +23,14 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// 网络优先：API 请求用（失败回退缓存）
+// 网络优先：API 请求用（失败回退缓存，再失败返回 503 而非 null/undefined 导致 respondWith 报错）
 function networkFirst(req) {
   return fetch(req)
     .then(r => {
       caches.open(CACHE_NAME).then(c => c.put(req, r.clone())).catch(() => {});
       return r;
     })
-    .catch(() => caches.match(req));
+    .catch(() => caches.match(req).then(c => c || new Response('', { status: 503 })));
 }
 
 // 先给缓存秒开，后台再验证（HTML 用，保证发版后自动更新）
@@ -42,7 +41,7 @@ function staleWhileRevalidate(req) {
         caches.open(CACHE_NAME).then(c => c.put(req, r.clone())).catch(() => {});
         return r;
       })
-      .catch(() => null);
+      .catch(() => new Response('', { status: 503 }));
     return cached || net;
   });
 }
@@ -50,19 +49,16 @@ function staleWhileRevalidate(req) {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
 
-  // API 请求：网络优先，失败时用缓存
   if (url.pathname.startsWith('/api/')) {
     e.respondWith(networkFirst(e.request));
     return;
   }
 
-  // HTML 文档（/ 和 /index.html）：stale-while-revalidate，秒开 + 后台更新
   if (url.pathname === '/' || url.pathname === '/index.html') {
     e.respondWith(staleWhileRevalidate(e.request));
     return;
   }
 
-  // 其他静态资源：缓存优先，失败时网络
   e.respondWith(
     caches.match(e.request).then(cached => cached || fetch(e.request))
   );
