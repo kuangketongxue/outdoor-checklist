@@ -994,8 +994,12 @@
         var todayBtn = document.querySelector('[data-day="'+_initDay+'"]');
         if (todayBtn) todayBtn.classList.add('today');
         fetchWeather();
-        // 先加载云端数据再 selectDay，否则 _restoreDayState 读到空 _appState，跨设备同步首屏失效
-        _loadFromAPI().then(function() { selectDay(_initDay); });
+        selectDay(_initDay);
+        // 先加载云端数据再补 _restoreDayState，否则首屏勾选不还原（跨设备同步）
+        _loadFromAPI().then(function() {
+          var _t = scheduleMap[_initDay] || 'lib';
+          if (typeof _restoreDayState === 'function') _restoreDayState(_t, _initDay);
+        });
 
         (function(){
             var refreshBtn = document.getElementById('wxRefresh');
