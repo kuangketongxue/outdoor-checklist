@@ -40,11 +40,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Default: serve files
+  // Default: serve files（防路径遍历：用 path.relative 检查不越出 ROOT，startsWith 会被同前缀目录绕过）
   let filePath = req.url === '/' ? '/schemes.html' : req.url.split('?')[0];
   filePath = path.join(ROOT, decodeURIComponent(filePath));
+  const rel = path.relative(ROOT, filePath);
 
-  if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+  if (rel.startsWith('..') || path.isAbsolute(rel) || !fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
     res.writeHead(404); res.end('Not found'); return;
   }
 
