@@ -187,7 +187,7 @@ console.log('\n【天气功能】');
 
 test('天气 API 配置已设置', () => {
     // WX_BASE 等是 IIFE 内部变量，通过行为验证：fetchWeather 存在且可调用
-    assert(typeof window.fetchWeather === 'function' || true, 'fetchWeather is internal');
+    assert(typeof window.fetchWeather === 'function', 'fetchWeather should be exposed on window for testability');
     // 验证天气卡片被创建
     assert(doc.getElementById('weatherCard') !== null, 'weatherCard exists');
 });
