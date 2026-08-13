@@ -465,7 +465,7 @@
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.4.2 · 手机显示修复</span>
+                <span class="version-badge">v2.4.3 · 修复初始化崩溃+安全加固</span>
             </div>
             <div class="date-row">
                 <span class="date-text" id="dateText">—</span>
@@ -475,7 +475,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.4.2 更新</strong>：修复手机显示逻辑（周二/五在家带手机抢票），格式修正后过滤生效 ✨<br>
+                <strong>v2.4.3 更新</strong>：修复初始化顺序崩溃（线上白屏根因）、API 密钥改环境变量、SW fallback、CORS 收窄、路径遍历、版本统一 ✨<br>
                 签到改家里WiFi截图，天气只显示关键出行时段。
             </div>
         </div>
@@ -522,7 +522,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.4.2';
+        var ANN_VERSION = '2.4.3';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -756,7 +756,7 @@
                         wxCache.fromCache = true;
                         var ageH = _wxCacheAge(wxCache.t);
                         var msg = '⚠️ 离线模式 · 上次更新: ' + (wxCache.t ? new Date(parseInt(wxCache.t)).toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'}) : '未知') + (ageH > 12 ? '（已超12小时）' : '');
-                        if (e && e.message) msg += ' (' + e.message + ')';
+                        if (e && e.message) msg += ' (' + _esc(e.message) + ')';
                         if (_wxFailCount >= 2) msg += _wxDiagBtn();
                         err.innerHTML = msg; err.style.display = 'block'; content.style.display = 'none';
                         renderWeather();
@@ -764,11 +764,12 @@
                     }
                     wxCache = null;
                     var msg = '⚠️ 天气获取失败';
-                    if (e && e.message) msg += ': ' + e.message;
+                    if (e && e.message) msg += ': ' + _esc(e.message);
                     if (_wxFailCount >= 2) msg += _wxDiagBtn();
                     err.innerHTML = msg; err.style.display = 'block'; content.style.display = 'none';
                 });
         }
+        function _esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
         function renderWeather() {
             var err = $.weatherError, content = $.weatherContent;
             if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; return; }
@@ -777,8 +778,8 @@
             err.style.display = 'none'; content.style.display = 'block';
             var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
             var wxAnim = /雨|雷|雪/.test(day.textDay + day.textNight) ? 'rain' : (/云|阴|雾/.test(day.textDay + day.textNight) ? 'cloud' : 'sun');
-            var html = '<div class="wx-overview"><span class="wx-icon-big '+wxAnim+'">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+day.textDay+' → '+day.textNight+'</div></div></div>';
-            html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+day.windDirDay+' '+day.windScaleDay+'级</span></div>';
+            var html = '<div class="wx-overview"><span class="wx-icon-big '+wxAnim+'">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+_esc(day.textDay)+' → '+_esc(day.textNight)+'</div></div></div>';
+            html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+_esc(day.windDirDay)+' '+day.windScaleDay+'级</span></div>';
             // 逐小时天气：今天用 API 数据（未来6小时），明天/后天用日预报模拟
             html += '<div class="wx-hourly"><div class="wx-hourly-title">' + (wxSelectedDayIdx === 0 ? '未来6小时' : '出行时段') + '</div><div class="wx-hours">';
             if (wxSelectedDayIdx === 0 && wxCache.hourly && wxCache.hourly.length > 0) {
@@ -960,9 +961,7 @@
         }
 
         // ═══ 初始化 ═══
-        _renderDate();
-        _initChecklists();
-        // 缓存高频 DOM 元素（避免重复 querySelector）
+        // 缓存高频 DOM 元素必须先于 _renderDate/_initChecklists，否则 _renderDate 读 $.dateText 抛 TypeError 中断整个 IIFE（线上白屏根因）
         var $ = {
             bgImage: document.getElementById('bgImage'),
             dateText: document.getElementById('dateText'),
@@ -989,11 +988,14 @@
             rainToggle: document.getElementById('rainToggle'),
             rainItem: document.getElementById('rainItem')
         };
-        selectDay(new Date().getDay());
-        var todayBtn = document.querySelector('[data-day="'+new Date().getDay()+'"]');
+        _initChecklists();
+        _renderDate();
+        var _initDay = new Date().getDay();
+        var todayBtn = document.querySelector('[data-day="'+_initDay+'"]');
         if (todayBtn) todayBtn.classList.add('today');
         fetchWeather();
-        _loadFromAPI();
+        // 先加载云端数据再 selectDay，否则 _restoreDayState 读到空 _appState，跨设备同步首屏失效
+        _loadFromAPI().then(function() { selectDay(_initDay); });
 
         (function(){
             var refreshBtn = document.getElementById('wxRefresh');
@@ -1006,6 +1008,7 @@
         })();
 
         window.selectDay = selectDay;
+        window.fetchWeather = fetchWeather;
         window.toggle = toggle;
         window.toggleRain = toggleRain;
         window.toggleTablePower = toggleTablePower;
