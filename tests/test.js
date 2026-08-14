@@ -99,14 +99,14 @@ test('默认选中今天', () => {
 });
 
 test('selectDay 切换后更新 active 状态', () => {
-    window.selectDay(3);  // 周三
+    window.selectDay(3); window.__setTestCurrentDay && window.__setTestCurrentDay(3);  // 周三
     const active = doc.querySelector('.day-btn.active');
     eq(parseInt(active.dataset.day), 3, 'after selectDay(3), active should be 3');
     assert(window.cur !== null, 'cur should be set after selectDay');
 });
 
 test('toggle 切换 checked 状态', () => {
-    window.selectDay(1);  // 周一图书馆
+    window.selectDay(1); window.__setTestCurrentDay && window.__setTestCurrentDay(1);  // 周一图书馆
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist after selectDay');
     const items = activeList.querySelectorAll('.item');
@@ -121,7 +121,7 @@ test('toggle 切换 checked 状态', () => {
 });
 
 test('resetAll 清空所有 checked', () => {
-    window.selectDay(1);
+    window.selectDay(1); window.__setTestCurrentDay && window.__setTestCurrentDay(1);
     const activeList = doc.querySelector('.checklist.visible');
     const items = activeList.querySelectorAll('.item');
     if (items.length > 0) window.toggle(items[0]);  // 勾一个
@@ -134,18 +134,18 @@ test('resetAll 清空所有 checked', () => {
 console.log('\n【数据持久化】');
 
 test('勾选状态存入 _appState.dayStates', () => {
-    window.selectDay(1);
+    window.selectDay(1); window.__setTestCurrentDay && window.__setTestCurrentDay(1);
     const activeList = doc.querySelector('.checklist.visible');
     const items = activeList.querySelectorAll('.item');
     if (items.length > 0) window.toggle(items[0]);
     // 切日时触发保存（_savePrevDayState）
-    window.selectDay(2);
+    window.selectDay(2); window.__setTestCurrentDay && window.__setTestCurrentDay(2);
     // 新架构：数据存在 _appState.dayStates 而非 localStorage
     // 通过 API 同步，jsdom 中 fetch 会失败，但 _appState 应该有数据
     // 验证方式：检查 _appState 内部状态（通过检查 daystate 的保存行为）
     // 由于 IIFE 内部变量不可直接访问，用间接方式验证：
     // toggle 后 _savePrevDayState 会保存，切日后恢复应该保持 checked
-    window.selectDay(1);
+    window.selectDay(1); window.__setTestCurrentDay && window.__setTestCurrentDay(1);
     const listAfterRestore = doc.querySelector('.checklist.visible');
     if (listAfterRestore && items.length > 0) {
         const firstItem = listAfterRestore.querySelectorAll('.item')[0];
@@ -154,14 +154,14 @@ test('勾选状态存入 _appState.dayStates', () => {
 });
 
 test('版本切换会清空 daystate', () => {
-    window.selectDay(1);
+    window.selectDay(1); window.__setTestCurrentDay && window.__setTestCurrentDay(1);
     const activeList = doc.querySelector('.checklist.visible');
     const items = activeList.querySelectorAll('.item');
     if (items.length > 0) window.toggle(items[0]);
-    window.selectDay(2);
+    window.selectDay(2); window.__setTestCurrentDay && window.__setTestCurrentDay(2);
     window.restoreVersion(0);  // 切到 v2.0（应该清空）
     // 验证：重新选周一，勾选状态应该被清空
-    window.selectDay(1);
+    window.selectDay(1); window.__setTestCurrentDay && window.__setTestCurrentDay(1);
     const listAfter = doc.querySelector('.checklist.visible');
     if (listAfter) {
         const checked = listAfter.querySelectorAll('.item.checked');
@@ -171,7 +171,7 @@ test('版本切换会清空 daystate', () => {
 });
 
 test('周三为上午健身房+下午东山口，清单含平板充电器', () => {
-    window.selectDay(3);  // 周三
+    window.selectDay(3); window.__setTestCurrentDay && window.__setTestCurrentDay(3);  // 周三
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Wednesday');
     const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
