@@ -1026,7 +1026,8 @@
             })();
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(function() {});
-// ===== 出门倒计时 + 超点隐藏 + 界面天气提醒
+    }
+// ===== 出门倒计时 + 超点隐藏 + 界面天气提醒 =====
 // 非周三/周六:6:00出门最晚6:30,7:30后隐藏;周三/周六:8:00出门最迟10:00,10:00后隐藏 =====
 (function(){
   var bar=document.createElement('div'); bar.className='countdown-bar'; bar.style.display='none';
@@ -1084,35 +1085,7 @@
     } else { al.style.display='none'; }
   }
   window.__wxAlert = wxAlert;
-})();navigator.serviceWorker.register('/sw.js').catch(function() {});
-// ===== 出门倒计时(6:00出门,最晚6:30) + 天气推送通知 =====
-(function(){
-  var bar=document.createElement('div'); bar.className='countdown-bar'; bar.style.display='none';
-  var dr=document.querySelector('.date-row');
-  (dr?dr.parentNode:document.body).insertBefore(bar, dr?dr.nextSibling:null);
-  function activeDay(){var a=document.querySelector('.day-btn.active');return a?parseInt(a.dataset.day):-1;}
-  function tick(){
-    var t=new Date().getDay();
-    document.querySelectorAll('.checklist').forEach(function(cl){cl.classList.toggle('is-not-today', activeDay()!==-1 && activeDay()!==t);});
-    if(activeDay()!==t){bar.style.display='none';return;}
-    var n=new Date(),out=new Date(n);out.setHours(6,0,0,0);var late=new Date(n);late.setHours(6,30,0,0);
-    bar.style.display='block';
-    if(n<out){bar.className='countdown-bar';bar.textContent='⏰ 距6:00出门还有 '+Math.round((out-n)/60000)+' 分钟';}
-    else if(n<late){bar.className='countdown-bar warn';bar.textContent='🚪 该出门了！最晚6:30，剩 '+Math.round((late-n)/60000)+' 分钟';}
-    else{bar.className='countdown-bar late';bar.textContent='⚠️ 已超最晚出门时间 '+Math.round((n-late)/60000)+' 分钟';}
-  }
-  setInterval(tick,15000);tick();
-  var _lastN=0;
-  setInterval(function(){
-    if(!('Notification'in window)||Notification.permission!=='granted')return;
-    var now=Date.now(); if(now-_lastN<30*60*1000)return;
-    var wc=document.getElementById('weatherContent'); if(!wc)return; var tx=wc.textContent||'';
-    if(/暴雨|大雨|雷暴/.test(tx)){try{new Notification('⚠️暴雨提醒',{body:'检测到大雨/暴雨，带伞+洞洞鞋'});_lastN=now;}catch(e){}}
-    else if(/高温|🥵/.test(tx)){try{new Notification('🥵高温提醒',{body:'今天高温，多带水'});_lastN=now;}catch(e){}}
-  },5*60*1000);
-  document.addEventListener('click',function once(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();document.removeEventListener('click',once);},{once:true});
 })();
-    }
     </script>
 </body>
 </html>
