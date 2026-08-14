@@ -432,7 +432,13 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
         }
-            </style>
+            
+.checklist.is-not-today .item{opacity:.35;filter:grayscale(.7);cursor:not-allowed}
+.checklist.is-not-today::before{content:'非今天·仅供参考（不可勾选）';display:block;color:var(--text-muted);font-size:.7rem;letter-spacing:1px;padding:6px 0 10px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.countdown-bar{margin:6px 0 10px;padding:8px 14px;border:1px solid var(--border-warm);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--gold);font-size:.85rem;letter-spacing:.5px}
+.countdown-bar.warn{color:var(--amber);border-color:var(--amber)}
+.countdown-bar.late{color:var(--coral);border-color:var(--coral)}
+</style>
 </head>
 <body>
     <div class="bg-image" id="bgImage"></div>
@@ -867,6 +873,7 @@
             document.getElementById('progressWrap').style.display='block';
             document.getElementById('resetBtn').style.display='block';
             document.getElementById('completeMsg').style.display='none';
+            if(cur) cur.classList.toggle('is-not-today', day !== new Date().getDay());
             _savePrevDayState();
             _restoreDayState(type, day);
             // 手机项：周二/五图书馆抢票带手机，周三/六健身房签到带手机，其余不带
@@ -1013,6 +1020,33 @@
             })();
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(function() {});
+// ===== 出门倒计时(6:00出门,最晚6:30) + 天气推送通知 =====
+(function(){
+  var bar=document.createElement('div'); bar.className='countdown-bar'; bar.style.display='none';
+  var dr=document.querySelector('.date-row');
+  (dr?dr.parentNode:document.body).insertBefore(bar, dr?dr.nextSibling:null);
+  function activeDay(){var a=document.querySelector('.day-btn.active');return a?parseInt(a.dataset.day):-1;}
+  function tick(){
+    var t=new Date().getDay();
+    document.querySelectorAll('.checklist').forEach(function(cl){cl.classList.toggle('is-not-today', activeDay()!==-1 && activeDay()!==t);});
+    if(activeDay()!==t){bar.style.display='none';return;}
+    var n=new Date(),out=new Date(n);out.setHours(6,0,0,0);var late=new Date(n);late.setHours(6,30,0,0);
+    bar.style.display='block';
+    if(n<out){bar.className='countdown-bar';bar.textContent='⏰ 距6:00出门还有 '+Math.round((out-n)/60000)+' 分钟';}
+    else if(n<late){bar.className='countdown-bar warn';bar.textContent='🚪 该出门了！最晚6:30，剩 '+Math.round((late-n)/60000)+' 分钟';}
+    else{bar.className='countdown-bar late';bar.textContent='⚠️ 已超最晚出门时间 '+Math.round((n-late)/60000)+' 分钟';}
+  }
+  setInterval(tick,15000);tick();
+  var _lastN=0;
+  setInterval(function(){
+    if(!('Notification'in window)||Notification.permission!=='granted')return;
+    var now=Date.now(); if(now-_lastN<30*60*1000)return;
+    var wc=document.getElementById('weatherContent'); if(!wc)return; var tx=wc.textContent||'';
+    if(/暴雨|大雨|雷暴/.test(tx)){try{new Notification('⚠️暴雨提醒',{body:'检测到大雨/暴雨，带伞+洞洞鞋'});_lastN=now;}catch(e){}}
+    else if(/高温|🥵/.test(tx)){try{new Notification('🥵高温提醒',{body:'今天高温，多带水'});_lastN=now;}catch(e){}}
+  },5*60*1000);
+  document.addEventListener('click',function once(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();document.removeEventListener('click',once);},{once:true});
+})();
     }
     </script>
 </body>
