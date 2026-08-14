@@ -175,6 +175,11 @@
         .wx-tip.cold { color: var(--blue); }
         .wx-tip.nice { color: var(--gold); }
         .weather-error { color: var(--text-muted); font-size: 0.74rem; font-weight: 500; }
+        .wx-alert { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 600; text-align: center; display: none; }
+        .wx-alert--rain { background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+        .wx-alert--typhoon { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+        .wx-alert--wind { background: rgba(168,85,247,0.18); color: #c4b5fd; border: 1px solid rgba(168,85,247,0.35); }
+        .wx-alert--hot { background: rgba(251,146,60,0.20); color: #fdba74; border: 1px solid rgba(251,146,60,0.38); }
         .wx-hourly { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
         .wx-hourly-title { font-size: 0.7rem; font-weight: 700; color: var(--amber); letter-spacing: 1px; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
         .wx-hourly-title::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: var(--amber); }
@@ -472,6 +477,7 @@
         <div class="dest-card" id="destCard"></div>
         <div class="weather-card" id="weatherCard">
             <div class="weather-error" id="weatherError" style="display:none">⚠️ 天气获取失败</div>
+            <div id="weatherAlert" class="wx-alert"></div>
             <div id="weatherContent" style="display:none"></div>
             <div class="quota-wrap" id="quotaWrap" style="display:none">
                 <span class="wx-key-set" id="wxRefresh" title="刷新天气">🔄</span>
@@ -1020,6 +1026,65 @@
             })();
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(function() {});
+// ===== 出门倒计时 + 超点隐藏 + 界面天气提醒
+// 非周三/周六:6:00出门最晚6:30,7:30后隐藏;周三/周六:8:00出门最迟10:00,10:00后隐藏 =====
+(function(){
+  var bar=document.createElement('div'); bar.className='countdown-bar'; bar.style.display='none';
+  var dr=document.querySelector('.date-row');
+  (dr?dr.parentNode:document.body).insertBefore(bar, dr?dr.nextSibling:null);
+  window.__setTestCountdownBar = function(){return bar;};
+  function activeDay(){var a=document.querySelector('.day-btn.active');return a?parseInt(a.dataset.day):-1;}
+  function tick(){
+    var t=new Date().getDay(), wd=(t===3||t===6);
+    document.querySelectorAll('.checklist').forEach(function(cl){cl.classList.toggle('is-not-today', activeDay()!==-1 && activeDay()!==t);});
+    if(activeDay()!==t){bar.style.display='none';return;}
+    var n=new Date(), out=new Date(n), late=new Date(n);
+    if(wd){out.setHours(8,0,0,0); late.setHours(10,0,0,0);} else {out.setHours(6,0,0,0); late.setHours(6,30,0,0);}
+    if(n<out){
+      bar.className='countdown-bar'; bar.style.display='block';
+      bar.textContent='⏰ 距'+(wd?'8:00':'6:00')+'出门还有 '+Math.round((out-n)/60000)+' 分钟';
+    } else if(n<late){
+      bar.className='countdown-bar warn'; bar.style.display='block';
+      bar.textContent='🚪 该出门了！'+(wd?'周三/周六最迟10:00':'最晚6:30')+'，剩 '+Math.round((late-n)/60000)+' 分钟';
+    } else {
+      var hide=new Date(n);
+      if(wd){hide.setHours(10,0,0,0);} else {hide.setHours(7,30,0,0);}
+      if(n<hide){
+        bar.className='countdown-bar late'; bar.style.display='block';
+        bar.textContent='⚠️ 已超最晚出门时间 '+Math.round((n-late)/60000)+' 分钟'+(wd?'（最迟10:00）':'（7:30后不再显示）');
+      } else { bar.style.display='none'; }
+    }
+    wxAlert();
+  }
+  window.__countdownTick = tick;
+  setInterval(tick,15000);tick();
+  // 界面天气提醒（不做系统推送，只在天气卡旁显示）
+  function wxAlert(){
+    var al=document.getElementById('weatherAlert'); if(!al)return;
+    var wc=document.getElementById('weatherContent'); if(!wc)return;
+    var tx=wc.textContent||''; var hiNum=0; var mm=tx.match(/~\s*(\d+)°/); if(mm){hiNum=parseInt(mm[1]);}
+    if(/台风|飓风/.test(tx)){
+      al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
+      al.textContent='🌪️ 台风警报：建议取消出行，不要出门！';
+    } else if(/暴雨/.test(tx)){
+      al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
+      al.textContent='⚠️ 暴雨来袭，出门请带伞！';
+    } else if(/雷暴|雷阵雨/.test(tx)){
+      al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
+      al.textContent='⚡ 有雷电，出门注意避险！';
+    } else if(/大风|大风蓝色|大风黄色/.test(tx)){
+      al.className='wx-alert wx-alert--wind'; al.style.display='block';
+      al.textContent='💨 大风天气，注意防风，保管好随身物品！';
+    } else if(hiNum>=38){
+      al.className='wx-alert wx-alert--hot'; al.style.display='block';
+      al.textContent='🌡️ 高温预警，多带水！';
+    } else if(/中雨|大雨|阵雨/.test(tx)){
+      al.className='wx-alert wx-alert--rain'; al.style.display='block';
+      al.textContent='🌧️ 有雨，记得带伞！';
+    } else { al.style.display='none'; }
+  }
+  window.__wxAlert = wxAlert;
+})();navigator.serviceWorker.register('/sw.js').catch(function() {});
 // ===== 出门倒计时(6:00出门,最晚6:30) + 天气推送通知 =====
 (function(){
   var bar=document.createElement('div'); bar.className='countdown-bar'; bar.style.display='none';
