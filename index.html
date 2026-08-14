@@ -14,39 +14,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <style>
         :root {
-            /* ═══ 清晨的通关卡 · 深夜晨前蓝黑 ═══ */
-            --night-top: #0b0f16;
-            --night-bottom: #121722;
-            /* ═══ 票据实色卡（去玻璃拟态） ═══ */
-            --bg-surface: #141a25;
-            --bg-card: #171d29;
-            --bg-card-hover: #1d2431;
-            --bg-item: #1a2130;
-            --bg-item-hover: #232c3d;
-            --bg-item-checked: rgba(46, 182, 125, 0.10);
-            --border: rgba(148, 158, 178, 0.14);
-            --border-warm: rgba(224, 178, 106, 0.32);
-            --text-primary: #e9e7e2;
-            --text-secondary: #8b94a6;
-            --text-muted: #525b6d;
-            --text-checked: #6b7485;
-            /* ═══ 唯一"通过"色 — 印章绿 ═══ */
-            --teal: #2eb67d;
-            --teal-glow: rgba(46, 182, 125, 0.13);
-            /* ═══ 目的地色 ═══ */
-            --amber: #e0b26a;         /* 票根烫金（选中/强调/热） */
-            --amber-glow: rgba(224, 178, 106, 0.12);
-            --gold: #e6c46a;
-            --coral: #de6b4a;         /* 健身房 砖橙 */
-            --coral-glow: rgba(222, 107, 74, 0.12);
-            --lib: #5b7fd4;           /* 图书馆 蓝 */
-            --lib-glow: rgba(91, 127, 212, 0.14);
-            --indigo: #8074d0;
-            --blue: #5b7fd4;
-            --radius-sm: 10px;
-            --radius-md: 14px;
-            --radius-lg: 20px;
-            --radius-pill: 999px;
+            /* ═══ 奢侈风：近黑 + 古铜金 + 象牙米 ═══ */
+            --night-top: #0a0a0a; --night-bottom: #141110;
+            --bg-surface: #161311; --bg-card: #1a1614; --bg-card-hover: #221d1a;
+            --bg-item: #1e1916; --bg-item-hover: #2a2420; --bg-item-checked: rgba(184,153,62,0.10);
+            --border: rgba(184,153,62,0.14); --border-warm: rgba(184,153,62,0.30);
+            --text-primary: #ece5d8; --text-secondary: #a89e8c; --text-muted: #6b6356; --text-checked: #8a7e6b;
+            --teal: #b8993e; --teal-glow: rgba(184,153,62,0.13);
+            --amber: #c9a961; --amber-glow: rgba(201,169,97,0.12); --gold: #d4b56a;
+            --coral: #b8993e; --coral-glow: rgba(184,153,62,0.12);
+            --lib: #b8993e; --lib-glow: rgba(184,153,62,0.14); --indigo: #9a8456; --blue: #b8993e;
+            --radius-sm: 2px; --radius-md: 2px; --radius-lg: 4px; --radius-pill: 999px;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -82,10 +60,7 @@
         }
         .header { padding: 6px 0 18px; }
         .header-row { display: flex; align-items: center; justify-content: space-between; }
-        .header .brand {
-            font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);
-            letter-spacing: 2.5px;
-        }
+        .header .brand { font-size: 1.05rem; font-weight: 700; color: var(--gold); letter-spacing: 6px; font-family: "Songti SC","STSong","SimSun",Georgia,serif; }
         .header .version-badge {
             display: inline-block; padding: 3px 10px;
             background: var(--amber-glow); border: 1px solid var(--border-warm);
