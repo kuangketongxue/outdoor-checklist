@@ -839,7 +839,7 @@
             var el=document.getElementById(_EL_IDS[type]);
             if(!el) return;
             var its=el.querySelectorAll('.item');
-            if (day !== new Date().getDay()) { its.forEach(function(it){it.classList.remove('checked');}); return; }
+            if (!_isToday(day)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             var st=_appState.dayStates['daystate_'+day];
             if(!st||!Array.isArray(st)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});
@@ -873,7 +873,7 @@
             document.getElementById('progressWrap').style.display='block';
             document.getElementById('resetBtn').style.display='block';
             document.getElementById('completeMsg').style.display='none';
-            if(cur) cur.classList.toggle('is-not-today', day !== new Date().getDay());
+            if(cur) cur.classList.toggle('is-not-today', !_isToday(day));
             _savePrevDayState();
             _restoreDayState(type, day);
             // 手机项：周二/五图书馆抢票带手机，周三/六健身房签到带手机，其余不带
@@ -893,7 +893,7 @@
             wxSelectedDayIdx = off;
             renderWeather(); updateProgress();
         }
-        function toggle(el) { if (_currentDay !== new Date().getDay()) return; el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
+        var _todayOverride; function _isToday(d){ return d === ((_todayOverride!==null&&_todayOverride!==undefined)?_todayOverride:new Date().getDay()); } function toggle(el) { if (!_isToday(_currentDay)) return; el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
         function toggleRain(t) { t.classList.toggle('active'); var ri=document.getElementById('rainItem'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
@@ -996,7 +996,7 @@
 
         window.selectDay = selectDay;
         window.fetchWeather = fetchWeather;
-        window.__setTestCurrentDay = function(d) { _currentDay = d; };
+        window.__setTestToday = function(d) { _todayOverride = d; };
         window.toggle = toggle;
         window.toggleRain = toggleRain;
         window.toggleTablePower = toggleTablePower;
