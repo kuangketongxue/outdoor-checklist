@@ -830,11 +830,12 @@
             if(el){var s=[];el.querySelectorAll('.item').forEach(function(it){s.push(it.classList.contains('checked'));});_appState.dayStates['daystate_'+_prevDay]=s;_debouncedSave();}
         }
         function _restoreDayState(type, day) {
-            var st=_appState.dayStates['daystate_'+day];
-            if(!st||!Array.isArray(st)) return;
             var el=document.getElementById(_EL_IDS[type]);
             if(!el) return;
             var its=el.querySelectorAll('.item');
+            if (day !== new Date().getDay()) { its.forEach(function(it){it.classList.remove('checked');}); return; }
+            var st=_appState.dayStates['daystate_'+day];
+            if(!st||!Array.isArray(st)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});
         }
         function _showDestCard(type, day) {
@@ -885,7 +886,7 @@
             wxSelectedDayIdx = off;
             renderWeather(); updateProgress();
         }
-        function toggle(el) { el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
+        function toggle(el) { if (_currentDay !== new Date().getDay()) return; el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
         function toggleRain(t) { t.classList.toggle('active'); var ri=document.getElementById('rainItem'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
