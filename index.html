@@ -847,7 +847,7 @@
             var its=el.querySelectorAll('.item');
             if (!_isToday(day)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             var st=_appState.dayStates['daystate_'+day];
-            if(!st||!Array.isArray(st)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
+            if(!st||!Array.isArray(st)||st.length!==its.length) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});
         }
         function _showDestCard(type, day) {
