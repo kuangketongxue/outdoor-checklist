@@ -451,7 +451,7 @@
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.4.3 · 修复初始化崩溃+安全加固</span>
+                <span class="version-badge">v2.4.4 · 周三周六统一+进度100%修复</span>
             </div>
             <div class="date-row">
                 <span class="date-text" id="dateText">—</span>
@@ -461,7 +461,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.4.3 更新</strong>：修复初始化顺序崩溃（线上白屏根因）、API 密钥改环境变量、SW fallback、CORS 收窄、路径遍历、版本统一 ✨<br>
+                <strong>v2.4.4 更新</strong>：周三周六清单统一（下午都去东山口图书馆）、签到地点改麦当劳连网、修复进度无法100%、日程切换状态错位 ✨<br>
                 签到改家里WiFi截图，天气只显示关键出行时段。
             </div>
         </div>
@@ -509,7 +509,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.4.3';
+        var ANN_VERSION = '2.4.4';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
