@@ -583,7 +583,7 @@
             {
                 ver: '2.0', date: '2026-07-23',
                 changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）'],
-                schedule: {1:'lib',2:'lib',3:'gym',4:'lib',5:'lib',6:'gymLib',0:'lib'},
+                schedule: {1:'lib',2:'lib',3:'gym',4:'lib',5:'lib',6:'gym',0:'lib'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
                     gym:{cls:'gym-lib',text:'💪 上午健身房 + 📚 下午东山口图书馆',sub:'健身装备 + 平板（东山口无电脑位）'},
@@ -885,13 +885,13 @@
             // 手机项：周二/五图书馆抢票带手机，周三/六健身房签到带手机，其余不带
             document.querySelectorAll('[data-phone="library"]').forEach(function(it) {
                 var show = (day === 2 || day === 5);
-                it.style.display = show ? '' : 'none';
+                it.classList.toggle('hidden', !show);
                 if (!show) it.classList.remove('checked');
             });
             // 周三/六健身房签到带手机
             document.querySelectorAll('[data-phone="gym"]').forEach(function(it) {
                 var show = (day === 3 || day === 6);
-                it.style.display = show ? '' : 'none';
+                it.classList.toggle('hidden', !show);
                 if (!show) it.classList.remove('checked');
             });
             _prevDay = day;
