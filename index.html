@@ -494,6 +494,7 @@
         <div class="checklist" id="gymLibChecklist"></div>
         <div class="checklist" id="homeChecklist"></div>
         <div class="checklist" id="gzLibChecklist"></div>
+        <div class="checklist" id="libBookChecklist"></div>
         <div class="complete-msg" id="completeMsg" style="display:none">
             <div class="stamp"><div class="stamp-inner"><span class="stamp-check">✓</span><span class="stamp-word">放 行</span></div></div>
             <div class="msg">全部搞定，出发吧</div>
@@ -513,7 +514,7 @@
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
-        var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist' };
+        var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist', libBook:'libBookChecklist' };
         var gymBg = 'url(assets/gym.jpg)';
         var libBg = 'url(assets/library.jpg)';
 
@@ -978,6 +979,7 @@
             gymLibChecklist: document.getElementById('gymLibChecklist'),
             homeChecklist: document.getElementById('homeChecklist'),
             gzLibChecklist: document.getElementById('gzLibChecklist'),
+            libBookChecklist: document.getElementById('libBookChecklist'),
             completeMsg: document.getElementById('completeMsg'),
             resetBtn: document.getElementById('resetBtn'),
             clearDataBtn: document.getElementById('clearDataBtn'),
