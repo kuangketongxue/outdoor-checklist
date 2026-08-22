@@ -170,20 +170,33 @@ test('版本切换会清空 daystate', () => {
     window.restoreVersion(0);  // 确保切回 v2.0
 });
 
-test('周三为上午健身房+下午东山口，清单含平板充电器', () => {
+test('周三为上午健身房+下午回家，清单含运动袋不含平板', () => {
     window.__setTestToday && window.__setTestToday(3); window.selectDay(3);  // 周三
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Wednesday');
     const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
-    assert(labels.includes('平板充电器'), 'Wednesday list should include 平板充电器');
-    assert(labels.includes('平板'), 'Wednesday list should include 平板');
     assert(labels.includes('运动袋'), 'Wednesday list should include 运动袋 (morning gym)');
+    assert(labels.includes('羊城通'), 'Wednesday list should include 羊城通 (go home)');
+    assert(!labels.includes('平板'), 'Wednesday (回家) should NOT include 平板');
+    assert(!labels.includes('平板充电器'), 'Wednesday (回家) should NOT include 平板充电器');
     const title = doc.getElementById('destCard').textContent;
-    assert(title.includes('东山口'), 'Wednesday dest should include 东山口');
+    assert(title.includes('回家'), 'Wednesday dest should include 回家');
 });
 
 // ═══ 5. 天气功能测试 ═══
 console.log('\n【天气功能】');
+
+test('鼠标备用电池仅出现在非周三六清单', () => {
+    const has = (day) => {
+        window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
+        const activeList = doc.querySelector('.checklist.visible');
+        const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
+        return labels.includes('鼠标备用电池');
+    };
+    [1,2,4,5,0].forEach(d => assert(has(d), `day ${d} should include 鼠标备用电池`));
+    assert(!has(3), '周三 should NOT include 鼠标备用电池');
+    assert(!has(6), '周六 should NOT include 鼠标备用电池');
+});
 
 test('天气 API 配置已设置', () => {
     // WX_BASE 等是 IIFE 内部变量，通过行为验证：fetchWeather 存在且可调用
