@@ -124,6 +124,8 @@
         }
         .day-btn.active::before { opacity: 1; }
         .day-btn .badge { position: absolute; top: 2px; right: 3px; font-size: 0.5rem; z-index: 2; }
+        .day-btn.today::after { content: '今'; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 0.5rem; color: var(--gold); z-index: 2; letter-spacing: 0; }
+        .day-btn.tomorrow::after { content: '明'; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 0.5rem; color: var(--text-muted); z-index: 2; letter-spacing: 0; }
         .dest-card {
             display: none; padding: 18px 20px; border-radius: var(--radius-md); margin-bottom: 16px;
             text-align: center; font-weight: 700; font-size: 1rem; line-height: 1.6;
@@ -460,7 +462,8 @@
         }
             
 .checklist.is-not-today .item{opacity:.35;filter:grayscale(.7);cursor:not-allowed}
-.checklist.is-not-today::before{content:'非今天·仅供参考（不可勾选）';display:block;color:var(--text-muted);font-size:.7rem;letter-spacing:1px;padding:6px 0 10px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.checklist.is-not-today::before{content:'非今明·仅供参考（不可勾选）';display:block;color:var(--text-muted);font-size:.7rem;letter-spacing:1px;padding:6px 0 10px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.checklist.is-tomorrow::before{content:'明天·可预勾选（今晚准备好）';display:block;color:var(--gold);font-size:.7rem;letter-spacing:1px;padding:6px 0 10px;border-bottom:1px solid var(--border-warm);margin-bottom:8px}
 .countdown-bar{margin:6px 0 10px;padding:8px 14px;border:1px solid var(--border-warm);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--gold);font-size:.85rem;letter-spacing:.5px}
 .countdown-bar.warn{color:var(--amber);border-color:var(--amber)}
 .countdown-bar.late{color:var(--coral);border-color:var(--coral)}
@@ -978,7 +981,11 @@
             document.getElementById('progressWrap').style.display='block';
             document.getElementById('resetBtn').style.display='block';
             document.getElementById('completeMsg').style.display='none';
-            if(cur) cur.classList.toggle('is-not-today', !_isToday(day));
+            if(cur){
+                var _td=_todayOverride!==null&&_todayOverride!==undefined?_todayOverride:new Date().getDay();
+                cur.classList.toggle('is-not-today', day!==_td && day!==_tomorrowOf(_td));
+                cur.classList.toggle('is-tomorrow', day===_tomorrowOf(_td));
+            }
             _savePrevDayState();
             _restoreDayState(type, day);
             // 手机项：周二/五图书馆抢票带手机，周三/六健身房签到带手机，其余不带
@@ -998,7 +1005,17 @@
             wxSelectedDayIdx = off;
             renderWeather(); updateProgress();
         }
-        var _todayOverride; function _isToday(d){ return d === ((_todayOverride!==null&&_todayOverride!==undefined)?_todayOverride:new Date().getDay()); } function toggle(el) { if (!_isToday(_currentDay)) return; el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
+        var _todayOverride; function _isToday(d){ return d === ((_todayOverride!==null&&_todayOverride!==undefined)?_todayOverride:new Date().getDay()); }
+        // 可勾选日 = 今天或明天（前一天晚上给明天的东西打勾）
+        function _isEditableDay(d){ var td=(_todayOverride!==null&&_todayOverride!==undefined)?_todayOverride:new Date().getDay(); return d===td||d===(td+1)%7; }
+        function _tomorrowOf(td){ return (td+1)%7; }
+        // 在星期按钮上标记「今/明」（_todayOverride 变化后重标）
+        function _markTodayTomorrow(td){
+            document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('today','tomorrow');});
+            var tb=document.querySelector('[data-day="'+td+'"]'); if(tb) tb.classList.add('today');
+            var mb=document.querySelector('[data-day="'+_tomorrowOf(td)+'"]'); if(mb) mb.classList.add('tomorrow');
+        }
+        function toggle(el) { if (!_isEditableDay(_currentDay)) return; el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
         function toggleRain(t) { t.classList.toggle('active'); var ri=document.getElementById('rainItem'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
@@ -1080,8 +1097,7 @@
         _initChecklists();
         _renderDate();
         var _initDay = new Date().getDay();
-        var todayBtn = document.querySelector('[data-day="'+_initDay+'"]');
-        if (todayBtn) todayBtn.classList.add('today');
+        _markTodayTomorrow(_initDay);
         fetchWeather();
         selectDay(_initDay);
         // 先加载云端数据再补 _restoreDayState，否则首屏勾选不还原（跨设备同步）
@@ -1102,7 +1118,7 @@
 
         window.selectDay = selectDay;
         window.fetchWeather = fetchWeather;
-        window.__setTestToday = function(d) { _todayOverride = d; };
+        window.__setTestToday = function(d) { _todayOverride = d; if (d!==null&&d!==undefined&&typeof _markTodayTomorrow==='function') _markTodayTomorrow(d); };
         window.toggle = toggle;
         window.toggleRain = toggleRain;
         window.toggleTablePower = toggleTablePower;
