@@ -20,10 +20,14 @@
             --bg-item: #1e1916; --bg-item-hover: #2a2420; --bg-item-checked: rgba(184,153,62,0.10);
             --border: rgba(184,153,62,0.14); --border-warm: rgba(184,153,62,0.30);
             --text-primary: #ece5d8; --text-secondary: #a89e8c; --text-muted: #6b6356; --text-checked: #8a7e6b;
-            --teal: #b8993e; --teal-glow: rgba(184,153,62,0.13);
+            --teal: var(--cinnabar); --teal-glow: var(--cinnabar-glow);
             --amber: #c9a961; --amber-glow: rgba(201,169,97,0.12); --gold: #d4b56a;
             --coral: #b8993e; --coral-glow: rgba(184,153,62,0.12);
             --lib: #b8993e; --lib-glow: rgba(184,153,62,0.14); --indigo: #9a8456; --blue: #b8993e;
+            /* ═══ 朱砂印泥红：勾选/进度/放行印章的签名字色 ═══ */
+            --cinnabar: #c8443a; --cinnabar-deep: #a8302a; --cinnabar-soft: #e07060;
+            --cinnabar-glow: rgba(200,68,58,0.14); --cinnabar-border: rgba(200,68,58,0.34);
+            --seal-ink: radial-gradient(circle at 38% 32%, #d05548 0%, var(--cinnabar) 45%, var(--cinnabar-deep) 100%);
             --radius-sm: 2px; --radius-md: 2px; --radius-lg: 4px; --radius-pill: 999px;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -109,14 +113,14 @@
         }
         .day-btn::before {
             content: ''; position: absolute; inset: 0;
-            background: linear-gradient(135deg, var(--teal), #45d198);
+            background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-deep));
             opacity: 0; transition: opacity 0.28s; z-index: 0;
         }
         .day-btn span { position: relative; z-index: 1; }
-        .day-btn:hover { color: var(--text-primary); border-color: rgba(46,182,125,0.28); }
+        .day-btn:hover { color: var(--text-primary); border-color: var(--cinnabar-border); }
         .day-btn.active {
-            border-color: transparent; color: #0c1017; font-weight: 800;
-            box-shadow: 0 4px 18px rgba(46,182,125,0.35);
+            border-color: transparent; color: #fff4ee; font-weight: 800;
+            box-shadow: 0 4px 18px rgba(200,68,58,0.35);
         }
         .day-btn.active::before { opacity: 1; }
         .day-btn .badge { position: absolute; top: 2px; right: 3px; font-size: 0.5rem; z-index: 2; }
@@ -205,9 +209,9 @@
         .progress-wrap { display: none; margin-bottom: 20px; animation: slideUp 0.3s ease; }
         .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
         .progress-label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
-        .progress-pct { font-size: 0.85rem; font-weight: 800; color: var(--teal); font-variant-numeric: tabular-nums; }
-        .progress-track { width: 100%; height: 5px; background: rgba(255,255,255,0.06); border-radius: var(--radius-pill); overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), #45d198); border-radius: var(--radius-pill); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); width: 0%; }
+        .progress-pct { font-size: 0.85rem; font-weight: 800; color: var(--cinnabar); font-variant-numeric: tabular-nums; }
+        .progress-track { width: 100%; height: 5px; background: rgba(255,255,255,0.06); border-radius: var(--radius-pill); overflow: hidden; border: 1px solid rgba(184,153,62,0.18); }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cinnabar-deep), var(--cinnabar), var(--cinnabar-soft)); border-radius: var(--radius-pill); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); width: 0%; box-shadow: 0 0 10px rgba(200,68,58,0.45); }
         .checklist { display: none; }
         .checklist.visible { display: block; animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
         .checklist { counter-reset: section; }
@@ -225,62 +229,78 @@
         .tip { padding: 13px 16px; margin-bottom: 8px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 500; line-height: 1.6; border-left: 3px solid; animation: slideUp 0.3s ease; }
         .tip.info { background: rgba(91,144,224,0.08); border-color: var(--blue); color: #8fb8f0; }
         .tip.warning { background: var(--amber-glow); border-color: var(--amber); color: var(--gold); }
-        .tip.success { background: var(--teal-glow); border-color: var(--teal); color: #6ee7c8; }
+        .tip.success { background: var(--cinnabar-glow); border-color: var(--cinnabar); color: #e88a7c; }
         .tip.danger { background: var(--coral-glow); border-color: var(--coral); color: #f58a7a; }
-        .item {
-            display: flex; align-items: center; padding: 13px 16px; margin-bottom: 6px;
+        .item { position: relative; display: flex; align-items: center; padding: 13px 16px; margin-bottom: 6px;
             background: var(--bg-item); border: 1.5px solid var(--border);
             border-top-color: rgba(255,255,255,0.06);
             border-radius: var(--radius-sm); cursor: pointer;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             user-select: none; -webkit-tap-highlight-color: transparent;
         }
-        .item:hover { background: var(--bg-item-hover); border-color: rgba(46,182,125,0.28); border-top-color: rgba(46,182,125,0.34); transform: translateX(3px); }
+        .item:hover { background: var(--bg-item-hover); border-color: var(--cinnabar-border); border-top-color: rgba(224,112,96,0.4); transform: translateX(3px); }
         .item:active { transform: scale(0.98); }
-        .item.checked { background: var(--bg-item-checked); border-color: rgba(46,182,125,0.32); border-top-color: rgba(46,182,125,0.42); }
-        .item .check {
-            width: 22px; height: 22px; border: 2px solid var(--text-muted); border-radius: 6px;
-            margin-right: 14px; display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 12px; color: transparent;
+        /* 勾选 = 盖印：左侧朱砂印泥条 + 印泥底色，像在清单上落了一枚印 */
+        .item.checked { background: var(--cinnabar-glow); border-color: var(--cinnabar-border); border-top-color: rgba(224,112,96,0.5); }
+        .item.checked::before {
+            content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px;
+            background: var(--seal-ink); border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 8px rgba(200,68,58,0.5);
         }
-        .item.checked .check { background: var(--teal); border-color: var(--teal); color: #fff; box-shadow: 0 0 12px rgba(46,182,125,0.35); }
+        .item .check {
+            width: 22px; height: 22px; border: 2px solid var(--text-muted); border-radius: 50%;
+            margin-right: 14px; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); font-size: 12px; color: transparent;
+        }
+        .item:hover .check { border-color: var(--cinnabar-soft); }
+        .item.checked .check {
+            background: var(--seal-ink); border-color: var(--cinnabar-deep); color: #fff4ee;
+            box-shadow: 0 2px 10px rgba(200,68,58,0.45), inset 0 1px 2px rgba(255,255,255,0.25);
+            transform: scale(1.08);
+        }
         .item .icon { font-size: 1.12rem; margin-right: 12px; flex-shrink: 0; }
         .item .label { flex: 1; font-size: 0.86rem; font-weight: 500; color: var(--text-primary); transition: all 0.2s; }
         .item.checked .label { text-decoration: line-through; color: var(--text-checked); }
         .item.hidden { display: none !important; }
         .rain-toggle {
             display: none; align-items: center; padding: 13px 16px; margin-bottom: 6px;
-            background: var(--teal-glow); border: 1.5px dashed rgba(46,182,125,0.35);
+            background: var(--cinnabar-glow); border: 1.5px dashed var(--cinnabar-border);
             border-radius: var(--radius-sm); cursor: pointer; transition: all 0.2s;
         }
         .rain-toggle .rain-check {
-            width: 22px; height: 22px; border: 2px solid var(--teal); border-radius: 6px;
+            width: 22px; height: 22px; border: 2px solid var(--cinnabar); border-radius: 50%;
             margin-right: 14px; display: flex; align-items: center; justify-content: center;
             font-size: 12px; flex-shrink: 0; color: transparent; transition: all 0.2s; background: transparent;
         }
-        .rain-toggle.active .rain-check { background: var(--teal); color: #fff; box-shadow: 0 0 12px rgba(46,182,125,0.35); }
+        .rain-toggle.active .rain-check { background: var(--seal-ink); color: #fff4ee; box-shadow: 0 0 12px rgba(200,68,58,0.45); }
         .rain-toggle .rain-icon { font-size: 1.12rem; margin-right: 12px; }
-        .rain-toggle .rain-label { flex: 1; font-size: 0.84rem; font-weight: 600; color: var(--teal); }
+        .rain-toggle .rain-label { flex: 1; font-size: 0.84rem; font-weight: 600; color: var(--cinnabar); }
         .complete-msg {
             display: none; text-align: center; padding: 30px 20px; margin-top: 18px;
             border-radius: var(--radius-md);
-            background: radial-gradient(circle at center, var(--teal-glow), transparent 72%);
-            border: 1.5px solid rgba(46,182,125,0.22);
+            background: radial-gradient(circle at center, var(--cinnabar-glow), transparent 72%);
+            border: 1.5px solid var(--cinnabar-border);
         }
         .stamp {
             width: 118px; height: 118px; margin: 0 auto 16px; position: relative;
-            border: 3px solid var(--teal); border-radius: 50%;
+            border: 3px solid var(--cinnabar); border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            box-shadow: inset 0 0 0 3px var(--bg-surface), inset 0 0 0 5px rgba(46,182,125,0.18), 0 10px 34px rgba(46,182,125,0.30);
+            box-shadow: inset 0 0 0 3px var(--bg-surface), inset 0 0 0 5px rgba(200,68,58,0.20), 0 10px 34px rgba(200,68,58,0.30);
             animation: stampIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .stamp::before {
-            content: ''; position: absolute; inset: 7px;
-            border: 1px dashed rgba(46,182,125,0.35); border-radius: 50%;
+        /* 印泥纹理：印章不均匀的朱砂渗透感 */
+        .stamp::after {
+            content: ''; position: absolute; inset: 4px; border-radius: 50%;
+            background: var(--seal-ink); opacity: 0.92; filter: blur(0.4px); z-index: 0;
+            mix-blend-mode: multiply;
         }
-        .stamp-inner { position: relative; z-index: 1; text-align: center; line-height: 1.15; }
-        .stamp-inner .stamp-check { font-size: 2.2rem; font-weight: 900; color: var(--teal); display: block; }
-        .stamp-inner .stamp-word { font-size: 0.8rem; font-weight: 800; color: var(--teal); letter-spacing: 5px; margin-left: 5px; }
+        .stamp::before {
+            content: ''; position: absolute; inset: 7px; z-index: 2;
+            border: 1px dashed rgba(255,244,238,0.45); border-radius: 50%;
+        }
+        .stamp-inner { position: relative; z-index: 3; text-align: center; line-height: 1.15; }
+        .stamp-inner .stamp-check { font-size: 2.2rem; font-weight: 900; color: #fff4ee; display: block; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+        .stamp-inner .stamp-word { font-size: 0.8rem; font-weight: 800; color: #fff4ee; letter-spacing: 5px; margin-left: 5px; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
         @keyframes stampIn {
             0% { transform: scale(1.5) rotate(-8deg); opacity: 0; }
             55% { transform: scale(0.94) rotate(2deg); opacity: 1; }
@@ -412,9 +432,10 @@
         /* ═══ 触摸设备优化 ═══ */
         @media (hover: none) and (pointer: coarse) {
             .item:hover { transform: none; background: var(--bg-item); border-color: var(--border); border-top-color: rgba(255,255,255,0.06); }
+            .item.checked:hover { background: var(--cinnabar-glow); border-color: var(--cinnabar-border); border-top-color: rgba(224,112,96,0.5); }
             .item:active { transform: scale(0.97); background: var(--bg-item-hover); }
             .day-btn:hover { color: var(--text-secondary); border-color: transparent; }
-            .day-btn.active:hover { color: #0c1017; }
+            .day-btn.active:hover { color: #fff4ee; }
             .reset-btn:hover { transform: none; }
             .item { min-height: 48px; }
             .day-btn { min-height: 44px; }
@@ -452,16 +473,76 @@
             border-radius: 2px;
             white-space: nowrap;
         }
+        /* ═══ 朱砂印泥风新增元素 ═══ */
+        /* 绢纹纸底：极淡的交织纹理，让纯黑背景有"纸"的质感 */
+        .silk-overlay {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(184,153,62,0.018) 0 1px, transparent 1px 4px),
+                repeating-linear-gradient(-45deg, rgba(236,229,216,0.014) 0 1px, transparent 1px 4px);
+        }
+        /* 容器顶部双线印框 + 中间朱砂菱形印记，像通关文牒的封线 */
+        .container::before {
+            content: ''; position: absolute; top: 7px; left: 24px; right: 24px; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--border-warm) 12%, var(--border-warm) 88%, transparent);
+            box-shadow: 0 5px 0 -3px var(--border-warm);
+            pointer-events: none;
+        }
+        .container::after {
+            content: '印'; position: absolute; top: 1px; left: 50%; transform: translateX(-50%);
+            font-size: 0.5rem; font-weight: 800; color: #fff4ee; letter-spacing: 0;
+            width: 16px; height: 16px; line-height: 16px; text-align: center;
+            background: var(--seal-ink); border-radius: 2px;
+            box-shadow: 0 1px 4px rgba(200,68,58,0.5); pointer-events: none; z-index: 2;
+            font-family: "Songti SC","STSong","SimSun",Georgia,serif;
+        }
+        /* 品牌下分隔线 + 印章式居中标记 */
+        .brand-rule {
+            margin: 10px 0 0; height: 1px; position: relative;
+            background: linear-gradient(90deg, transparent, var(--border-warm) 20%, var(--border-warm) 80%, transparent);
+        }
+        .brand-rule .seal-mark {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 0.62rem; font-weight: 800; color: #fff4ee; line-height: 1; padding: 3px 5px;
+            background: var(--bg-surface); border: 1px solid var(--cinnabar-border);
+            font-family: "Songti SC","STSong","SimSun",Georgia,serif;
+        }
+        .brand-rule .seal-mark::before, .brand-rule .seal-mark::after {
+            content: ''; position: absolute; top: 50%; width: 18px; height: 1px; background: var(--border-warm);
+        }
+        .brand-rule .seal-mark::before { right: 100%; margin-right: 4px; }
+        .brand-rule .seal-mark::after { left: 100%; margin-left: 4px; }
+        /* 岁次落款：文人式署名，置于凭证之下 */
+        .colophon {
+            margin-top: 16px; padding-top: 12px; text-align: center;
+            border-top: 1px dashed var(--border);
+            font-size: 0.6rem; letter-spacing: 3px; color: var(--text-muted);
+            font-family: "Songti SC","STSong","SimSun",Georgia,serif;
+        }
+        .colophon b { color: var(--amber); font-weight: 700; }
+        /* 序号印章化：序号置于朱砂小方框内 */
+        .section-title::before {
+            counter-increment: section;
+            content: "○" counter(section);
+            font-size: 0.6rem; font-weight: 800; color: #fff4ee; letter-spacing: 0.5px;
+            min-width: 18px; height: 18px; line-height: 18px; text-align: center; padding: 0 1px;
+            background: var(--seal-ink); border-radius: 2px; margin-right: 2px;
+        }
+        /* 勾选瞬间的印泥落定动画 */
+        .item.checked .check { animation: sealPress 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes sealPress { 0% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(0.92) rotate(2deg); } 100% { transform: scale(1.08) rotate(0); } }
 </style>
 </head>
 <body>
     <div class="bg-image" id="bgImage"></div>
+    <div class="silk-overlay" aria-hidden="true"></div>
     <div class="container">
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.4.7 · 周三六回家+鼠标备用电池</span>
+                <span class="version-badge">v2.4.8 · 朱砂印泥风改版</span>
             </div>
+            <div class="brand-rule" aria-hidden="true"><span class="seal-mark">行</span></div>
             <div class="date-row">
                 <span class="date-text" id="dateText">—</span>
             </div>
@@ -470,8 +551,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.4.7 更新</strong>：<strong>周三/周六改为上午健身房 + 下午回家</strong>（不再去图书馆，不带电脑/平板），只带运动袋、羊城通、钥匙、手机、水杯、大毛巾、紧身衣、洞洞鞋、换洗衣服、手表、雨伞、纸巾✨<br>
-                周一/二/四/五图书馆清单新增「🖱️ 鼠标备用电池」。
+                <strong>v2.4.8 更新</strong>：<strong>朱砂印泥风改版</strong> ✨ 勾选项即落一枚红印、进度条与「放行」完成戳统一为印泥红，新增绢纹纸底、印章封线、岁次落款等细节，古铜金＋朱砂红＋象牙米三色更协调。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -515,11 +595,12 @@
             <div class="barcode"></div>
             <span class="voucher-no" id="voucherNo">NO.00000000</span>
         </div>
+        <div class="colophon" aria-hidden="true"><b>丙午年</b> · 出 门 清 单 助 手</div>
     </div>
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.4.7';
+        var ANN_VERSION = '2.4.8';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
