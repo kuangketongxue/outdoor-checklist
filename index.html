@@ -543,7 +543,7 @@
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.5.0 · 预勾明天修复</span>
+                <span class="version-badge">v2.5.1 · 下雨开关修复</span>
             </div>
             <div class="brand-rule" aria-hidden="true"><span class="seal-mark">行</span></div>
             <div class="date-row">
@@ -554,7 +554,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.5.0 更新</strong>：<strong>预勾明天修复</strong> ✨ 删掉 tick 每 15 秒给明天叠 is-not-today（灰+禁止光标，实际 toggle 能勾但视觉误导），修复非今天 daystate 恢复逻辑、双层 time-highlight，版本号统一同步 v2.5.0。
+                <strong>v2.5.1 更新</strong>：<strong>下雨开关修复</strong> 🌧️ 之前下雨开关根本点不开（图书馆日看不到开关、切换星期不重置），现在周一/二/四/五/日下雨能正常勾选洞洞鞋，切换星期自动清空。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -603,7 +603,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.5.0';
+        var ANN_VERSION = '2.5.1';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -666,8 +666,8 @@
                     h += '<div class="section-title">' + e[1] + '</div>';
                     e[2].forEach(function(i) { h += _bItem(i[0], i[1], i[2]); });
                 } else if (t === 'rain') {
-                    h += '<div class="rain-toggle" id="rainToggle" onclick="toggleRain(this)"><div class="rain-check">✓</div><span class="rain-icon">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
-                    h += '<div class="item hidden" id="rainItem" onclick="toggle(this)"><div class="check">✓</div><span class="icon">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
+                    h += '<div class="rain-toggle" onclick="toggleRain(this)"><div class="rain-check">✓</div><span class="rain-icon">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
+                    h += '<div class="item hidden rain-item" onclick="toggle(this)"><div class="check">✓</div><span class="icon">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
                 }
             });
             return h;
@@ -745,10 +745,9 @@
 
         function _elId(type) { return _EL_IDS[type] || 'gzLibChecklist'; }
         function _resetRain() {
-            var rt = $.rainToggle;
-            if (rt) { rt.style.display = 'none'; rt.classList.remove('active'); }
-            var ri = $.rainItem;
-            if (ri) { ri.classList.add('hidden'); ri.classList.remove('checked'); }
+            // rain-toggle/rain-item 在每个 checklist 里都有，逐一重置（不能用 getElementById，会只命中 DOM 第一个=gym 的）
+            document.querySelectorAll('.rain-toggle').forEach(function(rt) { rt.style.display='none'; rt.classList.remove('active'); });
+            document.querySelectorAll('.rain-item').forEach(function(ri) { ri.classList.add('hidden'); ri.classList.remove('checked'); });
         }
         function _initChecklists() {
             Object.keys(VERSIONS[0].lists).forEach(function(k) {
@@ -976,7 +975,8 @@
             var cl = document.getElementById(_elId(type));
             if (cl) { cl.style.display='block'; cl.classList.add('visible'); }
             cur = cl;
-            if (type==='lib') { var rt=document.getElementById('rainToggle'); if(rt) rt.style.display='flex'; }
+            // 下雨开关：图书馆日（lib/libBook）洞洞鞋是条件项，需要开关；健身房日（gym/gymLib）洞洞鞋在必带区，无需开关
+            if ((type==='lib'||type==='libBook') && cl) { var rt=cl.querySelector('.rain-toggle'); if(rt) rt.style.display='flex'; }
             document.getElementById('progressWrap').style.display='block';
             document.getElementById('resetBtn').style.display='block';
             document.getElementById('completeMsg').style.display='none';
@@ -1015,7 +1015,7 @@
             var mb=document.querySelector('[data-day="'+_tomorrowOf(td)+'"]'); if(mb) mb.classList.add('tomorrow');
         }
         function toggle(el) { if (!_isEditableDay(_currentDay)) return; el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
-        function toggleRain(t) { t.classList.toggle('active'); var ri=document.getElementById('rainItem'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
+        function toggleRain(t) { t.classList.toggle('active'); var ri=t.closest('.checklist').querySelector('.rain-item'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
             var all=cur.querySelectorAll('.item:not(.hidden)'),done=cur.querySelectorAll('.item.checked:not(.hidden)');

@@ -76,8 +76,8 @@ test('7 个星期按钮都存在', () => {
     eq(btns.length, 7, `expected 7 day buttons, got ${btns.length}`);
 });
 
-test('4 个清单容器都存在', () => {
-    ['gymChecklist', 'gymLibChecklist', 'homeChecklist', 'gzLibChecklist'].forEach(id => {
+test('5 个清单容器都存在', () => {
+    ['gymChecklist', 'gymLibChecklist', 'homeChecklist', 'gzLibChecklist', 'libBookChecklist'].forEach(id => {
         assert(doc.getElementById(id), `missing checklist: ${id}`);
     });
 });
@@ -196,6 +196,34 @@ test('鼠标备用电池仅出现在非周三六清单', () => {
     [1,2,4,5,0].forEach(d => assert(has(d), `day ${d} should include 鼠标备用电池`));
     assert(!has(3), '周三 should NOT include 鼠标备用电池');
     assert(!has(6), '周六 should NOT include 鼠标备用电池');
+});
+
+test('下雨开关仅在图书馆日（lib/libBook）显示', () => {
+    const rainShown = (day) => {
+        window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
+        const visible = doc.querySelector('.checklist.visible');
+        const rt = visible.querySelector('.rain-toggle');
+        return rt && rt.style.display === 'flex';
+    };
+    [1,2,4,5,0].forEach(d => assert(rainShown(d), `day ${d} (lib/libBook) should show rain toggle`));
+    assert(!rainShown(3), '周三 (gym) should NOT show rain toggle');
+    assert(!rainShown(6), '周六 (gym) should NOT show rain toggle');
+});
+
+test('点击下雨开关显示洞洞鞋，切日后自动重置', () => {
+    window.__setTestToday && window.__setTestToday(1); window.selectDay(1); // 周一 libBook
+    const visible = doc.querySelector('.checklist.visible');
+    const rt = visible.querySelector('.rain-toggle');
+    rt.click();
+    const ri = visible.querySelector('.rain-item');
+    assert(!ri.classList.contains('hidden'), 'rain-item should be visible after toggle');
+    assert(rt.classList.contains('active'), 'rain-toggle should be active after click');
+    // 切到周三 gym：全部重置
+    window.__setTestToday && window.__setTestToday(3); window.selectDay(3);
+    const anyActive = Array.from(doc.querySelectorAll('.rain-toggle')).some(t => t.classList.contains('active'));
+    const anyShown = Array.from(doc.querySelectorAll('.rain-item')).some(i => !i.classList.contains('hidden'));
+    assert(!anyActive, 'rain toggles should reset on day switch');
+    assert(!anyShown, 'rain items should hide on day switch');
 });
 
 test('天气 API 配置已设置', () => {

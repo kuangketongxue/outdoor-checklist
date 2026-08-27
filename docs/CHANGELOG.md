@@ -1,5 +1,17 @@
 # 更新日志
 
+## v2.5.1 (2026-08-27)
+
+### 修复 · 下雨开关完全失效（全面扫描发现）
+- **下雨开关点不开（致命 bug）** — rain-toggle/rain-item 在多个 checklist 里重复使用相同 id（gym/gymLib/lib/libBook 共 4 份），`getElementById('rainToggle')` 永远只命中 DOM 第一个（gym 的），而 gym 的清单是隐藏的。结果：图书馆日（lib/libBook）的下雨开关从不显示，洞洞鞋条件项永远无法勾选。修复：去掉重复 id，改用 `cl.querySelector('.rain-toggle')` / `t.closest('.checklist').querySelector('.rain-item')` 按可见清单定位。
+- **`_resetRain` 完全失效** — `$.rainToggle`/`$.rainItem` 在 IIFE 初始化时（`_initChecklists` 前）被捕获为 null（元素是动态 innerHTML 生成的），切日时雨伞状态从不重置，active 状态和洞洞鞋勾选会跨天残留。修复：`_resetRain` 改为 `querySelectorAll('.rain-toggle'/.rain-item')` 全量重置。
+- **libBook 日（周一/四/日）不显示下雨开关** — `selectDay` 原只在 `type==='lib'` 显示，周一/四/日（libBook）看不见。修复：`type==='lib'||type==='libBook'` 都显示（健身房日 gym/gymLib 洞洞鞋已在必带区，无需开关）。
+- **公告文案可读化** — v2.5.0 公告用开发者术语（is-not-today/daystate/time-highlight），改为用户可读描述。
+- **测试补全** — 新增「下雨开关仅在图书馆日显示」「点击显示洞洞鞋+切日重置」两条用例，容器检查补上 libBookChecklist（4→5）。
+
+### 升级同步
+- version-badge / ANN_VERSION / package.json / manifest.json / sw.js CACHE_NAME 一并升至 v2.5.1
+
 ## v2.5.0 (2026-08-27)
 
 ### 修复 · 预勾明天视觉误导（用户报告"20:30~20:50 点不动明天"）
