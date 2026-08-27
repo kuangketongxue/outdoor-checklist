@@ -19,7 +19,8 @@ export async function onRequestGet(context) {
     headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': ALLOW_ORIGIN, ...extra },
   });
 
-  if (!endpoint || !['weather/3d', 'weather/24h'].includes(endpoint)) {
+  // 白名单：支持 weather/3d(3天每日) / weather/24h(今天逐小时) / weather/7d(7天每日) / weather/168h(7天逐小时)
+  if (!endpoint || !['weather/3d', 'weather/24h', 'weather/7d', 'weather/168h'].includes(endpoint)) {
     return json({ error: 'Invalid endpoint' }, 400);
   }
   if (!WEATHER_KEY || !WEATHER_ID) {

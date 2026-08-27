@@ -824,11 +824,11 @@
         function fetchWeather() {
             var card = $.weatherCard, err = $.weatherError, content = $.weatherContent;
             card.style.display = 'block'; err.style.display = 'none'; content.style.display = 'none';
-            Promise.all([fetch(WX_PROXY + '?endpoint=weather/3d'), fetch(WX_PROXY + '?endpoint=weather/24h')])
+            Promise.all([fetch(WX_PROXY + '?endpoint=weather/7d'), fetch(WX_PROXY + '?endpoint=weather/168h')])
                 .then(function(r) { if (!r[0].ok || !r[1].ok) throw new Error('HTTP ' + r[0].status + '/' + r[1].status); return Promise.all([r[0].json(), r[1].json()]); })
                 .then(function(d) {
                     if (d[0].code !== '200' || d[1].code !== '200') throw new Error('API错误: ' + d[0].code + '/' + d[1].code);
-                    wxCache = { daily: d[0].daily, hourly: d[1].hourly, fromCache: false, t: Date.now() };
+                    wxCache = { daily: d[0].daily, hourly168: d[1].hourly, fromCache: false, t: Date.now() };
                     try { localStorage.setItem('wx_cache', JSON.stringify(wxCache)); } catch(e) {}
                     _wxFailCount = 0;
                     _wxScheduleNext();
@@ -862,43 +862,48 @@
             var err = $.weatherError, content = $.weatherContent;
             if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; return; }
             var day = wxCache.daily[wxSelectedDayIdx];
-            if (!day) { err.textContent = '📋 预报只覆盖未来3天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; return; }
+            if (!day) { err.textContent = '📋 预报只覆盖未来7天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; return; }
             err.style.display = 'none'; content.style.display = 'block';
             var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
             var wxAnim = /雨|雷|雪/.test(day.textDay + day.textNight) ? 'rain' : (/云|阴|雾/.test(day.textDay + day.textNight) ? 'cloud' : 'sun');
             var html = '<div class="wx-overview"><span class="wx-icon-big '+wxAnim+'">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+_esc(day.textDay)+' → '+_esc(day.textNight)+'</div></div></div>';
             html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+_esc(day.windDirDay)+' '+day.windScaleDay+'级</span></div>';
             // 逐小时天气：今天用 API 数据（未来6小时），明天/后天用日预报模拟
-            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + (wxSelectedDayIdx === 0 ? '未来6小时' : '出行时段') + '</div><div class="wx-hours">';
-            if (wxSelectedDayIdx === 0 && wxCache.hourly && wxCache.hourly.length > 0) {
-                // 今天：从 API 获取的逐小时数据（仅未来6小时）
+            // 逐小时天气：从 hourly168（7天×24h）切出所选日的 24 小时，横向滚动
+            var selHours = [];
+            if (wxCache.hourly168 && wxCache.hourly168.length > 0) {
+                // wxSelectedDayIdx: 0=今天,1=明天...；按 fxTime 日期匹配第 wxSelectedDayIdx 天
+                // 今天：用当前时刻起的所有小时；明天起：取该日完整 24 小时
                 var now = new Date();
-                var futureHours = wxCache.hourly.filter(function(h) {
-                    return new Date(h.fxTime) > now;
-                }).slice(0, 6);
-                futureHours.forEach(function(h, i) {
+                var groups = {};
+                var order = [];
+                for (var k = 0; k < wxCache.hourly168.length; k++) {
+                    var hh = wxCache.hourly168[k];
+                    var dt = new Date(hh.fxTime);
+                    var key = dt.getFullYear() + '-' + (dt.getMonth()+1) + '-' + dt.getDate();
+                    if (!groups[key]) { groups[key] = []; order.push(key); }
+                    groups[key].push(hh);
+                }
+                var dayKey = order[wxSelectedDayIdx];
+                if (dayKey) {
+                    selHours = groups[dayKey];
+                    if (wxSelectedDayIdx === 0) {
+                        // 今天只显示当前及之后的小时
+                        selHours = selHours.filter(function(h) { return new Date(h.fxTime) >= now; });
+                    }
+                }
+            }
+            var hourlyTitle = wxSelectedDayIdx === 0 ? '今日逐小时' : (DAY_NAMES[_currentDay] || '当日') + '逐小时';
+            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · 左右滑动</div><div class="wx-hours">';
+            if (selHours.length > 0) {
+                selHours.forEach(function(h, i) {
                     var localHH = new Date(h.fxTime).getHours();
                     var pop = parseInt(h.pop);
-                    html += '<div class="wx-hour" style="animation-delay:'+(i*0.06)+'s"><div class="wx-hour-time">'+localHH+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
+                    var isGymHour = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib') && (localHH === 12 || localHH === 13);
+                    html += '<div class="wx-hour'+(isGymHour?' gym-hour':'')+'" style="animation-delay:'+(i*0.04)+'s"><div class="wx-hour-time">'+localHH+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
                 });
             } else {
-                // 明天/后天：只显示关键出行时段（6-9时出门 + 21-22时回家），健身房日加中午12-13时
-                var minT = parseInt(day.tempMin), maxT = parseInt(day.tempMax);
-                var isRainy = /雨|雪|雷/.test(day.textDay) || /雨|雪|雷/.test(day.textNight);
-                var isGymDay = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib');
-                var hours = [];
-                for (var hh = 6; hh <= 9; hh++) hours.push(hh);
-                if (isGymDay) hours.push(12, 13);
-                for (var hh = 21; hh <= 22; hh++) hours.push(hh);
-                hours.forEach(function(hh, i) {
-                    // 温度曲线：6点最低，14点最高，正弦过渡
-                    var t = minT + (maxT - minT) * Math.sin((hh - 6) / 12 * Math.PI);
-                    t = Math.round(Math.max(minT, Math.min(maxT, t)));
-                    var icon = isRainy ? (hh >= 6 && hh <= 18 ? '🌧️' : '🌙') : (hh >= 6 && hh <= 18 ? '☀️' : '🌙');
-                    if (isRainy && /雷/.test(day.textDay)) icon = hh >= 6 && hh <= 18 ? '⛈️' : '🌙';
-                    var gymHour = (isGymDay && (hh === 12 || hh === 13)) ? ' gym-hour' : '';
-                    html += '<div class="wx-hour'+gymHour+'" style="animation-delay:'+(i*0.06)+'s"><div class="wx-hour-time">'+hh+'时</div><div class="wx-hour-icon">'+icon+'</div><div class="wx-hour-temp">'+t+'°</div></div>';
-                });
+                html += '<div class="wx-hour" style="opacity:0.6"><div class="wx-hour-time">—</div><div class="wx-hour-icon">❓</div><div class="wx-hour-temp">—</div></div>';
             }
             html += '</div></div>';
             var dayName = DAY_NAMES[_currentDay] || '今天';
@@ -908,10 +913,10 @@
             if (lo<=8) tips.push('<div class="wx-tip cold">🥶 '+dayName+'最低 '+lo+'°C，加件外套</div>');
             var isGymDay = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib');
             var rainPeriods = [];
-            if (wxCache.hourly && wxCache.hourly.length > 0) {
+            if (selHours && selHours.length > 0) {
                 var hasMorningRain = false, hasNightRain = false;
-                for (var i = 0; i < wxCache.hourly.length; i++) {
-                    var h = wxCache.hourly[i];
+                for (var i = 0; i < selHours.length; i++) {
+                    var h = selHours[i];
                     var hTime = new Date(h.fxTime);
                     var hh = hTime.getHours();
                     var isRain = /雨|雪|雷/.test(h.text);
