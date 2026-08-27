@@ -11,8 +11,8 @@ export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const endpoint = url.searchParams.get('endpoint'); // e.g. "weather/3d" or "weather/24h"
 
-  const WEATHER_KEY = context.env.WEATHER_KEY || '2a7e3fb132e443ac965e50b001317f5f';
-  const WEATHER_ID = context.env.WEATHER_ID || 'TJGUJ7PC7W';
+  const WEATHER_KEY = context.env.WEATHER_KEY;
+  const WEATHER_ID = context.env.WEATHER_ID;
 
   const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
     status,
