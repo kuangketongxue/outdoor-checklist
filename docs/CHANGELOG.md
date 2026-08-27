@@ -1,5 +1,16 @@
 # 更新日志
 
+## v2.5.0 (2026-08-27)
+
+### 修复 · 预勾明天视觉误导（用户报告"20:30~20:50 点不动明天"）
+- **删 tick 误伤明天** — `tick()` 倒计时每 15 秒给所有非今天 checklist 叠 `is-not-today`（灰+`cursor:not-allowed`），覆盖 `selectDay` 刚设的 `is-tomorrow`（金色可勾）。实测 `toggle` 其实能勾（`_isEditableDay(明天)=true` 不拦截、CSS 无 `pointer-events:none`），但灰显+禁止光标让用户以为点不动。修复：tick 加 `&& !cl.classList.contains('is-tomorrow')`，不再误伤明天。
+- **_restoreDayState 状态丢失** — 原 `if(!_isToday(day))` 对非今天直接清空勾选，导致明天预勾后切走再切回状态丢失。修复：去掉该早退，统一走 daystate 长度校验（无数据才清空）。
+- **time-highlight 双层嵌套** — `<strong class="time-highlight"><strong class="time-highlight">8:50</strong></strong>` 合并为单层（v2.0/v1.0 共 7 处）。
+- **版本号统一** — manifest.json 从 2.4.4、index/sw/package 从 2.4.8 一并升至 2.5.0。
+
+### 升级同步
+- version-badge / ANN_VERSION / package.json / manifest.json / sw.js CACHE_NAME 一并升至 v2.5.0
+
 ## v2.4.8 (2026-08-22)
 
 ### 视觉改版 · 朱砂印泥风

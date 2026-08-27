@@ -543,7 +543,7 @@
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.4.8 · 朱砂印泥风改版</span>
+                <span class="version-badge">v2.5.0 · 预勾明天修复</span>
             </div>
             <div class="brand-rule" aria-hidden="true"><span class="seal-mark">行</span></div>
             <div class="date-row">
@@ -554,7 +554,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.4.8 更新</strong>：<strong>朱砂印泥风改版</strong> ✨ 勾选项即落一枚红印、进度条与「放行」完成戳统一为印泥红，新增绢纹纸底、印章封线、岁次落款等细节，古铜金＋朱砂红＋象牙米三色更协调。
+                <strong>v2.5.0 更新</strong>：<strong>预勾明天修复</strong> ✨ 删掉 tick 每 15 秒给明天叠 is-not-today（灰+禁止光标，实际 toggle 能勾但视觉误导），修复非今天 daystate 恢复逻辑、双层 time-highlight，版本号统一同步 v2.5.0。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -603,7 +603,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.4.8';
+        var ANN_VERSION = '2.5.0';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -687,14 +687,14 @@
                 },
                 lists:{
                     gym:[
-                        ['tip','info','📱 <strong class="time-highlight"><strong class="time-highlight">8:50</strong></strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
+                        ['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
                         ['tip','success','🏠 下午回家学习！家里有电脑/平板，不用带图书馆那套东西'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym']]],
                         ['section','🏠 回家必带',[['🚌','羊城通'],['🔑','家里钥匙'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['rain']
                     ],
                     gymLib:[
-                        ['tip','info','📱 <strong class="time-highlight"><strong class="time-highlight">8:50</strong></strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
+                        ['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边刷英语一轮复习书一边等，有人走了立刻坐过去'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym']]],
@@ -735,8 +735,8 @@
                     lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
                 },
                 lists:{
-                    gym:[['tip','info','📱 <strong class="time-highlight"><strong class="time-highlight">8:50</strong></strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾']]]],
-                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['tip','info','📱 <strong class="time-highlight"><strong class="time-highlight">8:50</strong></strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾']]]],
+                    gym:[['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾']]]],
+                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾']]]],
                     lib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['power'],['section','📦 出门必带物品',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['🧻','纸巾'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🚌','羊城通'],['🔑','家里钥匙']]],['rain'],['section','📚 学习资料准备',[['⚛️','物理卷子一张 + 答案'],['📲','数学卷子一张 + 答案'],['🧪','化学卷子一张 + 答案']]],['tip','success','📱 所有资料直接用平板打开飞书查看']],
                     home:[['tip','success','🎯 今天在家学习，明天的健身房免费票就靠今天抢！'],['tip','warning','🏃 早上跑 5 公里！'],['tip','info','🏠 在家学习不用准备任何东西'],['section','✅ 今日任务',[['🏃','早上跑 5 公里'],['🎫','抢明天健身房免费票'],['📱','飞书资料提前下载'],['🧻','纸巾']]]]
                 }
@@ -947,7 +947,6 @@
             var el=document.getElementById(_EL_IDS[type]);
             if(!el) return;
             var its=el.querySelectorAll('.item');
-            if (!_isToday(day)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             var st=_appState.dayStates['daystate_'+day];
             if(!st||!Array.isArray(st)||st.length!==its.length) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});
@@ -1153,7 +1152,7 @@
   function activeDay(){var a=document.querySelector('.day-btn.active');return a?parseInt(a.dataset.day):-1;}
   function tick(){
     var t=new Date().getDay(), wd=(t===3||t===6);
-    document.querySelectorAll('.checklist').forEach(function(cl){cl.classList.toggle('is-not-today', activeDay()!==-1 && activeDay()!==t);});
+    document.querySelectorAll('.checklist').forEach(function(cl){cl.classList.toggle('is-not-today', activeDay()!==-1 && activeDay()!==t && !cl.classList.contains('is-tomorrow'));});
     if(activeDay()!==t){bar.style.display='none';return;}
     var n=new Date(), out=new Date(n), late=new Date(n);
     if(wd){out.setHours(8,0,0,0); late.setHours(10,0,0,0);} else {out.setHours(6,0,0,0); late.setHours(6,30,0,0);}
