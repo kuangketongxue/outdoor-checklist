@@ -1,13 +1,1 @@
-{
-  "name": "outdoor-checklist",
-  "version": "2.5.2",
-  "private": true,
-  "scripts": {
-    "dev": "wrangler pages dev .",
-    "deploy": "wrangler pages deploy . --project-name=outdoor-checklist --branch=main",
-    "test": "node tests/test.js"
-  },
-  "devDependencies": {
-    "jsdom": "^25.0.0"
-  }
-}
+ew0KICAibmFtZSI6ICJvdXRkb29yLWNoZWNrbGlzdCIsDQogICJ2ZXJzaW9uIjogIjIuNS4zIiwNCiAgInByaXZhdGUiOiB0cnVlLA0KICAic2NyaXB0cyI6IHsNCiAgICAiZGV2IjogIndyYW5nbGVyIHBhZ2VzIGRldiAuIiwNCiAgICAiZGVwbG95IjogIndyYW5nbGVyIHBhZ2VzIGRlcGxveSAuIC0tcHJvamVjdC1uYW1lPW91dGRvb3ItY2hlY2tsaXN0IC0tYnJhbmNoPW1haW4iLA0KICAgICJ0ZXN0IjogIm5vZGUgdGVzdHMvdGVzdC5qcyINCiAgfSwNCiAgImRldkRlcGVuZGVuY2llcyI6IHsNCiAgICAianNkb20iOiAiXjI1LjAuMCINCiAgfQ0KfQ0K
