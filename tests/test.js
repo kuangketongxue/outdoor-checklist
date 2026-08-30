@@ -183,6 +183,23 @@ test('周三为上午健身房+下午回家，清单含运动袋不含平板', (
     assert(title.includes('回家'), 'Wednesday dest should include 回家');
 });
 
+test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/英语一轮复习书/通用必备', () => {
+    window.__setTestToday && window.__setTestToday(6); window.selectDay(6);  // 周六
+    const activeList = doc.querySelector('.checklist.visible');
+    assert(activeList, 'visible checklist should exist for Saturday');
+    const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
+    assert(labels.includes('运动袋'), 'Saturday list should include 运动袋 (morning gym)');
+    assert(labels.includes('平板'), 'Saturday list should include 平板 (afternoon library)');
+    assert(labels.includes('英语一轮复习书'), 'Saturday list should include 英语一轮复习书 (library study)');
+    assert(labels.includes('羊城通'), 'Saturday list should include 羊城通 (transit home)');
+    assert(labels.includes('家里钥匙'), 'Saturday list should include 家里钥匙 (home key)');
+    assert(!labels.includes('电脑'), 'Saturday (light library) should NOT include 电脑');
+    assert(!labels.includes('鼠标备用电池'), 'Saturday should NOT include 鼠标备用电池');
+    const title = doc.getElementById('destCard').textContent;
+    assert(title.includes('上午健身房'), 'Saturday dest should include 上午健身房');
+    assert(title.includes('广州市图书馆'), 'Saturday dest should include 广州市图书馆');
+});
+
 // ═══ 5. 天气功能测试 ═══
 console.log('\n【天气功能】');
 
@@ -207,7 +224,7 @@ test('下雨开关仅在图书馆日（lib/libBook）显示', () => {
     };
     [1,2,4,5,0].forEach(d => assert(rainShown(d), `day ${d} (lib/libBook) should show rain toggle`));
     assert(!rainShown(3), '周三 (gym) should NOT show rain toggle');
-    assert(!rainShown(6), '周六 (gym) should NOT show rain toggle');
+    assert(!rainShown(6), '周六 (gymLib) should NOT show rain toggle');
 });
 
 test('点击下雨开关显示洞洞鞋，切日后自动重置', () => {

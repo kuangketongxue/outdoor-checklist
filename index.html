@@ -543,7 +543,7 @@
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.5.1 · 下雨开关修复</span>
+                <span class="version-badge">v2.5.2 · 周六下午改去图书馆</span>
             </div>
             <div class="brand-rule" aria-hidden="true"><span class="seal-mark">行</span></div>
             <div class="date-row">
@@ -554,7 +554,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.5.1 更新</strong>：<strong>下雨开关修复</strong> 🌧️ 之前下雨开关根本点不开（图书馆日看不到开关、切换星期不重置），现在周一/二/四/五/日下雨能正常勾选洞洞鞋，切换星期自动清空。
+                <strong>v2.5.2 更新</strong>：<strong>周六下午改去广州市图书馆</strong> 📚 周六从「上午健身房+下午回家」改为「上午健身房+下午广州市图书馆」（与 v1.0 一致），周六清单带平板+英语一轮复习书，并补上原本缺失的羊城通/家里钥匙；周三上午健身房+下午回家不变。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -603,7 +603,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.5.1';
+        var ANN_VERSION = '2.5.2';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -677,7 +677,7 @@
             {
                 ver: '2.0', date: '2026-07-23',
                 changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）'],
-                schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gym',0:'libBook'},
+                schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
                     gym:{cls:'gym-lib',text:'💪 上午健身房 + 🏠 下午回家',sub:'下午回家学习 · 家里有电脑/平板，不用带'},
@@ -699,6 +699,7 @@
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边刷英语一轮复习书一边等，有人走了立刻坐过去'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym']]],
                         ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['📱','手机','phone:gym'],['✏️','笔袋'],['🧣','水杯'],['📖','英语一轮复习书'],['🧻','纸巾'],['☂️','雨伞']]],
+                        ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]],
                         ['rain']
                     ],
                     lib:[
