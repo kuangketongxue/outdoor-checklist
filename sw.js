@@ -1,1 +1,65 @@
-Y29uc3QgQ0FDSEVfTkFNRSA9ICdjaGVja2xpc3QtdjIuNS4zJzsNCmNvbnN0IEFTU0VUUyA9IFsNCiAgJy8nLA0KICAnL2luZGV4Lmh0bWwnLA0KICAnL21hbmlmZXN0Lmpzb24nLA0KICAnL2Fzc2V0cy9neW0uanBnJywNCiAgJy9hc3NldHMvbGlicmFyeS5qcGcnLA0KICAnL2Zhdmljb24ucG5nJywNCiAgJy9pY29uLTE5Mi5wbmcnDQpdOw0KDQpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2luc3RhbGwnLCBlID0+IHsNCiAgZS53YWl0VW50aWwoY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihjID0+IGMuYWRkQWxsKEFTU0VUUykpKTsNCiAgc2VsZi5za2lwV2FpdGluZygpOw0KfSk7DQoNCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBlID0+IHsNCiAgZS53YWl0VW50aWwoDQogICAgY2FjaGVzLmtleXMoKS50aGVuKGtleXMgPT4NCiAgICAgIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGsgPT4gayAhPT0gQ0FDSEVfTkFNRSkubWFwKGsgPT4gY2FjaGVzLmRlbGV0ZShrKSkpDQogICAgKQ0KICApOw0KICBzZWxmLmNsaWVudHMuY2xhaW0oKTsNCn0pOw0KDQovLyDnvZHnu5zkvJjlhYjvvJpBUEkg6K+35rGC55So77yI5aSx6LSl5Zue6YCA57yT5a2Y77yM5YaN5aSx6LSl6L+U5ZueIDUwMyDogIzpnZ4gbnVsbC91bmRlZmluZWQg5a+86Ie0IHJlc3BvbmRXaXRoIOaKpemUme+8iQ0KZnVuY3Rpb24gbmV0d29ya0ZpcnN0KHJlcSkgew0KICByZXR1cm4gZmV0Y2gocmVxKQ0KICAgIC50aGVuKHIgPT4gew0KICAgICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihjID0+IGMucHV0KHJlcSwgci5jbG9uZSgpKSkuY2F0Y2goKCkgPT4ge30pOw0KICAgICAgcmV0dXJuIHI7DQogICAgfSkNCiAgICAuY2F0Y2goKCkgPT4gY2FjaGVzLm1hdGNoKHJlcSkudGhlbihjID0+IGMgfHwgbmV3IFJlc3BvbnNlKCcnLCB7IHN0YXR1czogNTAzIH0pKSk7DQp9DQoNCi8vIOWFiOe7mee8k+WtmOenkuW8gO+8jOWQjuWPsOWGjemqjOivge+8iEhUTUwg55So77yM5L+d6K+B5Y+R54mI5ZCO6Ieq5Yqo5pu05paw77yJDQpmdW5jdGlvbiBzdGFsZVdoaWxlUmV2YWxpZGF0ZShyZXEpIHsNCiAgcmV0dXJuIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oY2FjaGVkID0+IHsNCiAgICBjb25zdCBuZXQgPSBmZXRjaChyZXEpDQogICAgICAudGhlbihyID0+IHsNCiAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEVfTkFNRSkudGhlbihjID0+IGMucHV0KHJlcSwgci5jbG9uZSgpKSkuY2F0Y2goKCkgPT4ge30pOw0KICAgICAgICByZXR1cm4gcjsNCiAgICAgIH0pDQogICAgICAuY2F0Y2goKCkgPT4gbmV3IFJlc3BvbnNlKCcnLCB7IHN0YXR1czogNTAzIH0pKTsNCiAgICByZXR1cm4gY2FjaGVkIHx8IG5ldDsNCiAgfSk7DQp9DQoNCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBlID0+IHsNCiAgY29uc3QgdXJsID0gbmV3IFVSTChlLnJlcXVlc3QudXJsKTsNCg0KICBpZiAodXJsLnBhdGhuYW1lLnN0YXJ0c1dpdGgoJy9hcGkvJykpIHsNCiAgICBlLnJlc3BvbmRXaXRoKG5ldHdvcmtGaXJzdChlLnJlcXVlc3QpKTsNCiAgICByZXR1cm47DQogIH0NCg0KICBpZiAodXJsLnBhdGhuYW1lID09PSAnLycgfHwgdXJsLnBhdGhuYW1lID09PSAnL2luZGV4Lmh0bWwnKSB7DQogICAgZS5yZXNwb25kV2l0aChzdGFsZVdoaWxlUmV2YWxpZGF0ZShlLnJlcXVlc3QpKTsNCiAgICByZXR1cm47DQogIH0NCg0KICBlLnJlc3BvbmRXaXRoKA0KICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QpLnRoZW4oY2FjaGVkID0+IGNhY2hlZCB8fCBmZXRjaChlLnJlcXVlc3QpKQ0KICApOw0KfSk7DQo=
+const CACHE_NAME = 'checklist-v2.5.3';
+const ASSETS = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/assets/gym.jpg',
+  '/assets/library.jpg',
+  '/favicon.png',
+  '/icon-192.png'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+// 网络优先：API 请求用（失败回退缓存，再失败返回 503 而非 null/undefined 导致 respondWith 报错）
+function networkFirst(req) {
+  return fetch(req)
+    .then(r => {
+      caches.open(CACHE_NAME).then(c => c.put(req, r.clone())).catch(() => {});
+      return r;
+    })
+    .catch(() => caches.match(req).then(c => c || new Response('', { status: 503 })));
+}
+
+// 先给缓存秒开，后台再验证（HTML 用，保证发版后自动更新）
+function staleWhileRevalidate(req) {
+  return caches.match(req).then(cached => {
+    const net = fetch(req)
+      .then(r => {
+        caches.open(CACHE_NAME).then(c => c.put(req, r.clone())).catch(() => {});
+        return r;
+      })
+      .catch(() => new Response('', { status: 503 }));
+    return cached || net;
+  });
+}
+
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+
+  if (url.pathname.startsWith('/api/')) {
+    e.respondWith(networkFirst(e.request));
+    return;
+  }
+
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    e.respondWith(staleWhileRevalidate(e.request));
+    return;
+  }
+
+  e.respondWith(
+    caches.match(e.request).then(cached => cached || fetch(e.request))
+  );
+});

@@ -1,1 +1,95 @@
-IyDlh7rpl6jmuIXljZXliqnmiYsgKE91dGRvb3IgQ2hlY2tsaXN0IEhlbHBlcikKCj4g6YCJ5ZGo5YegIOKGkiDpgJDpobnmiZPli74g4oaSIOWHuuWPkeOAguWQq+WkqeawlOOAggoKIyMg6aG555uu57uT5p6ECgpgYGAKb3V0ZG9vci1jaGVja2xpc3QvCuKUnOKUgOKUgCBpbmRleC5odG1sICAgICAgICAgICMg5Li75paH5Lu277yI5Y2V5paH5Lu2IEhUTUwg5bqU55So77yJCuKUnOKUgOKUgCBDTEFVREUubWQgICAgICAgICAgICMg5pys5paH5Lu2CuKUnOKUgOKUgCAuZ2l0aWdub3JlCuKUnOKUgOKUgCBhc3NldHMvCuKUgiAgIOKUnOKUgOKUgCBneW0uanBnICAgICAgICAgIyDlgaXouqvmiL/og4zmma/lm74K4pSCICAg4pSc4pSA4pSAIGxpYnJhcnkuanBnICAgICAjIOWbvuS5pummhuiDjOaZr+WbvgrilIIgICDilJzilIDilIAgaGVyby5zdmcgICAgICAgICMgUkVBRE1FIOmmluWbvgrilIIgICDilJTilIDilIAgc2NyZWVuc2hvdC5wbmcgICMg5bqU55So5oiq5Zu+CuKUnOKUgOKUgCBkb2NzLwrilIIgICDilJzilIDilIAgQ0hBTkdFTE9HLm1kICAgICMg5pu05paw5pel5b+X77yI5LiO56iL5bqP5YaF54mI5pys5ZCM5q2l77yJCuKUgiAgIOKUlOKUgOKUgCBzZWxmLWltcHJvdmUubWQgIyDlvIDlj5HmlZnorq3orrDlvZUK4pSc4pSA4pSAIGZ1bmN0aW9ucy8K4pSCICAg4pSU4pSA4pSAIGFwaS8K4pSCICAgICAgIOKUnOKUgOKUgCBkYXRhLmpzICAgICAjIOi3qOiuvuWkh+aVsOaNruWQjOatpe+8iENsb3VkZmxhcmUgS1bvvIkK4pSCICAgICAgIOKUlOKUgOKUgCB3ZWF0aGVyLmpzICAjIOWkqeawlCBBUEkg5Luj55CG77yI5ZKM6aOO5aSp5rCU77yJCuKUnOKUgOKUgCBzdy5qcyAgICAgICAgICAgICAgICMgU2VydmljZSBXb3JrZXIg56a757q/57yT5a2YCuKUlOKUgOKUgCB0ZXN0cy8KICAgIOKUlOKUgOKUgCB0ZXN0LmpzICAgICAgICAgIyDoh6rliqjljJbmtYvor5XvvIgxOCDkuKrmtYvor5XvvIkKYGBgCgojIyDmioDmnK/moIgKCi0g57qvIEhUTUwgKyBDU1MgKyBKU++8iOaXoOaehOW7uuW3peWFt+OAgeaXoOS+nei1lu+8iQotIOmDqOe9suWcqCBDbG91ZGZsYXJlIFBhZ2Vz77yM5pSv5oyBIFBXQSDnprvnur/orr/pl64KLSDmlbDmja7lrZggQ2xvdWRmbGFyZSBLVu+8iOmAmui/hyBBUEkg6Leo6K6+5aSH5ZCM5q2l77yJ77yMbG9jYWxTdG9yYWdlIOaXoOebtOaOpeS9v+eUqAoKIyMg5qC45b+D5Yqf6IO9CgoxLiAqKuaXpeacn+mAieaLqSoqIOKAlCA3IOS4quaMiemSruWvueW6lOWRqOS4gOWIsOWRqOaXpe+8jOavj+WkqeWvueW6lOS4jeWQjOaXpeeoi++8iOWBpei6qy/lm77kuabppobvvIkKMi4gKirliqjmgIHmuIXljZUqKiDigJQg5qC55o2u5pel56iL55Sf5oiQ5LiN5ZCM55qE54mp5ZOB5riF5Y2V77yM5Y+v5omT5Yu+CjMuICoq5aSp5rCU5Y2h54mHKiog4oCUIOWSjOmjjuWkqeawlCBBUEnvvIjlub/lt57lpKnmsrPvvInvvIzlkKvmuKnluqYv5rm/5bqmL+mjjumAny/pmY3msLTmpoLnjofjgILlsZXnpLrliIbkuKTmgIHvvJoqKuS7iuWkqSoq5pi+56S65LuO5b2T5YmN5pW054K56LW35pyq5p2lIDYg5bCP5pe26YCQ5bCP5pe25aSp5rCU77ybKirmmI7lpKnliLDnrKwgNiDlpKkqKuavj+WkqeWPquWxleekuuS4ieS4qumHjeeCueaXtuaute+8iDA2OjAwfjA5OjAwIC8gMTM6MDB+MTU6MDAgLyAyMTowMH4yMjowMO+8ieeahOe7vOWQiOWNoeeJh++8iOa4qeW6puWMuumXtCArIOS7o+ihqOWkqeawlCArIOmZjeawtOamgueOh++8iQo0LiAqKuaatOmbqOaPkOmGkioqIOKAlCDku4rlpKkgMDY6MDB+MDk6MDAg6aKE5oql5pq06ZuoL+Wkp+aatOmbqC/nibnlpKfmmrTpm6jml7bvvIzlpKnmsJTljLrpobbpg6jlvLnlh7rphpLnm64gYmFubmVy77yI57qi5qmZ6K2m56S66Imy77yM6Z2e5pyx56CC57qi562+5ZCN6Imy77yJ77yb5oyB57ut5aSn6Zuo5pe25bu66K6u5bGF5a6244CB56m/5rSe5rSe6Z6LCjUuICoq54mI5pys5o6n5Yi2Kiog4oCUIOWGhee9riB2MS4wL3YyLjAg5Lik5aWX5pel56iL5pa55qGI77yM5Y+v5LiA6ZSu5YiH5o2iCjYuICoq6Leo6K6+5aSH5ZCM5q2lKiog4oCUIENsb3VkZmxhcmUgS1Yg5a2Y5YKo77yM5bmz5p2/L+aJi+acui/nlLXohJHmlbDmja7kuIDoh7QKCiMjIOaXpeeoi+eJiOacrAoK6K+m6KeBIGBpbmRleC5odG1sYCDkuK0gYFZFUlNJT05TYCDmlbDnu4TvvIh2Mi4wIOS4uiBWRVJTSU9OU1swXe+8jHYxLjAg5Li6IFZFUlNJT05TWzFd77yJ44CCCgojIyDlvIDlj5Hop4TliJkKCiMjIyDkv67mlLnku6PnoIHml7YKMS4g5pS55a6M5ZCO5Li75Yqo6aqM6K+B77yI6LeR5rWL6K+VL+W8gOa1j+iniOWZqOeci+aViOaenO+8iQoKIyMjIOS/ruaUueS7o+eggeWQjgoxLiBgZ2l0IGFkZGAgKyBgZ2l0IGNvbW1pdGDvvIjlhpnmuIXmpZrmlLnkuobku4DkuYjvvIkKMi4gYGdpdCBwdXNoYCDmjqjpgIHliLAgR2l0SHViIOengeacieS7k+W6kwozLiDmm7TmlrAgZG9jcy9DSEFOR0VMT0cubWQKNC4gKirpg6jnvbLliLDnur/kuIoqKiDigJQgYHdyYW5nbGVyIHBhZ2VzIGRlcGxveSAuIC0tcHJvamVjdC1uYW1lPW91dGRvb3ItY2hlY2tsaXN0IC0tYnJhbmNoPW1haW5gCjUuICoq57q/5LiK6aqM6K+BKiog4oCUIOmDqOe9suWQjuW/hemhuyBgY3VybGAg5qOA5p+l57q/5LiK54mI5pys5Y+3ICsg5YW35L2T5Luj56CB54m55b6B77yI5LiN6KaB55yL54mI5pys5Y+35b6956ug77yM55yL5a6e6ZmF5YaF5a6577yJ77yM56Gu6K6k5pu05paw5Yiw5L2NCjYuICoq5q2j56Gu5oCn57qi57q/Kiog4oCUIOaPkOS6pOWSjOmDqOe9suWJjeW/hemhu+i3kea1i+ivle+8iGBub2RlIHRlc3RzL3Rlc3QuanNg77yJ5LiU5YWo6YOo6YCa6L+H77yb5rWL6K+V5LiN6YCa6L+H56aB5q2iIHB1c2jjgIHnpoHmraLpg6jnvbLjgILnpoHmraLmiormnKrpqozor4HnmoTku6PnoIHmjqjpgIHliLDnur/kuIrvvIzpmLLmraLml6Dms5Xlm57pgIAKCiMjIyDosIPor5XnrZbnlaUKLSDpgYfliLAgSlMg6ZSZ6K+vIOKGkiDlhYjnlKggYG5vZGUgLWVgICsganNkb20g6LeR5LiA6YGN5a6a5L2N77yM5LiN6KaB55uy5pS5Ci0g6YGH5Yiw5qC35byP6Zeu6aKYIOKGkiDnlKjmtY/op4jlmaggRGV2VG9vbHMg55yL5a6e6ZmF5riy5p+TCi0g5q+P5qyh5L+u5aSN5ZCO6aqM6K+B5a6M5pW05Yqf6IO977yI5LiN6KaB5Y+q6aqM6K+B5L2g5pS555qE6YKj5LiA54K577yJCgojIyMg6YOo572y5LiO5Y+R54mICjEuICoq6YOo572y5ZG95LukKirvvJpgd3JhbmdsZXIgcGFnZXMgZGVwbG95IC4gLS1wcm9qZWN0LW5hbWU9b3V0ZG9vci1jaGVja2xpc3QgLS1icmFuY2g9bWFpbmDvvIjlv4XpobvluKYgYC0tYnJhbmNoPW1haW5g77yM5ZCm5YiZ6L+bIFByZXZpZXcg5LiN5pu05paw5Li75Z+f5ZCN77yJCjIuICoq6Z2Z5oCB6LWE5rqQ57yT5a2YKirvvJpIVE1MIOW3siBzdGFsZS13aGlsZS1yZXZhbGlkYXRlIOiHquWKqOabtOaWsO+8iOenkuW8gCvlkI7lj7DliLfmlrDvvInvvIzlj5HniYjkuI3nlKjmlLnvvJvkvYbpnZnmgIHotYTmupDvvIhgYXNzZXRzLyouanBnYOOAgWBtYW5pZmVzdC5qc29uYO+8ieS7jSBjYWNoZS1maXJzdO+8jOaUueWKqOWug+S7rOWQjuW/hemhu+WNh+e6pyBgc3cuanNgIOeahCBgQ0FDSEVfTkFNRWDvvIjlpoIgdjIuMy4xIOKGkiB2Mi40LjDvvInlvLrliLbmuIXnvJPlrZgKMy4gKirpg6jnvbLlkI7pqozor4EqKu+8mmBjdXJsIC1zIGh0dHBzOi8vb3V0ZG9vci1jaGVja2xpc3QucGFnZXMuZGV2LyB8IGdyZXAgLW9FICc8ZGl2IGNsYXNzPSJhbm5vdW5jZW1lbnRbXiJdKiInYCDmo4Dmn6UqKuWFt+S9k+S7o+eggeeJueW+gSoq77yI5LiN6KaB55yL54mI5pys5Y+35b6956ug77yM6YKj5piv56Gs57yW56CB5paH5pys5LiN5Y+v6Z2g77yJCjQuICoq5o6o6YCB6aG65bqPKirvvJrlhYggYGdpdCBwdXNoIG9yaWdpbiBtYWluYCDihpIg5YaNIGB3cmFuZ2xlciBwYWdlcyBkZXBsb3lgCgojIyDmlbDmja7mjIHkuYXljJYKCnwgS2V5IHwg55So6YCUIHwKfC0tLS0tfC0tLS0tLXwKfCBgY2hlY2tsaXN0X3VzZXJfaWRgIHwg55So5oi35ZSv5LiAIElE77yIY3J5cHRvLnJhbmRvbVVVSUTvvIkgfAp8IGAvYXBpL2RhdGFgIChLVikgfCDot6jorr7lpIflkIzmraXvvJrli77pgInnirbmgIEgfAoKIyMg5aSW6YOo5L6d6LWWCgotICoqQ2xvdWRmbGFyZSBQYWdlcyoqIOKAlCDpg6jnvbIgKyBLViDlrZjlgqggKyBQYWdlcyBGdW5jdGlvbnMKLSAqKuWSjOmjjuWkqeawlCBBUEkqKiDigJQgYHA1NXhtZGtmcmYucmUucXdlYXRoZXJhcGkuY29tYO+8iOWFjei0ueeJiCA1IOS4h+asoS/mnIjvvInvvIzpgJrov4cgYC9hcGkvd2VhdGhlcmAg5Luj55CGCi0gQVBJIOWksei0peaXtiBncmFjZWZ1bCBkZWdyYWRhdGlvbu+8iOaYvuekuumUmeivr+aPkOekuu+8jOS4jeW0qea6g++8iQoKIyMg5bey55+l6Zm36ZixCgotIFVuc3BsYXNoIOWbvueJh+WcqOS4reWbveiiq+WimSDihpIg6IOM5pmv5Zu+55So5pys5ZywIGFzc2V0cy8KLSBHb29nbGUgRm9udHMg5Zyo5Lit5Zu96KKr5aKZIOKGkiDnlKjns7vnu5/lrZfkvZPvvIhQaW5nRmFuZyBTQyAvIOW+rui9r+mbhem7ke+8iQotIGpzZG9tIOa1i+ivleaXtiBsb2NhbFN0b3JhZ2Ug6ZyA6K6+IGB1cmw6ICdodHRwOi8vbG9jYWxob3N0Lydg77yI5ZCm5YiZIG9wYXF1ZSBvcmlnaW4g5oql6ZSZ77yJCi0g5paH5Lu26KKr6K+v5Yig5Luj56CB5pe2IOKGkiDnlKggYGdpdCBjaGVja291dGAg5oGi5aSN77yM5LiN6KaB5omL5Yqo6YeN5YaZCi0gKirlkajkuIkgPSDkuIrljYjlgaXouqvmiL8gKyDkuIvljYjlm57lrrYqKu+8iHYyLjQuNyDotbfvvInvvJsqKuWRqOWFrSA9IOS4iuWNiOWBpei6q+aIvyArIOS4i+WNiOW5v+W3nuW4guWbvuS5pummhioq77yIdjIuNS4yIOi1t+aUue+8jHYyLjQuN352Mi41LjEg5pu+5Li65LiL5Y2I5Zue5a6277yJ4oCU4oCU5LiK5Y2I5YGl6Lqr5oi/562+5Yiw55So5a626YeMIFdpRmkg5oiq5Zu+5LqM57u056CB57uZ5bel5L2c5Lq65ZGY5omr44CC5ZGo5LiJ5LiL5Y2I5Zue5a625a2m5Lmg77yI5a626YeM5pyJ55S16ISRL+W5s+adv++8jOa4heWNleS4jeW4pueUteiEkS/lubPmnb8v5Lmm77yM5Y+q5bim5YGl6Lqr6KOF5aSHK+WbnuWutuW/heWkh++8mue+iuWfjumAmi/pkqXljJkv5rC05p2vL+e6uOW3vi/pm6jkvJ7vvInvvJvlkajlha3kuIvljYjljrvlub/lt57luILlm77kuabppobvvIhneW1MaWIg6L276YeP5riF5Y2V77ya5YGl6Lqr6KOF5aSHK+W5s+advyvoi7Hor63kuIDova7lpI3kuaDkuaYr6YCa55So5b+F5aSH576K5Z+O6YCaL+mSpeWMme+8jOS4jeW4pueUteiEkS/pvKDmoIfvvInjgILkuJzlsbHlj6Plm77kuabppoblt7LkuI3lnKjml6XnqIvkuK0KLSDlkajkuIAv5LqML+Wbmy/kupQgPSDlub/lt57luILlm77kuabppobvvIhsaWJCb29rIOW4puS5piAvIGxpYiDlhajlpKnvvInvvIzlv4XluKbnlLXohJEr6byg5qCHK+m8oOagh+WeqyvpvKDmoIflpIfnlKjnlLXmsaDvvIh2Mi40Ljcg6LW36Z2e5ZGo5LiJ5YWt5Yqg77yJCi0gKirwn5qoIFNXIGNhY2hlIOabtOaWsOW/hemhu+aJi+WKqOaUueeJiOacrOWPtyoqIOKAlCDmlLnlrozku6PnoIHjgIHpg6jnvbLlkI7lv4XpobvlkIzml7bmlLkgYHN3LmpzYCDph4znmoQgYENBQ0hFX05BTUVg77yI5aaCIGB2Mi40LjBg4oaSYHYyLjQuMWDvvInvvIzlkKbliJkgc3RhbGUtd2hpbGUtcmV2YWxpZGF0ZSDkvJrorqnnlKjmiLfnnIvliLDml6fniYjmnKzjgILku6XlkI7mr4/mrKHpg6jnvbIqKuS4u+WKqCoq5pS5IFNXIGNhY2hlIOeJiOacrO+8jCoq5LiN6KaB562J55So5oi35o+Q6YaSKirjgILvvIgyMDI2LTA4LTA4IOaVmeiure+8iQoKLS0tCg==
+# 出门清单助手 (Outdoor Checklist Helper)
+
+> 选周几 → 逐项打勾 → 出发。含天气。
+
+## 项目结构
+
+```
+outdoor-checklist/
+├── index.html          # 主文件（单文件 HTML 应用）
+├── CLAUDE.md           # 本文件
+├── .gitignore
+├── assets/
+│   ├── gym.jpg         # 健身房背景图
+│   ├── library.jpg     # 图书馆背景图
+│   ├── hero.svg        # README 首图
+│   └── screenshot.png  # 应用截图
+├── docs/
+│   ├── CHANGELOG.md    # 更新日志（与程序内版本同步）
+│   └── self-improve.md # 开发教训记录
+├── functions/
+│   └── api/
+│       ├── data.js     # 跨设备数据同步（Cloudflare KV）
+│       └── weather.js  # 天气 API 代理（和风天气）
+├── sw.js               # Service Worker 离线缓存
+└── tests/
+    └── test.js         # 自动化测试（18 个测试）
+```
+
+## 技术栈
+
+- 纯 HTML + CSS + JS（无构建工具、无依赖）
+- 部署在 Cloudflare Pages，支持 PWA 离线访问
+- 数据存 Cloudflare KV（通过 API 跨设备同步），localStorage 无直接使用
+
+## 核心功能
+
+1. **日期选择** — 7 个按钮对应周一到周日，每天对应不同日程（健身/图书馆）
+2. **动态清单** — 根据日程生成不同的物品清单，可打勾
+3. **天气卡片** — 和风天气 API（广州天河），含温度/湿度/风速/降水概率。展示分两态：**今天**显示从当前整点起未来 6 小时逐小时天气；**明天到第 6 天**每天只展示三个重点时段（06:00~09:00 / 13:00~15:00 / 21:00~22:00）的综合卡片（温度区间 + 代表天气 + 降水概率）
+4. **暴雨提醒** — 今天 06:00~09:00 预报暴雨/大暴雨/特大暴雨时，天气区顶部弹出醒目 banner（红橙警示色，非朱砂红签名色）；持续大雨时建议居家、穿洞洞鞋
+5. **版本控制** — 内置 v1.0/v2.0 两套日程方案，可一键切换
+6. **跨设备同步** — Cloudflare KV 存储，平板/手机/电脑数据一致
+
+## 日程版本
+
+详见 `index.html` 中 `VERSIONS` 数组（v2.0 为 VERSIONS[0]，v1.0 为 VERSIONS[1]）。
+
+## 开发规则
+
+### 修改代码时
+1. 改完后主动验证（跑测试/开浏览器看效果）
+
+### 修改代码后
+1. `git add` + `git commit`（写清楚改了什么）
+2. `git push` 推送到 GitHub 私有仓库
+3. 更新 docs/CHANGELOG.md
+4. **部署到线上** — `wrangler pages deploy . --project-name=outdoor-checklist --branch=main`
+5. **线上验证** — 部署后必须 `curl` 检查线上版本号 + 具体代码特征（不要看版本号徽章，看实际内容），确认更新到位
+6. **正确性红线** — 提交和部署前必须跑测试（`node tests/test.js`）且全部通过；测试不通过禁止 push、禁止部署。禁止把未验证的代码推送到线上，防止无法回退
+
+### 调试策略
+- 遇到 JS 错误 → 先用 `node -e` + jsdom 跑一遍定位，不要盲改
+- 遇到样式问题 → 用浏览器 DevTools 看实际渲染
+- 每次修复后验证完整功能（不要只验证你改的那一点）
+
+### 部署与发版
+1. **部署命令**：`wrangler pages deploy . --project-name=outdoor-checklist --branch=main`（必须带 `--branch=main`，否则进 Preview 不更新主域名）
+2. **静态资源缓存**：HTML 已 stale-while-revalidate 自动更新（秒开+后台刷新），发版不用改；但静态资源（`assets/*.jpg`、`manifest.json`）仍 cache-first，改动它们后必须升级 `sw.js` 的 `CACHE_NAME`（如 v2.3.1 → v2.4.0）强制清缓存
+3. **部署后验证**：`curl -s https://outdoor-checklist.pages.dev/ | grep -oE '<div class="announcement[^"]*"'` 检查**具体代码特征**（不要看版本号徽章，那是硬编码文本不可靠）
+4. **推送顺序**：先 `git push origin main` → 再 `wrangler pages deploy`
+
+## 数据持久化
+
+| Key | 用途 |
+|-----|------|
+| `checklist_user_id` | 用户唯一 ID（crypto.randomUUID） |
+| `/api/data` (KV) | 跨设备同步：勾选状态 |
+
+## 外部依赖
+
+- **Cloudflare Pages** — 部署 + KV 存储 + Pages Functions
+- **和风天气 API** — `p55xmdkfrf.re.qweatherapi.com`（免费版 5 万次/月），通过 `/api/weather` 代理
+- API 失败时 graceful degradation（显示错误提示，不崩溃）
+
+## 已知陷阱
+
+- Unsplash 图片在中国被墙 → 背景图用本地 assets/
+- Google Fonts 在中国被墙 → 用系统字体（PingFang SC / 微软雅黑）
+- jsdom 测试时 localStorage 需设 `url: 'http://localhost/'`（否则 opaque origin 报错）
+- 文件被误删代码时 → 用 `git checkout` 恢复，不要手动重写
+- **周三 = 上午健身房 + 下午回家**（v2.4.7 起）；**周六 = 上午健身房 + 下午广州市图书馆**（v2.5.2 起改，v2.4.7~v2.5.1 曾为下午回家）——上午健身房签到用家里 WiFi 截图二维码给工作人员扫。周三下午回家学习（家里有电脑/平板，清单不带电脑/平板/书，只带健身装备+回家必备：羊城通/钥匙/水杯/纸巾/雨伞）；周六下午去广州市图书馆（gymLib 轻量清单：健身装备+平板+英语一轮复习书+通用必备羊城通/钥匙，不带电脑/鼠标）。东山口图书馆已不在日程中
+- 周一/二/四/五 = 广州市图书馆（libBook 带书 / lib 全天），必带电脑+鼠标+鼠标垫+鼠标备用电池（v2.4.7 起非周三六加）
+- **🚨 SW cache 更新必须手动改版本号** — 改完代码、部署后必须同时改 `sw.js` 里的 `CACHE_NAME`（如 `v2.4.0`→`v2.4.1`），否则 stale-while-revalidate 会让用户看到旧版本。以后每次部署**主动**改 SW cache 版本，**不要等用户提醒**。（2026-08-08 教训）
+
+---
