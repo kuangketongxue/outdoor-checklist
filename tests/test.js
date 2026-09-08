@@ -170,27 +170,33 @@ test('版本切换会清空 daystate', () => {
     window.restoreVersion(0);  // 确保切回 v2.0
 });
 
-test('周三为上午健身房+下午回家，清单含运动袋不含平板', () => {
+test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含英语一轮复习书', () => {
     window.__setTestToday && window.__setTestToday(3); window.selectDay(3);  // 周三
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Wednesday');
     const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
     assert(labels.includes('运动袋'), 'Wednesday list should include 运动袋 (morning gym)');
-    assert(labels.includes('羊城通'), 'Wednesday list should include 羊城通 (go home)');
-    assert(!labels.includes('平板'), 'Wednesday (回家) should NOT include 平板');
-    assert(!labels.includes('平板充电器'), 'Wednesday (回家) should NOT include 平板充电器');
+    assert(labels.includes('平板'), 'Wednesday list should include 平板 (afternoon 东山口 library)');
+    assert(labels.includes('平板充电器'), 'Wednesday list should include 平板充电器');
+    assert(labels.includes('手机（签到）'), 'Wednesday list should include 手机（签到） (gym sign-in)');
+    assert(!labels.includes('英语一轮复习书'), 'Wednesday list should NOT include 英语一轮复习书');
+    assert(labels.includes('羊城通'), 'Wednesday list should include 羊城通');
     const title = doc.getElementById('destCard').textContent;
-    assert(title.includes('回家'), 'Wednesday dest should include 回家');
+    assert(title.includes('东山口'), 'Wednesday dest should include 东山口');
+    assert(!title.includes('回家'), 'Wednesday dest should NOT include 回家');
 });
 
-test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/英语一轮复习书/通用必备', () => {
+test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含英语一轮复习书/普通手机', () => {
     window.__setTestToday && window.__setTestToday(6); window.selectDay(6);  // 周六
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Saturday');
     const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
     assert(labels.includes('运动袋'), 'Saturday list should include 运动袋 (morning gym)');
     assert(labels.includes('平板'), 'Saturday list should include 平板 (afternoon library)');
-    assert(labels.includes('英语一轮复习书'), 'Saturday list should include 英语一轮复习书 (library study)');
+    assert(labels.includes('平板充电器'), 'Saturday list should include 平板充电器');
+    assert(labels.includes('手机（签到）'), 'Saturday list should include 手机（签到） (gym sign-in)');
+    assert(!labels.includes('英语一轮复习书'), 'Saturday list should NOT include 英语一轮复习书');
+    assert(!labels.includes('手机'), 'Saturday list should NOT include standalone 手机 (only 手机（签到）)');
     assert(labels.includes('羊城通'), 'Saturday list should include 羊城通 (transit home)');
     assert(labels.includes('家里钥匙'), 'Saturday list should include 家里钥匙 (home key)');
     assert(!labels.includes('电脑'), 'Saturday (light library) should NOT include 电脑');
@@ -198,6 +204,15 @@ test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平
     const title = doc.getElementById('destCard').textContent;
     assert(title.includes('上午健身房'), 'Saturday dest should include 上午健身房');
     assert(title.includes('广州市图书馆'), 'Saturday dest should include 广州市图书馆');
+});
+
+test('所有日期不含普通手机（周三六签到手机除外）', () => {
+    [1,2,3,4,5,6,0].forEach(day => {
+        window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
+        const activeList = doc.querySelector('.checklist.visible');
+        const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
+        assert(!labels.includes('手机'), `day ${day} should NOT include standalone 手机`);
+    });
 });
 
 // ═══ 5. 天气功能测试 ═══
