@@ -9,21 +9,23 @@ outdoor-checklist/
 ├── index.html          # 主文件（单文件 HTML 应用）
 ├── CLAUDE.md           # 本文件
 ├── .gitignore
+├── .pagesignore        # CF Pages 部署排除（README 图保留、不上 CDN）
+├── _headers            # CF Pages 响应头（CSP/HSTS + Cache-Control）
 ├── assets/
 │   ├── gym.jpg         # 健身房背景图
 │   ├── library.jpg     # 图书馆背景图
-│   ├── hero.svg        # README 首图
-│   └── screenshot.png  # 应用截图
+│   ├── hero.svg        # README 首图（.pagesignore 排除）
+│   └── screenshot.png  # 应用截图（.pagesignore 排除）
 ├── docs/
 │   ├── CHANGELOG.md    # 更新日志（与程序内版本同步）
 │   └── self-improve.md # 开发教训记录
 ├── functions/
 │   └── api/
-│       ├── data.js     # 跨设备数据同步（Cloudflare KV）
+│       ├── data.js     # 跨设备数据同步（Cloudflare KV + ALLOWED_USER_ID 门禁）
 │       └── weather.js  # 天气 API 代理（和风天气）
-├── sw.js               # Service Worker 离线缓存
+├── sw.js               # Service Worker 离线缓存（CI 每次部署注入 build hash 强制重装）
 └── tests/
-    └── test.js         # 自动化测试（18 个测试）
+    └── test.js         # 自动化测试（23 个测试）
 ```
 
 ## 技术栈
@@ -54,7 +56,7 @@ outdoor-checklist/
 1. `git add` + `git commit`（写清楚改了什么）
 2. `git push` 推送到 GitHub 私有仓库
 3. 更新 docs/CHANGELOG.md
-4. **部署到线上** — `wrangler pages deploy . --project-name=outdoor-checklist --branch=main`
+4. **部署到线上** — `git push origin main` 即触发 GitHub Actions 自动部署（`npm install` → `node tests/test.js` → 注入 sw.js build hash → `wrangler pages deploy`）。**无本地 wrangler 认证，不能本地 deploy**，只能走 push → CI。CI 红（测试挂）则不部署，线上保持旧版。
 5. **线上验证** — 部署后必须 `curl` 检查线上版本号 + 具体代码特征（不要看版本号徽章，看实际内容），确认更新到位
 6. **正确性红线** — 提交和部署前必须跑测试（`node tests/test.js`）且全部通过；测试不通过禁止 push、禁止部署。禁止把未验证的代码推送到线上，防止无法回退
 
@@ -67,7 +69,7 @@ outdoor-checklist/
 1. **部署命令**：`wrangler pages deploy . --project-name=outdoor-checklist --branch=main`（必须带 `--branch=main`，否则进 Preview 不更新主域名）
 2. **静态资源缓存**：HTML 已 stale-while-revalidate 自动更新（秒开+后台刷新），发版不用改；但静态资源（`assets/*.jpg`、`manifest.json`）仍 cache-first，改动它们后必须升级 `sw.js` 的 `CACHE_NAME`（如 v2.3.1 → v2.4.0）强制清缓存
 3. **部署后验证**：`curl -s https://outdoor-checklist.pages.dev/ | grep -oE '<div class="announcement[^"]*"'` 检查**具体代码特征**（不要看版本号徽章，那是硬编码文本不可靠）
-4. **推送顺序**：先 `git push origin main` → 再 `wrangler pages deploy`
+4. **推送即部署**：`git push origin main` → GitHub Actions 跑测试并部署（本地无 wrangler 认证，不要试图本地 deploy）
 
 ## 数据持久化
 

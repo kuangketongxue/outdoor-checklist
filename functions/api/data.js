@@ -1,6 +1,7 @@
 // Cloudflare Pages Function — 跨设备数据同步（KV 存储）
 // GET /api/data → 加载用户数据；POST /api/data → 保存
-// 注意：X-User-Id 由客户端控制、无认证，存在越权风险（TODO：加 auth token 或 Cloudflare Access）
+// 鉴权：X-User-Id 仍由客户端控制，但若设了 env.ALLOWED_USER_ID 则只放行该 ID，挡住任意探测。
+//       真要彻底锁死得开 Cloudflare Access（dashboard 动作，见 CHANGELOG v2.5.5）。
 
 const ALLOW_ORIGIN = 'https://outdoor-checklist.pages.dev';
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -12,6 +13,11 @@ export async function onRequest(context) {
   const userId = context.request.headers.get('X-User-Id');
   if (!userId || userId.length > 128) {
     return json({ error: 'Missing or invalid X-User-Id' }, 400);
+  }
+  // env 门禁：设了 ALLOWED_USER_ID 就只放行该 ID，未设则维持现状（不破坏现有行为）
+  const ALLOWED = context.env.ALLOWED_USER_ID;
+  if (ALLOWED && userId !== ALLOWED) {
+    return json({ error: 'forbidden' }, 403);
   }
 
   const KV = context.env.USER_DATA;
@@ -33,13 +39,24 @@ export async function onRequest(context) {
     } catch (e) {
       return json({ error: 'Invalid JSON' }, 400);
     }
-    // 校验 body 结构，防止存入恶意数据导致前端渲染崩溃
+    // 校验 body 结构 + 值白名单，防止存入恶意数据导致前端渲染崩溃或 XSS
     if (typeof body !== 'object' || body === null) {
       return json({ error: 'Invalid body' }, 400);
     }
+    const ALLOWED_DAY_KEYS = ['1', '2', '3', '4', '5', '6', '0'];
+    const cleanStates = {};
+    if (body.dayStates && typeof body.dayStates === 'object') {
+      for (const k of Object.keys(body.dayStates)) {
+        if (ALLOWED_DAY_KEYS.includes(k) && Array.isArray(body.dayStates[k])) {
+          cleanStates[k] = body.dayStates[k].filter(v => typeof v === 'string' && v.length < 100);
+        }
+      }
+    }
     const safe = {};
-    safe.dayStates = (body.dayStates && typeof body.dayStates === 'object') ? body.dayStates : {};
-    safe.studyHistory = Array.isArray(body.studyHistory) ? body.studyHistory : [];
+    safe.dayStates = cleanStates;
+    safe.studyHistory = Array.isArray(body.studyHistory)
+      ? body.studyHistory.filter(h => h && typeof h === 'object' && !Array.isArray(h)).slice(0, 1000)
+      : [];
     await KV.put(key, JSON.stringify(safe), { expirationTtl: 60 * 60 * 24 * 365 });
     return json({ ok: true });
   }

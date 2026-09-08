@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v2.4.8-a78bfa?style=flat-square" alt="版本">
+  <img src="https://img.shields.io/badge/版本-v2.5.5-a78bfa?style=flat-square" alt="版本">
   <img src="https://img.shields.io/badge/技术栈-纯HTML/CSS/JS-22d3ee?style=flat-square" alt="技术栈">
   <img src="https://img.shields.io/badge/部署-Cloudflare Pages-34d399?style=flat-square" alt="部署">
   <img src="https://img.shields.io/badge/数据存储-KV 跨设备同步-fbbf24?style=flat-square" alt="数据存储">
@@ -64,25 +64,31 @@ python -m http.server 8080
 
 ```
 出门清单助手/
-├── index.html          # 主文件（单文件应用，1219行）
+├── index.html          # 主文件（单文件应用，1307行）
 ├── CLAUDE.md           # 项目规范与开发日志
-├── study-location-data.json # AHP 决策数据（学习地点选择）
-├── sw.js               # Service Worker 离线缓存
 ├── wrangler.toml       # Cloudflare Pages 配置
+├── _headers            # CF Pages 响应头（CSP/HSTS + Cache-Control）
+├── .pagesignore        # 部署排除（README 图保留但不上传 CDN）
+├── .gitignore
+├── sw.js               # Service Worker 离线缓存
 ├── assets/
 │   ├── gym.jpg         # 健身房背景图（3840×2560）
 │   ├── library.jpg     # 图书馆背景图（3840×2252）
-│   ├── hero.svg        # README 首图
-│   └── screenshot.png  # 应用截图
+│   ├── hero.svg        # README 首图（.pagesignore 排除出 CDN）
+│   └── screenshot.png  # 应用截图（.pagesignore 排除出 CDN）
 ├── docs/
 │   ├── CHANGELOG.md    # 更新日志
+│   ├── reference-高三突围-核心框架.md
 │   └── self-improve.md # 开发教训记录
 ├── functions/
 │   └── api/
-│       ├── data.js     # 跨设备数据同步（Cloudflare KV）
+│       ├── data.js     # 跨设备数据同步（Cloudflare KV + 鉴权）
 │       └── weather.js  # 天气 API 代理（和风天气）
-└── tests/
-    └── test.js         # 自动化测试（15 个测试）
+├── tests/
+│   └── test.js         # 自动化测试（23 个测试）
+└── .github/
+    └── workflows/
+        └── deploy.yml  # CI：npm test → build-hash 注入 → wrangler 部署
 ```
 
 ## 技术细节

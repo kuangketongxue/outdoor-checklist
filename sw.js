@@ -1,7 +1,6 @@
-const CACHE_NAME = 'checklist-v2.5.4';
+const CACHE_NAME = 'checklist-v2.5.5';
 const ASSETS = [
   '/',
-  '/index.html',
   '/manifest.json',
   '/assets/gym.jpg',
   '/assets/library.jpg',
@@ -27,7 +26,8 @@ self.addEventListener('activate', e => {
 function networkFirst(req) {
   return fetch(req)
     .then(r => {
-      caches.open(CACHE_NAME).then(c => c.put(req, r.clone())).catch(() => {});
+      const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
+      caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
       return r;
     })
     .catch(() => caches.match(req).then(c => c || new Response('', { status: 503 })));
@@ -38,7 +38,8 @@ function staleWhileRevalidate(req) {
   return caches.match(req).then(cached => {
     const net = fetch(req)
       .then(r => {
-        caches.open(CACHE_NAME).then(c => c.put(req, r.clone())).catch(() => {});
+        const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
+        caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
         return r;
       })
       .catch(() => new Response('', { status: 503 }));

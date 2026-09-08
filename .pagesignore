@@ -1,0 +1,5 @@
+# Cloudflare Pages 部署排除清单
+# 仓库里保留（README 用），但不上传到 pages.dev CDN
+# 文档：https://developers.cloudflare.com/pages/configuration/excluding-files/
+assets/screenshot.png
+assets/hero.svg

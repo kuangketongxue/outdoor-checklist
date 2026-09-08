@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>出门清单助手</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
     <meta name="theme-color" content="#0b0f16">
@@ -570,7 +570,7 @@
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.5.4 · 周三改东山口图书馆+全周不带手机</span>
+                <span class="version-badge">v2.5.5 · 修复离线缓存+更新生效+数据权限校验</span>
             </div>
             <div class="brand-rule" aria-hidden="true"><span class="seal-mark">行</span></div>
             <div class="date-row">
@@ -581,7 +581,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.5.4 更新</strong>：<strong>周三下午改去东山口图书馆</strong> 📚 带平板+充电器（看小鹅通+请辨文章），不带英语一轮复习书；<strong>所有日期不再带普通手机</strong> 📵 周三六健身房签到手机（手机（签到））保留；周六图书馆段去掉英语一轮复习书。
+                <strong>v2.5.5 更新</strong>：修复离线时清单打不开的问题；修复更新后部分设备看不到新版的问题；数据同步接口加了权限校验，防止他人误写你的清单；补齐安全响应头。本次为稳定性修复，日程与清单内容不变。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -630,7 +630,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.5.4';
+        var ANN_VERSION = '2.5.5';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -1207,7 +1207,8 @@
 
         window.selectDay = selectDay;
         window.fetchWeather = fetchWeather;
-        // 测试钩子：直接设置天气缓存 + 选中日索引，绕过 fetch（jsdom 中 fetch 被 reject）
+        // 测试钩子：仅本地暴露，避免生产环境泄露测试入口
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '') {
         window.__wxSetForTest = function(opts) {
             wxCache = opts.cache;
             wxSelectedDayIdx = (opts.idx !== undefined) ? opts.idx : 0;
@@ -1215,6 +1216,7 @@
             renderWeather();
         };
         window.__setTestToday = function(d) { _todayOverride = d; if (d!==null&&d!==undefined&&typeof _markTodayTomorrow==='function') _markTodayTomorrow(d); };
+        }
         window.toggle = toggle;
         window.toggleRain = toggleRain;
         window.toggleTablePower = toggleTablePower;

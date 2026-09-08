@@ -1,0 +1,30 @@
+# 出门清单助手 — Cloudflare Pages 响应头
+# 文档：https://developers.cloudflare.com/pages/configuration/headers/
+
+/*
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  # script-src 含 'unsafe-inline' 因为本应用是单文件内联 <script>（无外部脚本）；
+  # 真要收严需把 JS 拆成外部 app.js + hash/nonce（结构性改造，列为 follow-up）。
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/api/*
+  Cache-Control: no-store
+
+# 敏感文件不进搜索引擎（不能直接 404，需 pages_build_output_dir 重构到 public/ 才能彻底不上线，列为 follow-up）
+/CLAUDE.md
+  X-Robots-Tag: noindex, nofollow
+/wrangler.toml
+  X-Robots-Tag: noindex, nofollow
+/.gitignore
+  X-Robots-Tag: noindex, nofollow
+/tests/*
+  X-Robots-Tag: noindex, nofollow

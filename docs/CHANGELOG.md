@@ -1,5 +1,33 @@
 # 更新日志
 
+## v2.5.5 (2026-09-08)
+
+### 修复 · 离线缓存 + 更新生效 + 数据权限 + 安全头
+- **修复离线时清单打不开** — `sw.js` 的 `networkFirst` 与 `staleWhileRevalidate` 都有同一 bug：`r.clone()` 在 `return r` 之后异步执行，响应体已被页面消费，clone 抛 `TypeError` 被 `.catch(()=>{})` 静默吞，导致缓存永远写不进。改为在 `return r` 前**同步**取 `snap = r.clone()` 快照再异步入库。修好后离线时 `/api/data` 与页面缓存真正可用。
+- **修复「只改 index.html 不动 sw.js 时用户永久停在旧版」** — 上述 SWR 修复让后台刷新重新生效；再加 CI 每次部署给 `sw.js` 注入 `// build:<timestamp>` 强制字节变化，触发 SW 重装，双保险。
+- **`/api/data` 加 env 门禁** — 设了 `ALLOWED_USER_ID` 环境变量时只放行该 ID，挡住 `curl -H "X-User-Id: 任意值"` 的越权探测。env 未设维持现状。**彻底锁死需开 Cloudflare Access**（dashboard 动作，用户自行配置），本次未做。
+- **`/api/data` body 白名单校验** — `dayStates` key 限 `['1'-'6','0']`、值过滤为 string 且 len<100；`studyHistory` 过滤非对象元素并限 1000 条。防止存入恶意数据致前端渲染崩溃。
+- **新增 `_headers`** — CSP / HSTS / X-Frame-Options / Referrer-Policy / nosniff + 路径级 Cache-Control（`/index.html` max-age=0 must-revalidate、`/assets/*` immutable、`/api/*` no-store）。`script-src` 含 `'unsafe-inline'` 因本应用是单文件内联 `<script>`（拆外部+nonce 列为 follow-up）。敏感文件（CLAUDE.md/wrangler.toml/tests/.gitignore）加 `X-Robots-Tag: noindex`，彻底不上线需 `pages_build_output_dir` 重构到 `public/`（follow-up）。
+- **`ASSETS` 去重** — 删 `'/index.html'`，只留 `'/'`（两者原是重复 cache entry，各占 ~92KB）。
+- **测试钩子加守卫** — `window.__wxSetForTest` / `window.__setTestToday` 仅在 `localhost`/`127.0.0.1` 暴露，生产环境不再泄露测试入口。jsdom 测试环境 `url:'http://localhost/'` 仍可用。
+- **favicon** — 从 32×32 全黑 `favicon.png` 改指 `icon-192.png`。
+- **manifest `purpose`** — `"any maskable"` → `"any"`（原 192 图 maskable 安全区不足 8.3% < 10%，回退方形免边缘被切；真 maskable 待重出图加边距）。
+- **CI** — `.github/workflows/deploy.yml` 加 `concurrency` group（部署不中断）、`wrangler@latest` → pin `wrangler@4.129.1`、加 build-hash 注入步骤。
+
+### 未做（deferred）
+- #3 和风天气 key 硬编码 — 用户认定私有仓不会泄露，保留；key 轮换为用户 dashboard 动作。
+- #12 weather.js `|| '...'` fallback 死代码 — 与 #3 同处，连带不动。
+- #5 敏感文件彻底不上线 — 需 `pages_build_output_dir` 重构到 `public/` 子目录，结构性大改，列为 follow-up。
+- #16 manifest `version` 非标准字段 — 无功能影响，保留。
+- CSP `script-src` 收严到 `'self'`+nonce — 需把内联 `<script>` 拆成外部 `app.js`，结构性改造，列为 follow-up。
+- 彻底鉴权（Cloudflare Access） — dashboard 动作，用户自行配置。
+
+### 测试
+- `node tests/test.js` 全绿（23 个，未变）。
+
+### 升级同步
+- version-badge / 公告 / ANN_VERSION / package.json / manifest.json / sw.js CACHE_NAME 一并升至 v2.5.5
+
 ## v2.5.4 (2026-09-08)
 
 ### 调整 · 周三改去东山口图书馆 + 全周不带手机
@@ -68,8 +96,6 @@
 
 ### 升级同步
 - version-badge / ANN_VERSION / package.json / sw.js CACHE_NAME 一并升至 v2.4.8
-
-## v2.4.7 (2026-08-22)
 
 ## v2.4.7 (2026-08-22)
 
