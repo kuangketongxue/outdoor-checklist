@@ -352,7 +352,7 @@ test('今天显示未来6小时逐小时天气（6个小时点）', () => {
     });
 });
 
-test('明天起显示三时段(06-09/13-15/21-22)综合卡片', () => {
+test('明天起显示三时段(6~7/12~15/20~22)逐小时', () => {
     // 明天日期（Date 构造器自动处理跨月进位）
     var tomorrow = new Date(TY, TM, TD + 1);
     var MY = tomorrow.getFullYear(), MM = tomorrow.getMonth(), MD = tomorrow.getDate();
@@ -363,9 +363,9 @@ test('明天起显示三时段(06-09/13-15/21-22)综合卡片', () => {
         {h:0, text:'晴', pop:0, temp:24}, {h:12, text:'晴', pop:0, temp:31}
     ]);
     var tomorrowHours = buildHours(MY, MM, MD, [
-        {h:6, text:'阴', pop:20, temp:24}, {h:7, text:'多云', pop:10, temp:24}, {h:8, text:'多云', pop:5, temp:25}, {h:9, text:'晴', pop:0, temp:26},
-        {h:13, text:'阵雨', pop:60, temp:30}, {h:14, text:'阵雨', pop:55, temp:30}, {h:15, text:'多云', pop:20, temp:29},
-        {h:21, text:'晴', pop:0, temp:27}, {h:22, text:'晴', pop:0, temp:26}
+        {h:6, text:'阴', pop:20, temp:24}, {h:7, text:'多云', pop:10, temp:24},
+        {h:12, text:'晴', pop:0, temp:31}, {h:13, text:'阵雨', pop:60, temp:30}, {h:14, text:'阵雨', pop:55, temp:30}, {h:15, text:'多云', pop:20, temp:29},
+        {h:20, text:'晴', pop:0, temp:27}, {h:21, text:'晴', pop:0, temp:26}, {h:22, text:'晴', pop:0, temp:25}
     ]);
     var cache = {
         daily: [
@@ -375,15 +375,18 @@ test('明天起显示三时段(06-09/13-15/21-22)综合卡片', () => {
         hourly168: todayHours.concat(tomorrowHours), fromCache: false, t: Date.now()
     };
     window.__wxSetForTest({ idx: 1, cache: cache, currentDay: mDayOfWeek });
-    var periodEls = doc.querySelectorAll('.wx-period');
-    eq(periodEls.length, 3, 'should render 3 period cards, got ' + periodEls.length);
-    var labels = Array.from(periodEls).map(function(p){ return p.querySelector('.wx-period-label').textContent; });
-    assert(labels.indexOf('06-09') >= 0, 'should have 06-09 period');
-    assert(labels.indexOf('13-15') >= 0, 'should have 13-15 period');
-    assert(labels.indexOf('21-22') >= 0, 'should have 21-22 period');
-    // 13-15 含阵雨，该卡片应有 rain-period 类
-    var rainCard = doc.querySelector('.wx-period.rain-period');
-    assert(rainCard, 'period with rain (13-15 阵雨) should have rain-period class');
+    var groupEls = doc.querySelectorAll('.wx-period-group');
+    eq(groupEls.length, 3, 'should render 3 period groups, got ' + groupEls.length);
+    var labels = Array.from(groupEls).map(function(g){ return g.querySelector('.wx-period-group-label').textContent; });
+    assert(labels.indexOf('6~7点') >= 0, 'should have 6~7点 group');
+    assert(labels.indexOf('12~15点') >= 0, 'should have 12~15点 group');
+    assert(labels.indexOf('20~22点') >= 0, 'should have 20~22点 group');
+    // 逐小时：6,7 + 12,13,14,15 + 20,21,22 = 9 个小时卡片
+    var hourEls = doc.querySelectorAll('.wx-hour');
+    eq(hourEls.length, 9, 'should render 9 hour cards (2+4+3), got ' + hourEls.length);
+    // 12~15点含阵雨，该分组应有 rain-group 类
+    var rainGroup = doc.querySelector('.wx-period-group.rain-group');
+    assert(rainGroup, 'group with rain (12~15点 阵雨) should have rain-group class');
 });
 
 // ═══ 总结 ═══

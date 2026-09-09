@@ -222,6 +222,13 @@
         .wx-period-temp { font-size: 0.7rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
         .wx-period-text { font-size: 0.56rem; color: var(--text-secondary); font-weight: 600; text-align: center; line-height: 1.3; }
         .wx-period-rain { font-size: 0.56rem; font-weight: 700; color: #60a5fa; }
+        /* 未来日期：三时段分组，每组逐小时卡片 */
+        .wx-period-group { margin-bottom: 12px; }
+        .wx-period-group:last-child { margin-bottom: 0; }
+        .wx-period-group-label { font-size: 0.66rem; font-weight: 800; color: var(--amber); letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .wx-period-group-label::before { content: ''; width: 3px; height: 10px; border-radius: 2px; background: var(--amber); flex-shrink: 0; }
+        .wx-period-group.rain-group .wx-period-group-label { color: #60a5fa; }
+        .wx-period-group.rain-group .wx-period-group-label::before { background: #60a5fa; }
         /* 暴雨预警 banner — 红橙警示（非朱砂红签名色），脉冲动画强调 */
         .wx-storm-banner {
             margin-bottom: 12px; padding: 13px 14px; border-radius: 10px;
@@ -940,11 +947,11 @@
                             for (var ni = 0; ni < nextHours.length && selHours.length < 6; ni++) selHours.push(nextHours[ni]);
                         }
                     } else {
-                        // 明天起：三重点时段综合
-                        var SEGS = [[6,9,'06-09'],[13,15,'13-15'],[21,22,'21-22']];
+                        // 明天起：三重点时段逐小时（不合并，每段每小时独立显示）
+                        var SEGS = [[6,7,'6~7点'],[12,15,'12~15点'],[20,22,'20~22点']];
                         SEGS.forEach(function(s){
                             var ph = dayHours.filter(function(h){ var hr = new Date(h.fxTime).getHours(); return hr >= s[0] && hr <= s[1]; });
-                            if (ph.length) selPeriods.push({ label: s[2], summary: _summarizePeriod(ph) });
+                            if (ph.length) selPeriods.push({ label: s[2], hours: ph });
                         });
                     }
                 }
@@ -964,7 +971,7 @@
                 if (stormLevel) stormBanner = '<div class="wx-storm-banner">⚠️ '+stormLevel+'预警：今天 06:00~09:00 预报'+stormLevel+'，出门务必带伞穿洞洞鞋！</div>';
             }
             var hourlyTitle = wxSelectedDayIdx === 0 ? '今日 · 未来6小时' : (DAY_NAMES[_currentDay] || '当日') + ' · 重点时段';
-            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · ' + (wxSelectedDayIdx === 0 ? '左右滑动' : '三时段综合') + '</div>';
+            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · ' + (wxSelectedDayIdx === 0 ? '左右滑动' : '三时段逐小时') + '</div>';
             if (wxSelectedDayIdx === 0) {
                 html += '<div class="wx-hours">';
                 if (selHours.length > 0) {
@@ -981,17 +988,22 @@
                 }
                 html += '</div>';
             } else {
-                html += '<div class="wx-periods">';
                 if (selPeriods.length > 0) {
                     selPeriods.forEach(function(p, i) {
-                        var s = p.summary;
-                        var cls = s.hasRain ? ' rain-period' : '';
-                        html += '<div class="wx-period'+cls+'" style="animation-delay:'+(i*0.05)+'s"><div class="wx-period-label">'+p.label+'</div><div class="wx-period-icon">'+wxIcon(s.icon)+'</div><div class="wx-period-temp">'+s.minT+'°~'+s.maxT+'°</div><div class="wx-period-text">'+_esc(s.text)+'</div>'+(s.pop>0?'<div class="wx-period-rain">💧'+s.pop+'%</div>':'')+'</div>';
+                        var hasRain = p.hours.some(function(h){ return /雨|雪|雷/.test(h.text); });
+                        var cls = hasRain ? ' rain-group' : '';
+                        html += '<div class="wx-period-group'+cls+'"><div class="wx-period-group-label">'+p.label+'</div><div class="wx-hours">';
+                        p.hours.forEach(function(h, j) {
+                            var d2 = new Date(h.fxTime);
+                            var localHH2 = d2.getHours();
+                            var pop2 = parseInt(h.pop);
+                            html += '<div class="wx-hour" style="animation-delay:'+(j*0.04)+'s"><div class="wx-hour-time">'+localHH2+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop2>0?'<div class="wx-hour-rain">'+pop2+'%</div>':'')+'</div>';
+                        });
+                        html += '</div></div>';
                     });
                 } else {
-                    html += '<div class="wx-period" style="opacity:0.6"><div class="wx-period-label">—</div><div class="wx-period-icon">❓</div><div class="wx-period-temp">—</div></div>';
+                    html += '<div class="wx-period-group"><div class="wx-period-group-label">—</div><div class="wx-hours"><div class="wx-hour" style="opacity:0.6"><div class="wx-hour-time">—</div><div class="wx-hour-icon">❓</div><div class="wx-hour-temp">—</div></div></div></div>';
                 }
-                html += '</div>';
             }
             html += '</div>';
             var dayName = DAY_NAMES[_currentDay] || '今天';
@@ -1015,8 +1027,8 @@
                 if (hasMorningRain) rainPeriods.push('出门时');
                 if (hasNightRain) rainPeriods.push('回家时');
             } else if (selPeriods.length > 0) {
-                // 明天起：用三时段判断
-                selPeriods.forEach(function(p){ if (p.summary.hasRain) rainPeriods.push(p.label); });
+                // 明天起：用三时段逐小时判断
+                selPeriods.forEach(function(p){ var r = p.hours.some(function(h){ return /雨|雪|雷/.test(h.text); }); if (r) rainPeriods.push(p.label); });
             }
             if (rainPeriods.length === 0 && (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight))) {
                 rainPeriods.push('全天');
