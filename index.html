@@ -291,6 +291,13 @@
         .item .label { flex: 1; font-size: 0.86rem; font-weight: 500; color: var(--text-primary); transition: all 0.2s; }
         .item.checked .label { text-decoration: line-through; color: var(--text-checked); }
         .item.hidden { display: none !important; }
+        /* 必带重点标记：朱砂左粗条 + 印泥底色 + 加粗朱砂字 + 「必带」印章徽章，提醒钥匙必带 */
+        .item-important { background: var(--cinnabar-glow); border-color: var(--cinnabar-border); border-left: 4px solid var(--cinnabar); }
+        .item-important .label { font-weight: 700; color: var(--cinnabar); }
+        .item-important::after { content: '必带'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 0.6rem; font-weight: 700; letter-spacing: 2px; color: #fff4ee; background: var(--seal-ink); padding: 3px 9px; border-radius: var(--radius-pill); box-shadow: 0 1px 4px rgba(168,48,42,0.45); }
+        .item-important.checked { background: var(--cinnabar-glow); }
+        .item-important.checked::after { display: none; }
+        .item-important.checked .label { color: var(--text-checked); font-weight: 700; }
         .rain-toggle {
             display: none; align-items: center; padding: 13px 16px; margin-bottom: 6px;
             background: var(--cinnabar-glow); border: 1.5px dashed var(--cinnabar-border);
@@ -675,11 +682,12 @@
         }
 
         function _bItem(icon, label, type) {
-            var attr = '';
+            var attr = '', cls = '';
             if (type === 'dev:tablet') attr = ' data-dev="tablet"';
             else if (type === 'dev:tablet-charger') attr = ' data-dev="tablet-charger"';
             else if (type && type.indexOf('phone:') === 0) attr = ' data-phone="' + type.slice(6) + '"';
-            return '<div class="item"' + attr + ' onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
+            else if (type === 'important') cls = ' item-important';
+            return '<div class="item' + cls + '"' + attr + ' onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
         }
         function _bChecklist(els) {
             var h = '';
@@ -718,7 +726,7 @@
                         ['tip','success','📚 下午去东山口图书馆！中午早点去物色好位置，带平板看小鹅通+请辨文章'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym']]],
                         ['section','📚 下午东山口图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
-                        ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]],
+                        ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important']]],
                         ['rain']
                     ],
                     gymLib:[
@@ -727,7 +735,7 @@
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边用平板刷小鹅通+请辨文章一边等，有人走了立刻坐过去'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym']]],
                         ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
-                        ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙']]],
+                        ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important']]],
                         ['rain']
                     ],
                     lib:[
@@ -735,7 +743,7 @@
                         ['tip','info','📍 占座攻略：北楼6楼，上扶手电梯最里面最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['tip','info','📱 带平板+充电器：防止电脑用不了就立刻用平板继续学习'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板（抢免费健身房票）','phone:library'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包'],['🔌','平板充电器']]],
+                        ['tip','info','📱 带平板+充电器：防止电脑用不了就立刻用平板继续学习'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板（抢免费健身房票）','phone:library'],['🚌','羊城通'],['🔑','家里钥匙','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包'],['🔌','平板充电器']]],
                         ['rain']
                     ],
                     libBook:[
@@ -743,12 +751,12 @@
                         ['tip','info','📍 占座攻略：北楼6楼，上扶手电梯最里面最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板（抢免费健身房票）','phone:library'],['🚌','羊城通'],['🔑','家里钥匙'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包'],['📖','英语一轮复习书']]],
+                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板（抢免费健身房票）','phone:library'],['🚌','羊城通'],['🔑','家里钥匙','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包'],['📖','英语一轮复习书']]],
                         ['rain']
                     ],
                     home:[
                         ['tip','info','🏠 在家学习不用准备任何带出门的东西'],
-                        ['section','🏠 出门只带',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾'],['📱','平板（抢免费健身房票）','phone:library']]]
+                        ['section','🏠 出门只带',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🧻','纸巾'],['📱','平板（抢免费健身房票）','phone:library']]]
                     ]
                 }
             },
@@ -764,9 +772,9 @@
                     lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
                 },
                 lists:{
-                    gym:[['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾']]]],
-                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙'],['🧻','纸巾']]]],
-                    lib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['power'],['section','📦 出门必带物品',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['🧻','纸巾'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🚌','羊城通'],['🔑','家里钥匙']]],['rain'],['section','📚 学习资料准备',[['⚛️','物理卷子一张 + 答案'],['📲','数学卷子一张 + 答案'],['🧪','化学卷子一张 + 答案']]],['tip','success','📱 所有资料直接用平板打开飞书查看']],
+                    gym:[['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🧻','纸巾']]]],
+                    gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🧻','纸巾']]]],
+                    lib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['power'],['section','📦 出门必带物品',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['🧻','纸巾'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🚌','羊城通'],['🔑','家里钥匙','important']]],['rain'],['section','📚 学习资料准备',[['⚛️','物理卷子一张 + 答案'],['📲','数学卷子一张 + 答案'],['🧪','化学卷子一张 + 答案']]],['tip','success','📱 所有资料直接用平板打开飞书查看']],
                     home:[['tip','success','🎯 今天在家学习，明天的健身房免费票就靠今天抢！'],['tip','warning','🏃 早上跑 5 公里！'],['tip','info','🏠 在家学习不用准备任何东西'],['section','✅ 今日任务',[['🏃','早上跑 5 公里'],['🎫','抢明天健身房免费票'],['📱','飞书资料提前下载'],['🧻','纸巾']]]]
                 }
             }
