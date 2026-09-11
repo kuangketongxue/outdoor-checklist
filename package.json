@@ -1,13 +1,13 @@
-{
-  "name": "outdoor-checklist",
-  "version": "2.5.6",
-  "private": true,
-  "scripts": {
-    "dev": "wrangler pages dev .",
-    "deploy": "wrangler pages deploy . --project-name=outdoor-checklist --branch=main",
-    "test": "node tests/test.js"
-  },
-  "devDependencies": {
-    "jsdom": "^25.0.0"
-  }
-}
+{
+  "name": "outdoor-checklist",
+  "version": "2.5.7",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev .",
+    "deploy": "wrangler pages deploy . --project-name=outdoor-checklist --branch=main",
+    "test": "node tests/test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.0"
+  }
+}
