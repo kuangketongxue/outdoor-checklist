@@ -690,10 +690,12 @@
 
         function _bItem(icon, label, type) {
             var attr = '', cls = '';
-            if (type === 'dev:tablet') attr = ' data-dev="tablet"';
-            else if (type === 'dev:tablet-charger') attr = ' data-dev="tablet-charger"';
-            else if (type && type.indexOf('phone:') === 0) attr = ' data-phone="' + type.slice(6) + '"';
-            else if (type === 'important') cls = ' item-important';
+            if (type) type.split(' ').forEach(function(t) {
+                if (t === 'dev:tablet') attr += ' data-dev="tablet"';
+                else if (t === 'dev:tablet-charger') attr += ' data-dev="tablet-charger"';
+                else if (t.indexOf('phone:') === 0) attr += ' data-phone="' + t.slice(6) + '"';
+                else if (t === 'important') cls += ' item-important';
+            });
             return '<div class="item' + cls + '"' + attr + ' onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
         }
         function _bChecklist(els) {
@@ -750,7 +752,7 @@
                         ['tip','info','📍 占座攻略：北楼6楼，做观光电梯到最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['tip','info','📱 必须带手机'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library'],['🚌','羊城通'],['🔑','家里钥匙','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
+                        ['tip','info','📱 必须带手机'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
                         ['rain']
                     ],
                     libBook:[
@@ -758,12 +760,12 @@
                         ['tip','info','📍 占座攻略：北楼6楼，做观光电梯到最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library'],['🚌','羊城通'],['🔑','家里钥匙','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包'],['📖','英语一轮复习书']]],
+                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包'],['📖','英语一轮复习书']]],
                         ['rain']
                     ],
                     home:[
                         ['tip','info','🏠 在家学习不用准备任何带出门的东西'],
-                        ['section','🏠 出门只带',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🧻','纸巾'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library']]]
+                        ['section','🏠 出门只带',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🧻','纸巾'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important']]]
                     ]
                 }
             },
