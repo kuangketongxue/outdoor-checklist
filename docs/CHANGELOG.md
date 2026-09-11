@@ -1,5 +1,24 @@
 # 更新日志
 
+## v2.5.7 (2026-09-12)
+
+### 手机显隐 + 必带加粗
+- **非周三周六都带手机** — `data-phone="library"` 显隐条件从「仅周二/五抢票日」改为「非周三周六每天都带」（`day !== 3 && day !== 6`）。周一/四/日/二/五图书馆日全带手机。
+- **必带物品加粗标记** — 全 5 清单的手机/羊城通/钥匙统一加 `important` 标记，渲染朱砂左粗条+印泥底+加粗朱砂字+「必带」印章徽章：
+  - gym: 手机（签到）+ 羊城通 + 钥匙
+  - gymLib: 手机（签到）+ 羊城通 + 钥匙
+  - lib: 手机（抢票）+ 羊城通 + 钥匙
+  - libBook: 手机（抢票）+ 羊城通 + 钥匙
+  - home: 手机（抢票）+ 羊城通 + 钥匙
+- version-badge / 公告 / ANN_VERSION / package.json / manifest.json / sw.js CACHE_NAME / README 一并升至 v2.5.7
+
+### 测试
+- `node tests/test.js` 全绿（23 个，未变）。
+
+### 升级同步
+- version-badge / 公告 / ANN_VERSION / package.json / manifest.json / sw.js CACHE_NAME / README / CHANGELOG 全同步 v2.5.7。
+
+
 ## v2.5.6 (2026-09-11)
 
 ### 内容更新 · 广图占座+平板改手机
