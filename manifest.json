@@ -1,20 +1,20 @@
-{
-  "name": "出门清单助手",
-  "short_name": "出门清单",
-  "description": "高三生出门清单助手 — 选周几、逐项打勾、出发",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b0f16",
-  "theme_color": "#0b0f16",
-  "version": "2.5.6",
-  "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
-}
+{
+  "name": "出门清单助手",
+  "short_name": "出门清单",
+  "description": "高三生出门清单助手 — 选周几、逐项打勾、出发",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f16",
+  "theme_color": "#0b0f16",
+  "version": "2.5.7",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
