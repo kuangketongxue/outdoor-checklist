@@ -170,7 +170,7 @@ test('版本切换会清空 daystate', () => {
     window.restoreVersion(0);  // 确保切回 v2.0
 });
 
-test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含英语一轮复习书', () => {
+test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平板/平板充电器/手机（签到）/英语一轮复习书', () => {
     window.__setTestToday && window.__setTestToday(3); window.selectDay(3);  // 周三
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Wednesday');
@@ -179,14 +179,14 @@ test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平
     assert(labels.includes('平板'), 'Wednesday list should include 平板 (afternoon 东山口 library)');
     assert(labels.includes('平板充电器'), 'Wednesday list should include 平板充电器');
     assert(labels.includes('手机（签到）'), 'Wednesday list should include 手机（签到） (gym sign-in)');
-    assert(!labels.includes('英语一轮复习书'), 'Wednesday list should NOT include 英语一轮复习书');
+    assert(labels.includes('英语一轮复习书'), 'Wednesday list should include 英语一轮复习书');
     assert(labels.includes('羊城通'), 'Wednesday list should include 羊城通');
     const title = doc.getElementById('destCard').textContent;
     assert(title.includes('东山口'), 'Wednesday dest should include 东山口');
     assert(!title.includes('回家'), 'Wednesday dest should NOT include 回家');
 });
 
-test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含英语一轮复习书/普通手机', () => {
+test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/平板充电器/手机（签到）/英语一轮复习书，不含普通手机', () => {
     window.__setTestToday && window.__setTestToday(6); window.selectDay(6);  // 周六
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Saturday');
@@ -195,7 +195,7 @@ test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平
     assert(labels.includes('平板'), 'Saturday list should include 平板 (afternoon library)');
     assert(labels.includes('平板充电器'), 'Saturday list should include 平板充电器');
     assert(labels.includes('手机（签到）'), 'Saturday list should include 手机（签到） (gym sign-in)');
-    assert(!labels.includes('英语一轮复习书'), 'Saturday list should NOT include 英语一轮复习书');
+    assert(labels.includes('英语一轮复习书'), 'Saturday list should include 英语一轮复习书');
     assert(!labels.includes('手机'), 'Saturday list should NOT include standalone 手机 (only 手机（签到）)');
     assert(labels.includes('羊城通'), 'Saturday list should include 羊城通 (transit home)');
     assert(labels.includes('家里钥匙'), 'Saturday list should include 家里钥匙 (home key)');
@@ -213,6 +213,55 @@ test('所有日期不含普通手机（周三六签到手机除外）', () => {
         const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
         assert(!labels.includes('手机'), `day ${day} should NOT include standalone 手机`);
     });
+});
+
+test('手机文案按日区分：周二/五抢票、周一/四/日连广图网络、周三/六签到', () => {
+    const phoneLabels = (day) => {
+        window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
+        const visible = doc.querySelector('.checklist.visible');
+        return Array.from(visible.querySelectorAll('.item .label'))
+            .map(l => l.textContent)
+            .filter(t => t.indexOf('手机（') === 0);
+    };
+    [2, 5].forEach(d => {
+        const labels = phoneLabels(d);
+        assert(labels.includes('手机（辅助电脑登录微信抢免费健身房票）'),
+            `day ${d} phone should be 抢免费健身房票, got ${JSON.stringify(labels)}`);
+    });
+    [1, 4, 0].forEach(d => {
+        const labels = phoneLabels(d);
+        assert(labels.includes('手机（辅助电脑连上广州市图书馆网络）'),
+            `day ${d} phone should be 连上广州市图书馆网络, got ${JSON.stringify(labels)}`);
+    });
+    [3, 6].forEach(d => {
+        const labels = phoneLabels(d);
+        assert(labels.includes('手机（签到）'), `day ${d} phone should be 手机（签到）, got ${JSON.stringify(labels)}`);
+    });
+});
+
+test('必带标记只有「家里钥匙」和「手机」', () => {
+    [1, 2, 3, 4, 5, 6, 0].forEach(day => {
+        window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
+        const visible = doc.querySelector('.checklist.visible');
+        const imp = Array.from(visible.querySelectorAll('.item.item-important .label')).map(l => l.textContent);
+        assert(imp.includes('家里钥匙'), `day ${day} 必带 should include 家里钥匙`);
+        assert(imp.some(t => t.indexOf('手机（') === 0), `day ${day} 必带 should include 手机`);
+        assert(!imp.includes('羊城通'), `day ${day} 羊城通 should NOT be 必带`);
+        imp.forEach(t => assert(t === '家里钥匙' || t.indexOf('手机（') === 0,
+            `day ${day} 必带只能是家里钥匙/手机，got ${t}`));
+    });
+});
+
+test('英语一轮复习书只在周三/周六带', () => {
+    const has = (day) => {
+        window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
+        const visible = doc.querySelector('.checklist.visible');
+        return Array.from(visible.querySelectorAll('.item .label'))
+            .map(l => l.textContent).includes('英语一轮复习书');
+    };
+    assert(has(3), '周三 should include 英语一轮复习书');
+    assert(has(6), '周六 should include 英语一轮复习书');
+    [1, 2, 4, 5, 0].forEach(d => assert(!has(d), `day ${d} should NOT include 英语一轮复习书`));
 });
 
 // ═══ 5. 天气功能测试 ═══
