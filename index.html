@@ -14,21 +14,79 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <style>
         :root {
-            /* ═══ 奢侈风：近黑 + 古铜金 + 象牙米 ═══ */
-            --night-top: #0a0a0a; --night-bottom: #141110;
-            --bg-surface: #161311; --bg-card: #1a1614; --bg-card-hover: #221d1a;
-            --bg-item: #1e1916; --bg-item-hover: #2a2420; --bg-item-checked: rgba(184,153,62,0.10);
-            --border: rgba(184,153,62,0.14); --border-warm: rgba(184,153,62,0.30);
-            --text-primary: #ece5d8; --text-secondary: #a89e8c; --text-muted: #6b6356; --text-checked: #8a7e6b;
-            --teal: var(--cinnabar); --teal-glow: var(--cinnabar-glow);
-            --amber: #c9a961; --amber-glow: rgba(201,169,97,0.12); --gold: #d4b56a;
-            --coral: #b8993e; --coral-glow: rgba(184,153,62,0.12);
-            --lib: #b8993e; --lib-glow: rgba(184,153,62,0.14); --indigo: #9a8456; --blue: #b8993e;
-            /* ═══ 朱砂印泥红：勾选/进度/放行印章的签名字色 ═══ */
-            --cinnabar: #c8443a; --cinnabar-deep: #a8302a; --cinnabar-soft: #e07060;
-            --cinnabar-glow: rgba(200,68,58,0.14); --cinnabar-border: rgba(200,68,58,0.34);
+            /* ═══ v2.6.0 设计令牌 · 单一真源 ═══
+               古典朱砂印泥签名色 + 大厂工程化刻度（4px 栅格 / 语义色 / 统一圆角）
+               旧变量名一律保留为别名，历史样式零改动即可继续工作 ═══ */
+
+            /* ① 中性底色：近黑绢纸 → 卡片 */
+            --ink-900: #0a0a0a;      /* 页面顶 */
+            --ink-800: #141110;      /* 页面底 */
+            --surface-1: #161311;    /* 主容器 */
+            --surface-2: #1a1614;    /* 卡片 */
+            --surface-3: #221d1a;    /* 卡片 hover / 浮层 */
+            --surface-item: #1e1916; /* 清单项 */
+            --surface-item-hover: #2a2420;
+
+            /* ② 文字层级（1 主 / 2 次 / 3 弱 / disabled） */
+            --text-1: #ece5d8;
+            --text-2: #a89e8c;
+            --text-3: #6b6356;
+            --text-disabled: #8a7e6b;
+
+            /* ③ 品牌色：古铜金（标题/强调） */
+            --gold: #d4b56a;
+            --amber: #c9a961;
+            --amber-glow: rgba(201,169,97,0.12);
+            --coral: #b8993e;
+            --coral-glow: rgba(184,153,62,0.12);
+            --lib: #b8993e;
+            --lib-glow: rgba(184,153,62,0.14);
+            --indigo: #9a8456;
+            --blue: #b8993e;
+
+            /* ④ 签名色：朱砂印泥（勾选 / 进度 / 印章） */
+            --cinnabar: #c8443a;
+            --cinnabar-deep: #a8302a;
+            --cinnabar-soft: #e07060;
+            --cinnabar-glow: rgba(200,68,58,0.14);
+            --cinnabar-border: rgba(200,68,58,0.34);
             --seal-ink: radial-gradient(circle at 38% 32%, #d05548 0%, var(--cinnabar) 45%, var(--cinnabar-deep) 100%);
-            --radius-sm: 2px; --radius-md: 2px; --radius-lg: 4px; --radius-pill: 999px;
+
+            /* ⑤ 语义色（功能性警示，与朱砂签名色区分） */
+            --info: #60a5fa;      --info-bg: rgba(59,130,246,0.12);   --info-border: rgba(59,130,246,0.32);
+            --danger: #fca5a5;    --danger-bg: rgba(239,68,68,0.16);  --danger-border: rgba(239,68,68,0.42);
+            --warning: #fdba74;   --warning-bg: rgba(251,146,60,0.16);--warning-border: rgba(251,146,60,0.38);
+            --success: #7bd88f;
+
+            /* ⑥ 间距：4px 基准栅格 */
+            --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+            --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+
+            /* ⑦ 圆角：古典方正 × 现代可读，统一四档 */
+            --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-pill: 999px;
+
+            /* ⑧ 字阶 */
+            --font-xs: 0.62rem; --font-sm: 0.7rem; --font-base: 0.8rem;
+            --font-md: 0.86rem; --font-lg: 1rem;   --font-xl: 1.25rem;
+
+            /* ⑨ 动效 */
+            --ease: cubic-bezier(0.4, 0, 0.2, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+            /* ⑩ 阴影 */
+            --shadow-1: 0 2px 8px rgba(0,0,0,0.30);
+            --shadow-2: 0 10px 30px rgba(0,0,0,0.45);
+            --shadow-3: 0 -20px 60px rgba(0,0,0,0.60);
+
+            /* ⑪ 兼容别名（旧样式引用，勿删） */
+            --night-top: var(--ink-900); --night-bottom: var(--ink-800);
+            --bg-surface: var(--surface-1); --bg-card: var(--surface-2); --bg-card-hover: var(--surface-3);
+            --bg-item: var(--surface-item); --bg-item-hover: var(--surface-item-hover);
+            --bg-item-checked: rgba(184,153,62,0.10);
+            --border: rgba(184,153,62,0.14); --border-warm: rgba(184,153,62,0.30);
+            --text-primary: var(--text-1); --text-secondary: var(--text-2);
+            --text-muted: var(--text-3); --text-checked: var(--text-disabled);
+            --teal: var(--cinnabar); --teal-glow: var(--cinnabar-glow);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -575,6 +633,171 @@
         /* 勾选瞬间的印泥落定动画 */
         .item.checked .check { animation: sealPress 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
         @keyframes sealPress { 0% { transform: scale(1.35) rotate(-6deg); } 60% { transform: scale(0.92) rotate(2deg); } 100% { transform: scale(1.08) rotate(0); } }
+
+        /* ══════ v2.6.0 · 组件层（大厂信息架构 + 古典朱砂皮） ══════ */
+
+        /* 无障碍：键盘焦点可见 */
+        :focus-visible { outline: 2px solid var(--cinnabar-soft); outline-offset: 2px; border-radius: var(--radius-sm); }
+        .item:focus-visible, .day-btn:focus-visible, .icon-btn:focus-visible, .btn:focus-visible, .switch:focus-visible { outline-offset: -2px; }
+        .item { scroll-margin-top: 12px; }
+
+        /* 顶部操作区（设置入口） */
+        .header-actions { display: flex; align-items: center; gap: var(--space-2); }
+        .icon-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            min-width: 32px; height: 32px; padding: 0 var(--space-2);
+            background: var(--surface-2); color: var(--text-2);
+            border: 1px solid var(--border); border-radius: var(--radius-md);
+            font-size: var(--font-base); font-family: inherit; cursor: pointer;
+            transition: background .2s var(--ease), color .2s, border-color .2s, transform .2s;
+        }
+        .icon-btn:hover { background: var(--surface-3); color: var(--text-1); border-color: var(--border-warm); }
+        .icon-btn:active { transform: scale(0.94); }
+        .icon-btn .ico { font-size: 0.9rem; line-height: 1; }
+
+        /* 底部抽屉：设置 / 更新日志 / 历史 */
+        .sheet-mask {
+            position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.58);
+            opacity: 0; pointer-events: none; transition: opacity .28s var(--ease);
+        }
+        .sheet-mask.open { opacity: 1; pointer-events: auto; }
+        .sheet {
+            position: fixed; left: 50%; bottom: 0; z-index: 61;
+            transform: translate(-50%, 100%);
+            width: 100%; max-width: 520px; max-height: 88vh;
+            display: flex; flex-direction: column;
+            background: var(--surface-1);
+            border: 1px solid var(--border-warm); border-bottom: none;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            box-shadow: var(--shadow-3);
+            transition: transform .32s var(--ease);
+        }
+        .sheet.open { transform: translate(-50%, 0); }
+        .sheet-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: var(--space-4) 18px var(--space-3);
+            border-bottom: 1px solid var(--border); flex-shrink: 0;
+        }
+        .sheet-title {
+            font-size: var(--font-base); font-weight: 800; color: var(--gold); letter-spacing: 2px;
+            font-family: "Songti SC","STSong","SimSun",Georgia,serif;
+        }
+        .sheet-close { background: none; border: none; color: var(--text-3); font-size: 1.05rem; cursor: pointer; padding: 4px; line-height: 1; }
+        .sheet-close:hover { color: var(--text-1); }
+        .sheet-body { overflow-y: auto; padding: var(--space-2) 18px 18px; -webkit-overflow-scrolling: touch; }
+
+        /* 设置分区 */
+        .set-group { margin-top: var(--space-3); }
+        .set-group-title {
+            font-size: var(--font-xs); font-weight: 800; color: var(--text-3);
+            letter-spacing: 2px; padding: 6px 2px; display: flex; align-items: center; gap: var(--space-2);
+        }
+        .set-group-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+        .set-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+        .set-row { display: flex; align-items: center; gap: var(--space-3); padding: 13px 14px; border-bottom: 1px solid var(--border); }
+        .set-row:last-child { border-bottom: none; }
+        .set-row-main { flex: 1; min-width: 0; }
+        .set-row-title { font-size: var(--font-base); font-weight: 600; color: var(--text-1); }
+        .set-row-desc { font-size: var(--font-xs); color: var(--text-3); margin-top: 3px; line-height: 1.55; }
+        .set-row-actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+
+        /* 开关 */
+        .switch {
+            position: relative; width: 42px; height: 24px; flex-shrink: 0; padding: 0;
+            border-radius: var(--radius-pill); background: rgba(255,255,255,0.10);
+            border: 1px solid var(--border); cursor: pointer;
+            transition: background .24s var(--ease), border-color .24s;
+        }
+        .switch::after {
+            content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+            border-radius: 50%; background: var(--text-2);
+            transition: transform .24s var(--ease), background .24s;
+        }
+        .switch.on { background: var(--cinnabar-glow); border-color: var(--cinnabar-border); }
+        .switch.on::after { transform: translateX(18px); background: var(--seal-ink); }
+
+        /* 按钮 */
+        .btn {
+            padding: 8px 14px; border-radius: var(--radius-md);
+            border: 1px solid var(--border); background: var(--surface-item); color: var(--text-2);
+            font-size: var(--font-sm); font-weight: 600; font-family: inherit; cursor: pointer;
+            transition: all .2s var(--ease); white-space: nowrap;
+        }
+        .btn:hover { background: var(--surface-item-hover); color: var(--text-1); border-color: var(--border-warm); }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--amber-glow); border-color: var(--border-warm); color: var(--amber); }
+        .btn-danger { border-color: rgba(222,107,74,0.36); color: #f58a7a; }
+        .btn-danger:hover { background: var(--coral-glow); color: #ffb4a4; }
+        .btn-sm { padding: 6px 10px; font-size: var(--font-xs); }
+
+        /* 分段控件（日程方案切换） */
+        .seg { display: inline-flex; padding: 2px; background: rgba(10,13,24,0.5); border: 1px solid var(--border); border-radius: var(--radius-md); }
+        .seg button {
+            padding: 6px 12px; border: none; background: transparent; color: var(--text-2);
+            font-size: var(--font-sm); font-weight: 700; font-family: inherit;
+            border-radius: var(--radius-sm); cursor: pointer; transition: all .2s var(--ease);
+        }
+        .seg button.active { background: var(--seal-ink); color: #fff4ee; box-shadow: var(--shadow-1); }
+
+        /* 数据统计 */
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+        .stat { text-align: center; padding: 10px 6px; background: var(--surface-item); border: 1px solid var(--border); border-radius: var(--radius-md); }
+        .stat-num { font-size: 1.05rem; font-weight: 800; color: var(--amber); font-variant-numeric: tabular-nums; line-height: 1.2; }
+        .stat-lbl { font-size: var(--font-xs); color: var(--text-3); margin-top: 3px; letter-spacing: .5px; }
+
+        /* 更新日志 */
+        .log-item { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+        .log-item:last-child { border-bottom: none; }
+        .log-ver { font-size: var(--font-sm); font-weight: 800; color: var(--cinnabar); display: flex; align-items: center; gap: var(--space-2); }
+        .log-ver small { font-weight: 500; color: var(--text-3); font-size: var(--font-xs); }
+        .log-body { font-size: var(--font-xs); color: var(--text-2); line-height: 1.7; margin-top: 4px; }
+        .log-body li { margin-left: 15px; }
+
+        /* 历史记录 */
+        .hist-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: var(--font-sm); }
+        .hist-row:last-child { border-bottom: none; }
+        .hist-day { font-weight: 700; color: var(--text-1); }
+        .hist-time { color: var(--text-3); font-variant-numeric: tabular-nums; }
+        .hist-n { color: var(--amber); font-weight: 700; }
+        .empty-hint { padding: 18px 6px; text-align: center; font-size: var(--font-xs); color: var(--text-3); }
+
+        /* Toast */
+        .toast-wrap {
+            position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 90;
+            display: flex; flex-direction: column; gap: var(--space-2); align-items: center; pointer-events: none;
+        }
+        .toast {
+            display: flex; align-items: center; gap: 10px; max-width: 88vw;
+            padding: 11px 16px; border-radius: var(--radius-md);
+            background: var(--surface-3); border: 1px solid var(--border-warm);
+            color: var(--text-1); font-size: var(--font-base); font-weight: 600;
+            box-shadow: var(--shadow-2); animation: toastIn .28s var(--ease-spring);
+        }
+        .toast.danger { border-color: rgba(222,107,74,0.5); color: #ffb4a4; }
+        .toast.success { border-color: var(--cinnabar-border); color: #ffd9d0; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        /* 必带徽章不再遮住长文案 */
+        .item-important .label { padding-right: 56px; }
+
+        /* 补齐 v2.5.x 遗留的无样式类 */
+        .manual-entry-btn {
+            margin-left: 6px; padding: 2px 9px; font-size: var(--font-xs); font-family: inherit;
+            border-radius: var(--radius-pill); border: 1px solid var(--border-warm);
+            background: var(--amber-glow); color: var(--amber); cursor: pointer;
+        }
+
+        /* 减少动效（设置里可强制开启） */
+        body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+            animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+        }
+
+        @media (max-width: 480px) {
+            .sheet { max-height: 92vh; }
+            .stat-grid { gap: 6px; }
+            .set-row { padding: 12px; }
+            .toast-wrap { bottom: 20px; }
+        }
 </style>
 </head>
 <body>
@@ -584,7 +807,10 @@
         <div class="header">
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
-                <span class="version-badge">v2.5.8 · 手机文案分日 + 必带精简</span>
+                <div class="header-actions">
+                    <span class="version-badge" id="versionBadge">v2.6.0 · 设置中心 + 数据可追溯</span>
+                    <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
+                </div>
             </div>
             <div class="brand-rule" aria-hidden="true"><span class="seal-mark">行</span></div>
             <div class="date-row">
@@ -595,7 +821,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.5.8 更新</strong>：手机文案按日区分——周二/周五「辅助电脑登录微信抢免费健身房票」，其余日子「辅助电脑连上广州市图书馆网络」；必带只保留「家里钥匙 / 手机」（羊城通不再标必带）；英语一轮复习书改为只在周三/周六带。
+                <strong>v2.6.0 更新</strong>：新增⚙️设置中心（日程方案 / 数据导出导入 / 更新日志 / 完成记录）；勾选状态改为按物品名保存，清单调整不再清空历史勾选；修复跨设备同步一直为空的问题；周三/周六不再带英语一轮复习书。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -634,17 +860,145 @@
             <div class="msg-sub">坚持的每一天，都会算数</div>
         </div>
         <button class="reset-btn" id="resetBtn" onclick="resetAll()">↻ 重新选择</button>
-        <button class="reset-btn danger" id="clearDataBtn" onclick="clearAllData()">🗑️ 清除全部数据</button>
         <div class="voucher" aria-hidden="true">
             <div class="barcode"></div>
             <span class="voucher-no" id="voucherNo">NO.00000000</span>
         </div>
         <div class="colophon" aria-hidden="true"><b>丙午年</b> · 出 门 清 单 助 手</div>
     </div>
+
+    <!-- ══════ 浮层：遮罩 + 设置 / 更新日志 / 完成记录 + Toast ══════ -->
+    <div class="sheet-mask" id="sheetMask" onclick="closeSheet()"></div>
+
+    <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="设置" aria-hidden="true">
+        <div class="sheet-header">
+            <span class="sheet-title">设 置</span>
+            <button class="sheet-close" onclick="closeSheet()" aria-label="关闭">✕</button>
+        </div>
+        <div class="sheet-body">
+            <div class="set-group">
+                <div class="set-group-title">通 用</div>
+                <div class="set-card">
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title">日程方案</div>
+                            <div class="set-row-desc" id="schemeDesc">v2.0 · 当前生效</div>
+                        </div>
+                        <div class="set-row-actions">
+                            <div class="seg" id="schemeSeg">
+                                <button class="active" onclick="switchScheme(0)">v2.0</button>
+                                <button onclick="switchScheme(1)">v1.0</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title">出门倒计时</div>
+                            <div class="set-row-desc">顶部提醒条：距出门还有多久</div>
+                        </div>
+                        <div class="set-row-actions">
+                            <button class="switch on" id="countdownSwitch" onclick="toggleSetting('showCountdown')" role="switch" aria-checked="true" aria-label="出门倒计时"></button>
+                        </div>
+                    </div>
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title">减少动效</div>
+                            <div class="set-row-desc">关闭盖印、上滑等动画</div>
+                        </div>
+                        <div class="set-row-actions">
+                            <button class="switch" id="motionSwitch" onclick="toggleSetting('reduceMotion')" role="switch" aria-checked="false" aria-label="减少动效"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="set-group">
+                <div class="set-group-title">数 据</div>
+                <div class="stat-grid" id="dataStats">
+                    <div class="stat"><div class="stat-num" id="statChecked">0</div><div class="stat-lbl">已勾选项</div></div>
+                    <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-lbl">完成次数</div></div>
+                    <div class="stat"><div class="stat-num" id="statSnap">0</div><div class="stat-lbl">本地快照</div></div>
+                </div>
+                <div class="set-card" style="margin-top:8px">
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title">云端同步</div>
+                            <div class="set-row-desc" id="syncDesc">上次同步：—</div>
+                        </div>
+                        <div class="set-row-actions"><button class="btn btn-sm" onclick="syncNow()">立即同步</button></div>
+                    </div>
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title">导出 / 导入</div>
+                            <div class="set-row-desc">JSON 快照，换设备可恢复</div>
+                        </div>
+                        <div class="set-row-actions">
+                            <button class="btn btn-sm" onclick="exportData()">导出</button>
+                            <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">导入</button>
+                            <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)">
+                        </div>
+                    </div>
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title">完成记录</div>
+                            <div class="set-row-desc" id="backupDesc">最近 20 次「全部搞定」留痕</div>
+                        </div>
+                        <div class="set-row-actions"><button class="btn btn-sm" onclick="openSheet('history')">查看</button></div>
+                    </div>
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title" style="color:#f58a7a">清除全部数据</div>
+                            <div class="set-row-desc">清除前自动存快照，可回滚</div>
+                        </div>
+                        <div class="set-row-actions"><button class="btn btn-sm btn-danger" onclick="clearAllData()">清除</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="set-group">
+                <div class="set-group-title">关 于</div>
+                <div class="set-card">
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.6.0</span></div>
+                            <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
+                        </div>
+                    </div>
+                    <div class="set-row">
+                        <div class="set-row-main">
+                            <div class="set-row-title">更新日志</div>
+                            <div class="set-row-desc">最近 6 个版本的变更</div>
+                        </div>
+                        <div class="set-row-actions"><button class="btn btn-sm" onclick="openSheet('changelog')">查看</button></div>
+                    </div>
+                </div>
+            </div>
+            <div style="height:10px"></div>
+        </div>
+    </div>
+
+    <div class="sheet" id="changelogSheet" role="dialog" aria-modal="true" aria-label="更新日志" aria-hidden="true">
+        <div class="sheet-header">
+            <span class="sheet-title">更 新 日 志</span>
+            <button class="sheet-close" onclick="closeSheet()" aria-label="关闭">✕</button>
+        </div>
+        <div class="sheet-body" id="changelogBody"></div>
+    </div>
+
+    <div class="sheet" id="historySheet" role="dialog" aria-modal="true" aria-label="完成记录" aria-hidden="true">
+        <div class="sheet-header">
+            <span class="sheet-title">完 成 记 录</span>
+            <button class="sheet-close" onclick="closeSheet()" aria-label="关闭">✕</button>
+        </div>
+        <div class="sheet-body" id="historyBody"></div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.5.8';
+        var ANN_VERSION = '2.6.0';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -663,19 +1017,49 @@
             }
             return _userId;
         }
-        var _appState = { dayStates: {} };
+        // 数据分三层（cc-switch 的双层存储思路）：
+        //   ① KV 云端：dayStates（勾选）+ history（完成记录）—— 跨设备
+        //   ② localStorage 镜像：oc_state_mirror —— 断网时兜底
+        //   ③ localStorage 快照：oc_snapshots —— 危险操作前自动备份，保留最近 10 份
+        var _appState = { dayStates: {}, history: [] };
         var _saveTimer = null;
+        var _lastSyncAt = 0;
+
         function _debouncedSave() {
             if (_saveTimer) clearTimeout(_saveTimer);
             _saveTimer = setTimeout(_saveToAPI, 800);
         }
-        async function _saveToAPI() {
+        function _mirror() {
+            try { localStorage.setItem('oc_state_mirror', JSON.stringify({ t: Date.now(), s: _appState })); } catch(e) {}
+        }
+        function _snapshot(reason) {
             try {
-                await fetch('/api/data', {
+                var raw = localStorage.getItem('oc_snapshots');
+                var arr = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(arr)) arr = [];
+                arr.unshift({ t: Date.now(), r: reason || 'manual', s: JSON.parse(JSON.stringify(_appState)) });
+                arr = arr.slice(0, 10);
+                localStorage.setItem('oc_snapshots', JSON.stringify(arr));
+                return true;
+            } catch(e) { return false; }
+        }
+        function _snapshots() {
+            try { var a = JSON.parse(localStorage.getItem('oc_snapshots') || '[]'); return Array.isArray(a) ? a : []; } catch(e) { return []; }
+        }
+        // 物品唯一键 = 文案（去掉前后空格）；清单增删项不再导致历史勾选整片丢失
+        function _itemKey(it) {
+            var l = it.querySelector('.label');
+            return l ? String(l.textContent || '').trim() : '';
+        }
+        async function _saveToAPI() {
+            _mirror();
+            try {
+                var r = await fetch('/api/data', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-User-Id': _getUserId() },
                     body: JSON.stringify(_appState)
                 });
+                if (r.ok) { _lastSyncAt = Date.now(); _renderSyncInfo(); }
             } catch(e) { console.error('Save failed:', e); }
         }
         async function _loadFromAPI() {
@@ -683,9 +1067,34 @@
                 var r = await fetch('/api/data', { headers: { 'X-User-Id': _getUserId() } });
                 if (r.ok) {
                     var d = await r.json();
-                    if (d && d.dayStates) _appState = d;
+                    if (d && typeof d === 'object') {
+                        _appState = {
+                            dayStates: (d.dayStates && typeof d.dayStates === 'object') ? d.dayStates : {},
+                            history: Array.isArray(d.history) ? d.history
+                                : (Array.isArray(d.studyHistory) ? d.studyHistory.filter(function(h){ return h && h.ts; }) : [])
+                        };
+                        _lastSyncAt = Date.now();
+                        return;
+                    }
                 }
             } catch(e) { console.error('Load failed:', e); }
+            // 云端不可用 → 读本地镜像兜底（断网也能看到昨天的勾选）
+            try {
+                var m = localStorage.getItem('oc_state_mirror');
+                if (m) {
+                    var mm = JSON.parse(m);
+                    if (mm && mm.s && mm.s.dayStates) _appState = mm.s;
+                }
+            } catch(e2) {}
+        }
+        function _logCompletion(day, total) {
+            var now = Date.now();
+            var last = _appState.history && _appState.history.length ? _appState.history[0] : null;
+            if (last && String(last.d) === String(day) && (now - (last.ts || 0)) < 6 * 3600 * 1000) return;
+            _appState.history.unshift({ d: String(day), ts: now, n: total });
+            if (_appState.history.length > 20) _appState.history = _appState.history.slice(0, 20);
+            _debouncedSave();
+            if (typeof _renderHistory === 'function') _renderHistory();
         }
 
         function _bItem(icon, label, type) {
@@ -696,7 +1105,7 @@
                 else if (t.indexOf('phone:') === 0) attr += ' data-phone="' + t.slice(6) + '"';
                 else if (t === 'important') cls += ' item-important';
             });
-            return '<div class="item' + cls + '"' + attr + ' onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
+            return '<div class="item' + cls + '"' + attr + ' role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
         }
         function _bChecklist(els) {
             var h = '';
@@ -711,7 +1120,7 @@
                     e[2].forEach(function(i) { h += _bItem(i[0], i[1], i[2]); });
                 } else if (t === 'rain') {
                     h += '<div class="rain-toggle" onclick="toggleRain(this)"><div class="rain-check">✓</div><span class="rain-icon">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
-                    h += '<div class="item hidden rain-item" onclick="toggle(this)"><div class="check">✓</div><span class="icon">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
+                    h += '<div class="item hidden rain-item" role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check">✓</div><span class="icon">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
                 }
             });
             return h;
@@ -720,7 +1129,7 @@
         var VERSIONS = [
             {
                 ver: '2.0', date: '2026-07-23',
-                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机+英语一轮复习书改周三/六'],
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书'],
                 schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
@@ -734,7 +1143,7 @@
                         ['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
                         ['tip','success','📚 下午去东山口图书馆！中午早点去物色好位置，带平板看小鹅通+请辨文章'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym important']]],
-                        ['section','📚 下午东山口图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞'],['📖','英语一轮复习书']]],
+                        ['section','📚 下午东山口图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important']]],
                         ['rain']
                     ],
@@ -743,7 +1152,7 @@
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边用平板刷小鹅通+请辨文章一边等，有人走了立刻坐过去'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym important']]],
-                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞'],['📖','英语一轮复习书']]],
+                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important']]],
                         ['rain']
                     ],
@@ -832,6 +1241,7 @@
         }
         function restoreVersion(idx) {
             var v = VERSIONS[idx]; if (!v) return;
+            _snapshot('切换日程方案前');
             scheduleMap = v.schedule; destCards = v.dests;
             updateDayBadges(v.badges || {});
             Object.keys(v.lists).forEach(function(k) { var el = document.getElementById(_elId(k)); if (el) { var list = v.lists[k]; if (typeof list === 'string') list = v.lists[list]; el.innerHTML = _bChecklist(list); } });
@@ -839,6 +1249,8 @@
             try { Object.keys(localStorage).filter(function(k){return k.startsWith('daystate_');}).forEach(function(k){localStorage.removeItem(k);}); } catch(e) {}
             _appState.dayStates = {};
             _debouncedSave();
+            _curScheme = idx;
+            if (typeof _renderSchemeSeg === 'function') _renderSchemeSeg();
             _prevDay = null;
             var btn = document.querySelector('.day-btn.active');
             selectDay(btn ? parseInt(btn.dataset.day) : new Date().getDay());
@@ -1046,21 +1458,34 @@
             if (wxCache.fromCache) html += '<div class="wx-tip" style="color:var(--text-muted);font-size:0.65rem;margin-top:6px;">📡 离线缓存数据</div>';
             html = stormBanner + html;
             content.innerHTML = html;
+            if ($.quotaWrap) $.quotaWrap.style.display = 'flex';
         }
 
         // ═══ 核心交互 ═══
         function _savePrevDayState() {
             if (_prevDay===null) return;
             var t=scheduleMap[_prevDay], el=document.getElementById(_EL_IDS[t]);
-            if(el){var s=[];el.querySelectorAll('.item').forEach(function(it){s.push(it.classList.contains('checked'));});_appState.dayStates['daystate_'+_prevDay]=s;_debouncedSave();}
+            if(el){
+                var s=[];
+                el.querySelectorAll('.item').forEach(function(it){ if(it.classList.contains('checked')){ var k=_itemKey(it); if(k) s.push(k); } });
+                _appState.dayStates[String(_prevDay)]=s;
+                _debouncedSave();
+            }
         }
         function _restoreDayState(type, day) {
             var el=document.getElementById(_EL_IDS[type]);
             if(!el) return;
             var its=el.querySelectorAll('.item');
-            var st=_appState.dayStates['daystate_'+day];
-            if(!st||!Array.isArray(st)||st.length!==its.length) { its.forEach(function(it){it.classList.remove('checked');}); return; }
-            its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});
+            var st=_appState.dayStates[String(day)];
+            if(!st||!Array.isArray(st)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
+            // 兼容 v2.5.x 的位置数组（boolean）；v2.6.0 起存已勾选物品名，清单改动不再清空
+            if (st.length>0 && typeof st[0]==='boolean') {
+                if (st.length!==its.length) { its.forEach(function(it){it.classList.remove('checked');}); return; }
+                its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});
+                return;
+            }
+            var set={}; st.forEach(function(k){ set[k]=1; });
+            its.forEach(function(it){ if(set[_itemKey(it)])it.classList.add('checked');else it.classList.remove('checked'); });
         }
         function _showDestCard(type, day) {
             var isGym = (type==='gym'||type==='gymLib');
@@ -1126,7 +1551,16 @@
             var tb=document.querySelector('[data-day="'+td+'"]'); if(tb) tb.classList.add('today');
             var mb=document.querySelector('[data-day="'+_tomorrowOf(td)+'"]'); if(mb) mb.classList.add('tomorrow');
         }
-        function toggle(el) { if (!_isEditableDay(_currentDay)) return; el.classList.toggle('checked'); updateProgress(); _savePrevDayState(); }
+        function toggle(el) {
+            if (!_isEditableDay(_currentDay)) {
+                if (typeof toast === 'function') toast('只能勾选今天或明天哦', 'danger');
+                return;
+            }
+            el.classList.toggle('checked');
+            el.setAttribute('aria-checked', el.classList.contains('checked') ? 'true' : 'false');
+            updateProgress();
+            _savePrevDayState();
+        }
         function toggleRain(t) { t.classList.toggle('active'); var ri=t.closest('.checklist').querySelector('.rain-item'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
@@ -1136,13 +1570,24 @@
             document.getElementById('progressPct').textContent=pct+'%';
             document.getElementById('progressLabel').textContent=count+' / '+total;
             var cm=document.getElementById('completeMsg');
-            if(pct===100&&total>0)cm.style.display='block';else cm.style.display='none';
+            if(pct===100&&total>0){
+                cm.style.display='block';
+                if(!cur.classList.contains('was-complete')){
+                    cur.classList.add('was-complete');
+                    _logCompletion(_currentDay, total);
+                    if(navigator.vibrate){try{navigator.vibrate(28);}catch(e){}}
+                }
+            } else { cm.style.display='none'; cur.classList.remove('was-complete'); }
         }
         function clearAllData() {
-            if (!confirm('确定要清除全部数据？包括勾选记录。此操作不可恢复。')) return;
+            if (!confirm('确定要清除全部数据？包括勾选记录和完成历史。\n清除前会自动存一份本地快照，可在「设置 → 完成记录」里回滚。')) return;
+            _snapshot('清除前自动备份');
             if (_wxTimer) { clearTimeout(_wxTimer); _wxTimer = null; }
-            _appState = { dayStates: {} };
+            _appState = { dayStates: {}, history: [] };
             _debouncedSave();
+            try { localStorage.removeItem('oc_state_mirror'); } catch(e) {}
+            if (typeof toast === 'function') toast('已清除 · 快照已存，可回滚', 'danger', 4000);
+            if (typeof _renderStats === 'function') _renderStats();
             _prevDay=null; cur=null;
             document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
             _resetRain();
@@ -1158,7 +1603,7 @@
             document.getElementById('resetBtn').style.display='none';
             document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
             _resetRain();
-            if(_prevDay!==null){delete _appState.dayStates['daystate_'+_prevDay];_debouncedSave();}
+            if(_prevDay!==null){delete _appState.dayStates[String(_prevDay)];delete _appState.dayStates['daystate_'+_prevDay];_debouncedSave();}
             _prevDay=null; cur=null;
         }
         function toggleTablePower(el) {
@@ -1175,6 +1620,224 @@
             else{warn.style.display='';warn.textContent=isGym?'🚫 平板没电 → 下午回家学！':'💻 平板没电 → 改带电脑！';if(tablet)tablet.style.display='none';if(charger)charger.style.display='none';}
             updateProgress();
         }
+
+        // ═══ 设置中心 · 更新日志 · 完成记录（v2.6.0） ═══
+        var _curScheme = 0;
+        var _settings = { reduceMotion: false, showCountdown: true };
+
+        var CHANGELOG = [
+            { v: 'v2.6.0', d: '2026-09-15', items: [
+                '新增设置中心：日程方案切换、数据导出/导入、更新日志、完成记录',
+                '勾选状态改为按物品名保存，清单增删项不再清空历史勾选',
+                '修复跨设备同步一直为空（键名与 API 白名单不匹配）',
+                '周三/周六不再带英语一轮复习书',
+                '设计令牌重写：语义色、4px 栅格、圆角统一、焦点可见与键盘勾选'
+            ]},
+            { v: 'v2.5.8', d: '2026-09-13', items: [
+                '手机文案按日区分（周二/五抢票、其余连广图网络）',
+                '必带标记精简为「家里钥匙 / 手机」'
+            ]},
+            { v: 'v2.5.7', d: '2026-09-12', items: ['非周三周六都带手机', '必带物品加粗标记'] },
+            { v: 'v2.5.6', d: '2026-09-11', items: ['广图占座攻略更新', '抢健身房票改用手机，删除平板充电器'] },
+            { v: 'v2.5.5', d: '2026-09-08', items: ['修复离线时清单打不开（SW 缓存写入 bug）', '/api/data 加 env 门禁与 body 白名单', '新增 _headers 安全响应头'] },
+            { v: 'v2.5.4', d: '2026-09-08', items: ['周三下午改去东山口图书馆', '所有日期删除普通手机'] }
+        ];
+
+        function _fmtTime(ts) {
+            var d = new Date(ts);
+            if (isNaN(d.getTime())) return '—';
+            return (d.getMonth()+1) + '-' + String(d.getDate()).padStart(2,'0') + ' ' +
+                   String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+        }
+        function toast(msg, kind, ms) {
+            var wrap = document.getElementById('toastWrap');
+            if (!wrap) return;
+            var el = document.createElement('div');
+            el.className = 'toast' + (kind ? ' ' + kind : '');
+            el.textContent = msg;
+            wrap.appendChild(el);
+            setTimeout(function() {
+                el.style.transition = 'opacity .3s, transform .3s';
+                el.style.opacity = '0'; el.style.transform = 'translateY(8px)';
+                setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+            }, ms || 2200);
+        }
+        function openSheet(id) {
+            closeSheet();
+            var map = { settings: 'settingsSheet', changelog: 'changelogSheet', history: 'historySheet' };
+            var el = document.getElementById(map[id]);
+            var mask = document.getElementById('sheetMask');
+            if (!el || !mask) return;
+            if (id === 'settings') { _renderStats(); _renderSchemeSeg(); }
+            if (id === 'changelog') _renderChangelog();
+            if (id === 'history') _renderHistory();
+            el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
+            mask.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeSheet() {
+            ['settingsSheet', 'changelogSheet', 'historySheet'].forEach(function(id) {
+                var e = document.getElementById(id);
+                if (e) { e.classList.remove('open'); e.setAttribute('aria-hidden', 'true'); }
+            });
+            var mask = document.getElementById('sheetMask');
+            if (mask) mask.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        function _loadSettings() {
+            try {
+                var raw = localStorage.getItem('oc_settings');
+                if (raw) {
+                    var o = JSON.parse(raw);
+                    if (o && typeof o === 'object') {
+                        if (typeof o.reduceMotion === 'boolean') _settings.reduceMotion = o.reduceMotion;
+                        if (typeof o.showCountdown === 'boolean') _settings.showCountdown = o.showCountdown;
+                    }
+                }
+            } catch(e) {}
+        }
+        function _saveSettings() { try { localStorage.setItem('oc_settings', JSON.stringify(_settings)); } catch(e) {} }
+        function _applySettings() {
+            document.body.classList.toggle('reduce-motion', !!_settings.reduceMotion);
+            window.__countdownEnabled = _settings.showCountdown !== false;
+        }
+        function _renderSettingsUI() {
+            var c = document.getElementById('countdownSwitch');
+            if (c) { c.classList.toggle('on', !!_settings.showCountdown); c.setAttribute('aria-checked', _settings.showCountdown ? 'true' : 'false'); }
+            var m = document.getElementById('motionSwitch');
+            if (m) { m.classList.toggle('on', !!_settings.reduceMotion); m.setAttribute('aria-checked', _settings.reduceMotion ? 'true' : 'false'); }
+        }
+        function toggleSetting(key) {
+            _settings[key] = !_settings[key];
+            _saveSettings(); _applySettings(); _renderSettingsUI();
+            toast((key === 'reduceMotion' ? '减少动效' : '出门倒计时') + (_settings[key] ? '：开' : '：关'));
+        }
+        function switchScheme(idx) {
+            if (idx === _curScheme) return;
+            restoreVersion(idx);
+            toast('已切换到 v' + (idx === 0 ? '2.0' : '1.0'), 'success');
+        }
+        function _renderSchemeSeg() {
+            var seg = document.getElementById('schemeSeg');
+            if (seg) Array.prototype.forEach.call(seg.querySelectorAll('button'), function(b, i) { b.classList.toggle('active', i === _curScheme); });
+            var d = document.getElementById('schemeDesc');
+            if (d && VERSIONS[_curScheme]) d.textContent = 'v' + VERSIONS[_curScheme].ver + ' · 当前生效（' + VERSIONS[_curScheme].date + '）';
+        }
+        function _renderSyncInfo() {
+            var el = document.getElementById('syncDesc');
+            if (!el) return;
+            el.textContent = '上次同步：' + (_lastSyncAt ? _fmtTime(_lastSyncAt) : '尚未同步');
+        }
+        function _renderStats() {
+            var checked = 0;
+            Object.keys(_appState.dayStates || {}).forEach(function(k) { checked += (_appState.dayStates[k] || []).length; });
+            var set = function(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
+            set('statChecked', checked);
+            set('statDone', (_appState.history || []).length);
+            set('statSnap', _snapshots().length);
+            _renderSyncInfo();
+        }
+        function _renderChangelog() {
+            var body = document.getElementById('changelogBody');
+            if (!body) return;
+            var html = '';
+            CHANGELOG.forEach(function(c) {
+                html += '<div class="log-item"><div class="log-ver">' + c.v + ' <small>' + c.d + '</small></div><div class="log-body"><ul>';
+                c.items.forEach(function(i) { html += '<li>' + _esc(i) + '</li>'; });
+                html += '</ul></div></div>';
+            });
+            body.innerHTML = html;
+        }
+        function _renderHistory() {
+            var body = document.getElementById('historyBody');
+            if (!body) return;
+            var h = _appState.history || [];
+            var html = '<div class="set-group"><div class="set-group-title">完 成 记 录</div><div class="set-card" style="padding:4px 14px">';
+            if (!h.length) {
+                html += '<div class="empty-hint">还没有记录 · 把某天全部勾完就会出现</div>';
+            } else {
+                h.slice(0, 20).forEach(function(x) {
+                    var dn = DAY_NAMES[x.d] || ('周' + x.d);
+                    html += '<div class="hist-row"><span class="hist-day">' + _esc(dn) + '</span>' +
+                            '<span class="hist-time">' + _fmtTime(x.ts) + '</span>' +
+                            '<span class="hist-n">' + (x.n || 0) + ' 项完成</span></div>';
+                });
+            }
+            html += '</div></div>';
+            var sn = _snapshots();
+            html += '<div class="set-group"><div class="set-group-title">本 地 快 照 · 可 回 滚</div><div class="set-card" style="padding:4px 14px">';
+            if (!sn.length) {
+                html += '<div class="empty-hint">暂无快照 · 清除数据或切换方案时会自动存一份</div>';
+            } else {
+                sn.forEach(function(x, i) {
+                    html += '<div class="hist-row"><span class="hist-time">' + _fmtTime(x.t) + ' · ' + _esc(x.r || '手动') + '</span>' +
+                            '<button class="btn btn-sm" onclick="rollbackSnapshot(' + i + ')">回滚</button></div>';
+                });
+            }
+            html += '</div></div><div style="height:8px"></div>';
+            body.innerHTML = html;
+            _renderStats();
+        }
+        function rollbackSnapshot(i) {
+            var sn = _snapshots(), target = sn[i];
+            if (!target) { toast('快照不存在', 'danger'); return; }
+            if (!confirm('回滚到 ' + _fmtTime(target.t) + ' 的快照？\n当前数据会被替换（回滚前会再存一份快照）。')) return;
+            _snapshot('回滚前自动备份');
+            _appState = target.s || { dayStates: {}, history: [] };
+            _saveToAPI();
+            var t = scheduleMap[_currentDay] || 'lib';
+            _restoreDayState(t, _currentDay);
+            updateProgress();
+            _renderHistory();
+            toast('已回滚', 'success');
+        }
+        function syncNow() {
+            toast('正在同步…');
+            _saveToAPI();
+            setTimeout(function() { _renderSyncInfo(); _renderStats(); }, 1200);
+        }
+        function exportData() {
+            try {
+                var payload = { app: 'outdoor-checklist', version: ANN_VERSION, exportedAt: new Date().toISOString(), data: _appState };
+                var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'outdoor-checklist-' + new Date().toISOString().slice(0, 10) + '.json';
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+                toast('已导出 JSON', 'success');
+            } catch(e) { toast('导出失败：' + e.message, 'danger'); }
+        }
+        function importData(input) {
+            var f = input.files && input.files[0];
+            if (!f) return;
+            var r = new FileReader();
+            r.onload = function() {
+                try {
+                    var p = JSON.parse(r.result);
+                    var d = (p && p.data) ? p.data : p;
+                    if (!d || typeof d !== 'object' || !d.dayStates) throw new Error('文件格式不对（需要含 dayStates）');
+                    _snapshot('导入前自动备份');
+                    _appState = { dayStates: d.dayStates || {}, history: Array.isArray(d.history) ? d.history.slice(0, 20) : [] };
+                    _saveToAPI();
+                    var t = scheduleMap[_currentDay] || 'lib';
+                    _restoreDayState(t, _currentDay);
+                    updateProgress(); _renderStats();
+                    toast('导入成功', 'success');
+                } catch(e) { toast('导入失败：' + e.message, 'danger'); }
+                input.value = '';
+            };
+            r.readAsText(f);
+        }
+
+        // 键盘：空格/回车勾选清单项，Esc 关闭抽屉
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') { closeSheet(); return; }
+            if (e.key !== ' ' && e.key !== 'Enter') return;
+            var t = e.target;
+            if (t && t.classList && t.classList.contains('item')) { e.preventDefault(); toggle(t); }
+        });
 
         // ═══ 初始化 ═══
         // 缓存高频 DOM 元素必须先于 _renderDate/_initChecklists，否则 _renderDate 读 $.dateText 抛 TypeError 中断整个 IIFE（线上白屏根因）
@@ -1206,6 +1869,10 @@
             rainItem: document.getElementById('rainItem')
         };
         _initChecklists();
+        _loadSettings();
+        _applySettings();
+        _renderSettingsUI();
+        _renderSchemeSeg();
         _renderDate();
         var _initDay = new Date().getDay();
         _markTodayTomorrow(_initDay);
@@ -1215,6 +1882,7 @@
         _loadFromAPI().then(function() {
           var _t = scheduleMap[_initDay] || 'lib';
           if (typeof _restoreDayState === 'function') _restoreDayState(_t, _initDay);
+          updateProgress(); _renderStats();
         });
 
         (function(){
@@ -1229,6 +1897,15 @@
 
         window.selectDay = selectDay;
         window.fetchWeather = fetchWeather;
+        window.openSheet = openSheet;
+        window.closeSheet = closeSheet;
+        window.switchScheme = switchScheme;
+        window.toggleSetting = toggleSetting;
+        window.syncNow = syncNow;
+        window.exportData = exportData;
+        window.importData = importData;
+        window.rollbackSnapshot = rollbackSnapshot;
+        window.toast = toast;
         // 测试钩子：仅本地暴露，避免生产环境泄露测试入口
         if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '') {
         window.__wxSetForTest = function(opts) {
@@ -1238,6 +1915,8 @@
             renderWeather();
         };
         window.__setTestToday = function(d) { _todayOverride = d; if (d!==null&&d!==undefined&&typeof _markTodayTomorrow==='function') _markTodayTomorrow(d); };
+        window.__getAppState = function() { return _appState; };
+        window.__getSnapshots = _snapshots;
         }
         window.toggle = toggle;
         window.toggleRain = toggleRain;
@@ -1273,6 +1952,7 @@
   function activeDay(){var a=document.querySelector('.day-btn.active');return a?parseInt(a.dataset.day):-1;}
   function tick(){
     var t=new Date().getDay(), wd=(t===3||t===6);
+    if(window.__countdownEnabled===false){bar.style.display='none';wxAlert();return;}
     document.querySelectorAll('.checklist').forEach(function(cl){cl.classList.toggle('is-not-today', activeDay()!==-1 && activeDay()!==t && !cl.classList.contains('is-tomorrow'));});
     if(activeDay()!==t){bar.style.display='none';return;}
     var n=new Date(), out=new Date(n), late=new Date(n);

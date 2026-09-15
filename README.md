@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v2.5.8-a78bfa?style=flat-square" alt="版本">
+  <img src="https://img.shields.io/badge/版本-v2.6.0-a78bfa?style=flat-square" alt="版本">
   <img src="https://img.shields.io/badge/技术栈-纯HTML/CSS/JS-22d3ee?style=flat-square" alt="技术栈">
   <img src="https://img.shields.io/badge/部署-Cloudflare Pages-34d399?style=flat-square" alt="部署">
   <img src="https://img.shields.io/badge/数据存储-KV 跨设备同步-fbbf24?style=flat-square" alt="数据存储">
@@ -30,8 +30,9 @@
 | **🌤️ 实时天气** | 和风天气 API（广州天河），含温度/湿度/逐小时降水预报，主域名失败自动切换备用 |
 | **☔ 暴雨提醒** | 检测到下雨时自动提示穿洞洞鞋、带伞 |
 | **✅ 可交互清单** | 每个物品可打勾，实时进度条，全部完成显示庆祝 |
+| **⚙️ 设置中心** | 日程方案切换、数据导出/导入、更新日志、完成记录，危险操作前自动快照可回滚 |
 | **🔄 版本管理** | 内置 v1.0/v2.0 两套日程方案，可一键切换 |
-| **☁️ 跨设备同步** | Cloudflare KV 存储，手机/平板/电脑数据一致 |
+| **☁️ 跨设备同步** | Cloudflare KV 存储，手机/平板/电脑数据一致；断网时读本地镜像 |
 
 <p align="center">
   <img src="assets/screenshot.png" alt="出门清单助手截图" width="100%" style="max-width:480px;border-radius:16px;">

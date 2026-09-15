@@ -170,7 +170,7 @@ test('版本切换会清空 daystate', () => {
     window.restoreVersion(0);  // 确保切回 v2.0
 });
 
-test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平板/平板充电器/手机（签到）/英语一轮复习书', () => {
+test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含英语一轮复习书', () => {
     window.__setTestToday && window.__setTestToday(3); window.selectDay(3);  // 周三
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Wednesday');
@@ -179,14 +179,14 @@ test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平
     assert(labels.includes('平板'), 'Wednesday list should include 平板 (afternoon 东山口 library)');
     assert(labels.includes('平板充电器'), 'Wednesday list should include 平板充电器');
     assert(labels.includes('手机（签到）'), 'Wednesday list should include 手机（签到） (gym sign-in)');
-    assert(labels.includes('英语一轮复习书'), 'Wednesday list should include 英语一轮复习书');
+    assert(!labels.includes('英语一轮复习书'), 'Wednesday list should NOT include 英语一轮复习书 (v2.6.0)');
     assert(labels.includes('羊城通'), 'Wednesday list should include 羊城通');
     const title = doc.getElementById('destCard').textContent;
     assert(title.includes('东山口'), 'Wednesday dest should include 东山口');
     assert(!title.includes('回家'), 'Wednesday dest should NOT include 回家');
 });
 
-test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/平板充电器/手机（签到）/英语一轮复习书，不含普通手机', () => {
+test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含普通手机与英语一轮复习书', () => {
     window.__setTestToday && window.__setTestToday(6); window.selectDay(6);  // 周六
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Saturday');
@@ -195,7 +195,7 @@ test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平
     assert(labels.includes('平板'), 'Saturday list should include 平板 (afternoon library)');
     assert(labels.includes('平板充电器'), 'Saturday list should include 平板充电器');
     assert(labels.includes('手机（签到）'), 'Saturday list should include 手机（签到） (gym sign-in)');
-    assert(labels.includes('英语一轮复习书'), 'Saturday list should include 英语一轮复习书');
+    assert(!labels.includes('英语一轮复习书'), 'Saturday list should NOT include 英语一轮复习书 (v2.6.0)');
     assert(!labels.includes('手机'), 'Saturday list should NOT include standalone 手机 (only 手机（签到）)');
     assert(labels.includes('羊城通'), 'Saturday list should include 羊城通 (transit home)');
     assert(labels.includes('家里钥匙'), 'Saturday list should include 家里钥匙 (home key)');
@@ -252,16 +252,14 @@ test('必带标记只有「家里钥匙」和「手机」', () => {
     });
 });
 
-test('英语一轮复习书只在周三/周六带', () => {
+test('英语一轮复习书全周都不带（v2.6.0 起）', () => {
     const has = (day) => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
         return Array.from(visible.querySelectorAll('.item .label'))
             .map(l => l.textContent).includes('英语一轮复习书');
     };
-    assert(has(3), '周三 should include 英语一轮复习书');
-    assert(has(6), '周六 should include 英语一轮复习书');
-    [1, 2, 4, 5, 0].forEach(d => assert(!has(d), `day ${d} should NOT include 英语一轮复习书`));
+    [1, 2, 3, 4, 5, 6, 0].forEach(d => assert(!has(d), `day ${d} should NOT include 英语一轮复习书`));
 });
 
 // ═══ 5. 天气功能测试 ═══
@@ -436,6 +434,112 @@ test('明天起显示三时段(6~7/12~15/20~22)逐小时', () => {
     // 12~15点含阵雨，该分组应有 rain-group 类
     var rainGroup = doc.querySelector('.wx-period-group.rain-group');
     assert(rainGroup, 'group with rain (12~15点 阵雨) should have rain-group class');
+});
+
+
+// ═══ 7. v2.6.0 数据层与设置中心 ═══
+console.log('\n【数据层 · 设置中心】');
+
+test('勾选以「物品名数组」保存：键 0-6、值字符串（API 白名单只收 string）', () => {
+    window.__setTestToday && window.__setTestToday(1); window.selectDay(1);
+    const st = window.__getAppState();
+    delete st.dayStates['1'];
+    const list = doc.querySelector('.checklist.visible');
+    const first = list.querySelectorAll('.item')[0];
+    window.toggle(first);
+    const saved = window.__getAppState().dayStates['1'];
+    assert(Array.isArray(saved), 'dayStates["1"] should be an array');
+    assert(saved.length === 1 && typeof saved[0] === 'string',
+        'saved entry should be label string, got ' + JSON.stringify(saved));
+    assert(saved[0] === first.querySelector('.label').textContent.trim(), 'saved label should match item text');
+    Object.keys(window.__getAppState().dayStates).forEach(k =>
+        assert(['0', '1', '2', '3', '4', '5', '6'].includes(k), `dayStates key must be 0-6, got ${k}`));
+});
+
+test('清单结构变化不清空勾选（按物品名恢复）', () => {
+    window.__setTestToday && window.__setTestToday(1); window.selectDay(1);
+    const st = window.__getAppState();
+    delete st.dayStates['1'];
+    const list = doc.querySelector('.checklist.visible');
+    const target = list.querySelectorAll('.item')[2];
+    const label = target.querySelector('.label').textContent.trim();
+    window.toggle(target);
+    // 模拟清单结构变化：插入一项
+    const extra = doc.createElement('div');
+    extra.className = 'item';
+    extra.innerHTML = '<div class="check">✓</div><span class="icon">🆕</span><span class="label">新增项</span>';
+    list.insertBefore(extra, list.firstChild);
+    window.__setTestToday && window.__setTestToday(2); window.selectDay(2);
+    window.__setTestToday && window.__setTestToday(1); window.selectDay(1);
+    const restored = doc.querySelector('.checklist.visible');
+    const labels = Array.from(restored.querySelectorAll('.item.checked .label')).map(l => l.textContent.trim());
+    assert(labels.includes(label), `勾选应随物品名保留，got ${JSON.stringify(labels)}`);
+    if (extra.parentNode) extra.parentNode.removeChild(extra);
+});
+
+test('设置中心：可开可关，含通用/数据/关于三分区', () => {
+    assert(doc.getElementById('settingsSheet'), 'settings sheet should exist');
+    window.openSheet('settings');
+    assert(doc.getElementById('settingsSheet').classList.contains('open'), 'sheet should be open');
+    assert(doc.getElementById('sheetMask').classList.contains('open'), 'mask should be open');
+    ['schemeSeg', 'dataStats', 'syncDesc', 'statChecked', 'statDone', 'statSnap', 'countdownSwitch', 'motionSwitch']
+        .forEach(id => assert(doc.getElementById(id), `missing settings element: ${id}`));
+    const groups = Array.from(doc.querySelectorAll('#settingsSheet .set-group-title')).map(e => e.textContent.replace(/\s/g, ''));
+    assert(groups.includes('通用') && groups.includes('数据') && groups.includes('关于'),
+        'settings should have 通用/数据/关于, got ' + JSON.stringify(groups));
+    window.closeSheet();
+    assert(!doc.getElementById('settingsSheet').classList.contains('open'), 'sheet should be closed');
+});
+
+test('更新日志面板渲染出 v2.6.0', () => {
+    window.openSheet('changelog');
+    const txt = doc.getElementById('changelogBody').textContent;
+    assert(txt.includes('v2.6.0'), 'changelog should include v2.6.0');
+    assert(txt.includes('设置中心'), 'changelog should mention 设置中心');
+    window.closeSheet();
+});
+
+test('完成记录面板含「完成记录 + 本地快照」两区', () => {
+    window.openSheet('history');
+    const txt = doc.getElementById('historyBody').textContent.replace(/\s/g, '');
+    assert(txt.includes('完成记录'), 'history sheet should have 完成记录');
+    assert(txt.includes('本地快照'), 'history sheet should have 本地快照');
+    window.closeSheet();
+});
+
+test('设置开关：减少动效 / 出门倒计时 可切换', () => {
+    window.toggleSetting('reduceMotion');
+    assert(doc.body.classList.contains('reduce-motion'), 'body should get reduce-motion class');
+    window.toggleSetting('reduceMotion');
+    assert(!doc.body.classList.contains('reduce-motion'), 'reduce-motion should be removed');
+    window.toggleSetting('showCountdown');
+    assert(window.__countdownEnabled === false, 'countdown should be disabled');
+    window.toggleSetting('showCountdown');
+    assert(window.__countdownEnabled === true, 'countdown should be enabled again');
+});
+
+test('数据运维函数已暴露（导出/导入/同步/回滚/提示）', () => {
+    ['exportData', 'importData', 'syncNow', 'rollbackSnapshot', 'toast', 'switchScheme']
+        .forEach(f => assert(typeof window[f] === 'function', `${f} should be exposed on window`));
+});
+
+test('天气渲染后刷新按钮可见（v2.6.0 前恒为 display:none）', () => {
+    window.__wxSetForTest({
+        idx: 0,
+        cache: {
+            daily: [{ tempMax: '30', tempMin: '24', textDay: '晴', textNight: '晴', iconDay: '100', humidity: '60', windDirDay: '东', windScaleDay: '2' }],
+            hourly168: [], fromCache: false, t: Date.now()
+        },
+        currentDay: todayDayOfWeek
+    });
+    const q = doc.getElementById('quotaWrap');
+    assert(q.style.display === 'flex', 'quotaWrap should be flex after render, got "' + q.style.display + '"');
+});
+
+test('「必带」徽章不遮长文案（label 预留右侧空间）', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(/\.item-important \.label\s*\{[^}]*padding-right/.test(html),
+        '.item-important .label should reserve right padding for the 必带 badge');
 });
 
 // ═══ 总结 ═══

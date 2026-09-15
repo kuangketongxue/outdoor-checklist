@@ -1,6 +1,6 @@
 {
   "name": "outdoor-checklist",
-  "version": "2.5.8",
+  "version": "2.6.0",
   "private": true,
   "scripts": {
     "dev": "wrangler pages dev .",

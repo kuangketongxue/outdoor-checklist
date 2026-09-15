@@ -29,7 +29,7 @@ export async function onRequest(context) {
 
   if (context.request.method === 'GET') {
     const data = await KV.get(key, { type: 'json' });
-    return json(data || { dayStates: {}, studyHistory: [] }, 200);
+    return json(data || { dayStates: {}, studyHistory: [], history: [], settings: {} }, 200);
   }
 
   if (context.request.method === 'POST') {
@@ -48,8 +48,30 @@ export async function onRequest(context) {
     if (body.dayStates && typeof body.dayStates === 'object') {
       for (const k of Object.keys(body.dayStates)) {
         if (ALLOWED_DAY_KEYS.includes(k) && Array.isArray(body.dayStates[k])) {
-          cleanStates[k] = body.dayStates[k].filter(v => typeof v === 'string' && v.length < 100);
+          cleanStates[k] = body.dayStates[k].filter(v => typeof v === 'string' && v.length < 100).slice(0, 200);
         }
+      }
+    }
+    // 完成历史（可追溯）：只存 {d:星期, ts:时间戳, n:项数} 形状，限 500 条
+    const cleanHistory = Array.isArray(body.history)
+      ? body.history
+          .filter(h => h && typeof h === 'object' && !Array.isArray(h))
+          .slice(0, 500)
+          .map(h => ({
+            d: String(h.d == null ? '' : h.d).slice(0, 4),
+            ts: Number(h.ts) || 0,
+            n: Number(h.n) || 0,
+          }))
+      : [];
+    // 用户偏好：只放行白名单键，避免把任意结构写进 KV
+    const ALLOWED_SETTINGS = ['version', 'reduceMotion', 'showCountdown', 'lastSyncAt', 'updatedAt'];
+    const cleanSettings = {};
+    if (body.settings && typeof body.settings === 'object' && !Array.isArray(body.settings)) {
+      for (const k of ALLOWED_SETTINGS) {
+        const v = body.settings[k];
+        if (typeof v === 'string' && v.length < 40) cleanSettings[k] = v;
+        else if (typeof v === 'boolean') cleanSettings[k] = v;
+        else if (typeof v === 'number' && isFinite(v)) cleanSettings[k] = v;
       }
     }
     const safe = {};
@@ -57,8 +79,11 @@ export async function onRequest(context) {
     safe.studyHistory = Array.isArray(body.studyHistory)
       ? body.studyHistory.filter(h => h && typeof h === 'object' && !Array.isArray(h)).slice(0, 1000)
       : [];
+    safe.history = cleanHistory;
+    safe.settings = cleanSettings;
+    safe.updatedAt = Date.now();
     await KV.put(key, JSON.stringify(safe), { expirationTtl: 60 * 60 * 24 * 365 });
-    return json({ ok: true });
+    return json({ ok: true, updatedAt: safe.updatedAt });
   }
 
   return json({ error: 'Method not allowed' }, 405);
