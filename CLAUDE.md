@@ -25,14 +25,14 @@ outdoor-checklist/
 │       └── weather.js  # 天气 API 代理（和风天气）
 ├── sw.js               # Service Worker 离线缓存（CI 每次部署注入 build hash 强制重装）
 └── tests/
-    └── test.js         # 自动化测试（23 个测试）
+    └── test.js         # 自动化测试（36 个测试）
 ```
 
 ## 技术栈
 
 - 纯 HTML + CSS + JS（无构建工具、无依赖）
 - 部署在 Cloudflare Pages，支持 PWA 离线访问
-- 数据存 Cloudflare KV（通过 API 跨设备同步），localStorage 无直接使用
+- 数据存 Cloudflare KV（通过 API 跨设备同步）；localStorage 只用于镜像（`oc_state_mirror`，断网兜底）与快照（`oc_snapshots`，危险操作前回滚），业务真源仍是 KV
 
 ## 核心功能
 
@@ -97,6 +97,7 @@ outdoor-checklist/
 - **`dayStates` 键名与类型不能乱改** — 前端键必须是 `'0'`-`'6'`（不是 `daystate_3`），值必须是**已勾选物品名的 string 数组**（不是 boolean 位置数组）。`/api/data` 白名单只收这两样，写错就会静默被过滤成空，表现为「跨设备同步没坏但永远同步不到数据」（v2.6.0 修的就是这个）
 - **勾选恢复按物品名匹配** — `_restoreDayState` 兼容旧的 boolean 位置数组，新数据走 label 集合。新增/改名清单项不会清空用户勾选，但**改文案等于换 key**（旧勾选对不上），改文案要知会用户
 - **设置中心是唯一入口** — `restoreVersion`（日程方案切换）、`clearAllData`、导出导入都只在设置面板里有入口；`clearAllData` 与 `restoreVersion` 会先写快照到 `oc_snapshots`（最多 10 份），回滚在「完成记录」面板
+- **程序内更新日志只保留最近 6 版** — `index.html` 的 `CHANGELOG` 数组新增版本时要**删最旧一条**（v2.6.1 时删的是 v2.5.4），别删中间条目；完整历史在 `docs/CHANGELOG.md`。编辑该数组后必须审计（Edit 有静默删掉相邻行的记录，v2.6.1 时误删过 v2.5.6）
 - **🚨 SW cache 更新必须手动改版本号** — 改完代码、部署后必须同时改 `sw.js` 里的 `CACHE_NAME`（如 `v2.4.0`→`v2.4.1`），否则 stale-while-revalidate 会让用户看到旧版本。以后每次部署**主动**改 SW cache 版本，**不要等用户提醒**。（2026-08-08 教训）
 
 ---

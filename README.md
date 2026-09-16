@@ -65,7 +65,7 @@ python -m http.server 8080
 
 ```
 出门清单助手/
-├── index.html          # 主文件（单文件应用，1307行）
+├── index.html          # 主文件（单文件应用，2013行）
 ├── CLAUDE.md           # 项目规范与开发日志
 ├── wrangler.toml       # Cloudflare Pages 配置
 ├── _headers            # CF Pages 响应头（CSP/HSTS + Cache-Control）
@@ -86,7 +86,7 @@ python -m http.server 8080
 │       ├── data.js     # 跨设备数据同步（Cloudflare KV + 鉴权）
 │       └── weather.js  # 天气 API 代理（和风天气）
 ├── tests/
-│   └── test.js         # 自动化测试（23 个测试）
+│   └── test.js         # 自动化测试（36 个测试）
 └── .github/
     └── workflows/
         └── deploy.yml  # CI：npm test → build-hash 注入 → wrangler 部署
@@ -111,10 +111,14 @@ API 失败时 graceful degradation：显示错误提示，不影响其他功能�
 
 ### 已知限制
 
-- 天气预报只覆盖未来 3 天
-- 历史数据最多保留 30 天
+- 天气预报以和风免费版的返回范围为准（逐小时 168h；逐日可用天数受套餐限制，以实际返回为准）
+- 完成记录最多保留最近 20 条（每次清单勾满 100% 记一条），本地快照最多 10 份
 
 ## 更新日志
+
+**当前版本 v2.6.1（2026-09-16）**：所有日期清单新增「🎧 耳机」并标记必带。
+
+下面是历史片段，完整日志见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
 
 ### v2.4.8 (2026-08-22)
 - **朱砂印泥风改版** — 签名色由绿改朱砂红 #c8443a，勾选即盖印、放行戳叠加印泥渗透纹理；新增绢纹纸底、封线印框、印章分隔、序号印章化、岁次落款
