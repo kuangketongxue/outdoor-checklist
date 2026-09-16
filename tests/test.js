@@ -239,7 +239,7 @@ test('手机文案按日区分：周二/五抢票、周一/四/日连广图网�
     });
 });
 
-test('必带标记只有「家里钥匙」和「手机」', () => {
+test('必带标记只有「家里钥匙」「手机」「耳机」', () => {
     [1, 2, 3, 4, 5, 6, 0].forEach(day => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
@@ -247,8 +247,19 @@ test('必带标记只有「家里钥匙」和「手机」', () => {
         assert(imp.includes('家里钥匙'), `day ${day} 必带 should include 家里钥匙`);
         assert(imp.some(t => t.indexOf('手机（') === 0), `day ${day} 必带 should include 手机`);
         assert(!imp.includes('羊城通'), `day ${day} 羊城通 should NOT be 必带`);
-        imp.forEach(t => assert(t === '家里钥匙' || t.indexOf('手机（') === 0,
-            `day ${day} 必带只能是家里钥匙/手机，got ${t}`));
+        imp.forEach(t => assert(t === '家里钥匙' || t.indexOf('手机（') === 0 || t === '耳机',
+            `day ${day} 必带只能是家里钥匙/手机/耳机，got ${t}`));
+    });
+});
+
+test('所有日期清单都含「耳机」且为必带（v2.6.1 起）', () => {
+    [1, 2, 3, 4, 5, 6, 0].forEach(day => {
+        window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
+        const visible = doc.querySelector('.checklist.visible');
+        const labels = Array.from(visible.querySelectorAll('.item .label')).map(l => l.textContent);
+        assert(labels.includes('耳机'), `day ${day} should include 耳机`);
+        const imp = Array.from(visible.querySelectorAll('.item.item-important .label')).map(l => l.textContent);
+        assert(imp.includes('耳机'), `day ${day} 耳机 should be marked 必带`);
     });
 });
 
