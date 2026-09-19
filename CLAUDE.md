@@ -20,12 +20,13 @@ outdoor-checklist/
 │   ├── CHANGELOG.md    # 更新日志（与程序内版本同步）
 │   └── self-improve.md # 开发教训记录
 ├── functions/
+│   ├── _middleware.js  # 硬拦仓库内部文件（CLAUDE/docs/tests/wrangler.toml 等 404；.pagesignore 实测不生效）
 │   └── api/
-│       ├── data.js     # 跨设备数据同步（Cloudflare KV + ALLOWED_USER_ID 门禁）
+│       ├── data.js     # 跨设备数据同步（Cloudflare KV + ALLOWED_USER_ID 门禁 + dsDates 白名单）
 │       └── weather.js  # 天气 API 代理（和风天气）
 ├── sw.js               # Service Worker 离线缓存（CI 每次部署注入 build hash 强制重装）
 └── tests/
-    └── test.js         # 自动化测试（38 个测试）
+    └── test.js         # 自动化测试（50 个测试）
 ```
 
 ## 技术栈
@@ -96,6 +97,9 @@ outdoor-checklist/
 - **英语一轮复习书全周都不带（v2.6.0 起）** — v2.5.8 曾改到周三/六，v2.6.0 用户明确要求周三/周六也不带，已从 gym/gymLib 两处删除，现在七天清单都没有这本书。要恢复请改 `VERSIONS[0].lists` 的 gym/gymLib 图书馆段
 - **平板 + 平板充电器只有周二/周三带（v2.6.2 起）** — 周二（lib）新增、周三（gym）保留、周六（gymLib）移除。**周二与周五共用同一份 `lib` 清单**，所以平板项在 DOM 里常驻、由 `selectDay` 按 `day===2||day===3` 加/去 `.hidden`，隐藏时同步 `remove("checked")`；`updateProgress` 用 `.item:not(.hidden)` 计数，周五分母不受影响。v1.0 方案同一规则自动生效（gym=周三显示，lib=周一/四隐藏、gymLib=周六隐藏）。**不要再把平板写回 gymLib，也不要为周二复制一份独立清单**
 - **`dayStates` 键名与类型不能乱改** — 前端键必须是 `'0'`-`'6'`（不是 `daystate_3`），值必须是**已勾选物品名的 string 数组**（不是 boolean 位置数组）。`/api/data` 白名单只收这两样，写错就会静默被过滤成空，表现为「跨设备同步没坏但永远同步不到数据」（v2.6.0 修的就是这个）
+- **`dsDates` 防跨周残留（v2.7.0 起）** — dayStates 按星期为键没有日期维度，必须靠 `_appState.dsDates`（`{'0'-'6': epoch-ms}`，随 state 同步、后端白名单已放行）判过期：恢复时超 48h 视同清空（今晚预勾明天最长 ~28h 不受影响）。**任何写 dayStates 的路径都要同步盖 dsDates**（_savePrevDayState 是唯一写点）；清空 dayStates 处（resetAll/restoreVersion/clearAllData）要一并清 dsDates
+- **日程方案持久化（v2.7.0 起）** — `oc_scheme_idx`（localStorage）记住 v2.0/v1.0；初始化经 `_applyVersion(idx)` 恢复（只换清单，**不清用户数据、不写快照**——那是 `restoreVersion` 的语义，别混用）
+- **内部文件 404 靠 `functions/_middleware.js`** — `.pagesignore` 在本部署链路实测无效；新增敏感路径要同步更新 middleware 的 BLOCK_PATTERNS
 - **勾选恢复按物品名匹配** — `_restoreDayState` 兼容旧的 boolean 位置数组，新数据走 label 集合。新增/改名清单项不会清空用户勾选，但**改文案等于换 key**（旧勾选对不上），改文案要知会用户
 - **设置中心是唯一入口** — `restoreVersion`（日程方案切换）、`clearAllData`、导出导入都只在设置面板里有入口；`clearAllData` 与 `restoreVersion` 会先写快照到 `oc_snapshots`（最多 10 份），回滚在「完成记录」面板
 - **程序内更新日志只保留最近 6 版** — `index.html` 的 `CHANGELOG` 数组新增版本时要**删最旧一条**（v2.6.1 时删的是 v2.5.4），别删中间条目；完整历史在 `docs/CHANGELOG.md`。编辑该数组后必须审计（Edit 有静默删掉相邻行的记录，v2.6.1 时误删过 v2.5.6）

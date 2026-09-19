@@ -1,11 +1,13 @@
-const CACHE_NAME = 'checklist-v2.6.2';
+const CACHE_NAME = 'checklist-v2.7.0';
 const ASSETS = [
   '/',
   '/manifest.json',
-  '/assets/gym.jpg',
-  '/assets/library.jpg',
+  '/assets/gym-270.jpg',
+  '/assets/library-270.jpg',
   '/favicon.png',
-  '/icon-192.png'
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', e => {
@@ -23,7 +25,9 @@ self.addEventListener('activate', e => {
 });
 
 // 网络优先：API 请求用（失败回退缓存，再失败返回 503 而非 null/undefined 导致 respondWith 报错）
+// 只缓存 GET：POST 响应按 POST 请求为键写进 Cache 是无效条目，还会越积越多（v2.7.0）
 function networkFirst(req) {
+  if (req.method !== 'GET') return fetch(req);
   return fetch(req)
     .then(r => {
       const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
@@ -61,6 +65,7 @@ self.addEventListener('fetch', e => {
   }
 
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
+    // 离线且未缓存时给 503，避免 respondWith 收到被拒绝的 Promise（v2.7.0）
+    caches.match(e.request).then(cached => cached || fetch(e.request).catch(() => new Response('', { status: 503 })))
   );
 });

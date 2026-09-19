@@ -1,5 +1,36 @@
 # 更新日志
 
+## v2.7.0 (2026-09-19)
+
+### 全面扫描修复：数据过期、方案持久化、离线体验、资源体积与内部文件暴露
+
+**数据正确性**
+- **修复勾选跨周残留（重要）** — `dayStates` 按星期 0-6 为键、无日期维度：上周二的勾会原样出现在本周二，早上打开还因 100% 直接误记一条「完成」。新增 `dsDates`（各星期勾选的最近更新时间戳，随 `_appState` 一起同步，`/api/data` 白名单同步放行），恢复时超 48h 视同清空。「今晚预勾明天」（最长约 28h）不受影响；旧数据无时间戳按原样显示，下次保存自动补盖
+- **日程方案选择持久化** — v2.6.0 加的 v2.0↔v1.0 切换刷新后就跳回 v2.0。现在写入 `localStorage.oc_scheme_idx`，初始化时经 `_applyVersion()`（只换清单/徽章，不动用户数据、不写快照）恢复
+- **resetAll / clearAllData / 导入导出 / 镜像兜底** 全链路带上 `dsDates`
+
+**天气与离线**
+- **修复离线提示永远看不见** — fetchWeather 失败且有缓存时，先显示「⚠️ 离线模式 · 上次更新 …」再调 renderWeather，而后者立刻把错误区隐藏，提示（含诊断按钮）一闪即没。现在 renderWeather 后重新显示，与缓存天气并存
+- **天气本地缓存加 48h 过期** — `wx_cache` 无 TTL，冷启动离线可能拿几周的预报当新的用
+- **下雨开关 / 平板电量开关补上「仅今天/明天」限制** — 此前只有 `toggle()` 有守卫
+
+**PWA 与性能**
+- 背景图重压缩并换名（`assets/gym-270.jpg` 115KB / `assets/library-270.jpg` 186KB，原 1.26MB + 2.5MB；换名绕开 immutable 缓存）
+- 新增 `icon-512.png` + `icon-maskable-512.png`，manifest 补齐 512/maskable（此前仅 192，影响安装面板与 Lighthouse）
+- `sw.js`：`CACHE_NAME` 升 `checklist-v2.7.0`；networkFirst 不再缓存 POST 响应；兜底 fetch 失败返回 503 而非 reject
+
+**安全 / 信息暴露**
+- **仓库内部文件不再对外暴露** — `pages_build_output_dir="."` 使 CLAUDE.md、README、docs/（完整日程与教训）、tests/、wrangler.toml（KV namespace id）、.github workflow、2.8MB screenshot.png 全部可在 pages.dev 直接下载；实测 `.pagesignore` 未生效。新增 `functions/_middleware.js` 对这些路径硬 404，`.pagesignore` 同步扩充作为双保险
+- 清单/交互守卫、跨午夜「今/明」标记自愈（tick 每 15s 重标）
+
+**测试**
+- 新增 12 条（dsDates 过期/新鲜/盖戳、方案持久化 + 新 DOM 恢复、下雨开关守卫、离线提示可见、wx_cache TTL、图标齐全、背景图压缩、middleware 拦截、版本同步）
+- `node tests/test.js` 50/50 全绿
+
+### 遗留（需用户账号操作，未在本次代码内修复）
+- 和风 API key 曾在 git 历史中（仓库为私有，风险有限）；建议到和风控制台 rotate 后在 CF Pages 配 `WEATHER_KEY`/`WEATHER_ID` secret，并删掉 weather.js 里的硬编码兜底
+- `/api/data` 仅靠 X-User-Id（随机 UUID）识别用户；可在 CF Pages 环境变量设 `ALLOWED_USER_ID` 收紧（data.js 已支持）
+
 ## v2.6.2 (2026-09-19)
 
 ### 平板 + 平板充电器收窄为只在周二/周三带

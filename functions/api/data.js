@@ -29,7 +29,7 @@ export async function onRequest(context) {
 
   if (context.request.method === 'GET') {
     const data = await KV.get(key, { type: 'json' });
-    return json(data || { dayStates: {}, studyHistory: [], history: [], settings: {} }, 200);
+    return json(data || { dayStates: {}, dsDates: {}, studyHistory: [], history: [], settings: {} }, 200);
   }
 
   if (context.request.method === 'POST') {
@@ -49,6 +49,16 @@ export async function onRequest(context) {
       for (const k of Object.keys(body.dayStates)) {
         if (ALLOWED_DAY_KEYS.includes(k) && Array.isArray(body.dayStates[k])) {
           cleanStates[k] = body.dayStates[k].filter(v => typeof v === 'string' && v.length < 100).slice(0, 200);
+        }
+      }
+    }
+    // 勾选时间戳（v2.7.0）：{ '0'-'6': epoch-ms }，前端据此判断勾选是否跨周过期
+    const cleanDsDates = {};
+    if (body.dsDates && typeof body.dsDates === 'object' && !Array.isArray(body.dsDates)) {
+      for (const k of Object.keys(body.dsDates)) {
+        const v = body.dsDates[k];
+        if (ALLOWED_DAY_KEYS.includes(k) && typeof v === 'number' && isFinite(v) && v > 0) {
+          cleanDsDates[k] = v;
         }
       }
     }
@@ -76,6 +86,7 @@ export async function onRequest(context) {
     }
     const safe = {};
     safe.dayStates = cleanStates;
+    safe.dsDates = cleanDsDates;
     safe.studyHistory = Array.isArray(body.studyHistory)
       ? body.studyHistory.filter(h => h && typeof h === 'object' && !Array.isArray(h)).slice(0, 1000)
       : [];

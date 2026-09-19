@@ -808,7 +808,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge">v2.6.2 · 平板只在周二周三</span>
+                    <span class="version-badge" id="versionBadge">v2.7.0 · 勾选不跨周残留</span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -821,7 +821,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.6.2 更新</strong>：平板 + 平板充电器现在只有周二、周三带 —— 周二新增，周六移除；其余不变。
+                <strong>v2.7.0 更新</strong>：勾选数据按日期失效，不再出现上周勾选跨周残留 / 误记完成；日程方案（v2.0/v1.0）选择已记住；离线天气提示恢复可见；背景图大幅压缩，加载更快。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -960,7 +960,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.6.2</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.7.0</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
                         </div>
                     </div>
@@ -998,13 +998,13 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.6.2';
+        var ANN_VERSION = '2.7.0';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist', libBook:'libBookChecklist' };
-        var gymBg = 'url(assets/gym.jpg)';
-        var libBg = 'url(assets/library.jpg)';
+        var gymBg = 'url(assets/gym-270.jpg)';
+        var libBg = 'url(assets/library-270.jpg)';
 
         // ═══ 跨设备数据同步 ═══
         var _userId = null;
@@ -1018,10 +1018,12 @@
             return _userId;
         }
         // 数据分三层（cc-switch 的双层存储思路）：
-        //   ① KV 云端：dayStates（勾选）+ history（完成记录）—— 跨设备
+        //   ① KV 云端：dayStates（勾选）+ dsDates（各星期勾选的最近更新时间戳）+ history（完成记录）—— 跨设备
         //   ② localStorage 镜像：oc_state_mirror —— 断网时兜底
         //   ③ localStorage 快照：oc_snapshots —— 危险操作前自动备份，保留最近 10 份
-        var _appState = { dayStates: {}, history: [] };
+        // dsDates 用于防止「上周的勾选跨周残留」：某星期的勾选只在 48 小时内有效（覆盖今晚预勾明天），过期视同清空
+        var _appState = { dayStates: {}, dsDates: {}, history: [] };
+        var _DS_STALE_MS = 48 * 3600 * 1000;
         var _saveTimer = null;
         var _lastSyncAt = 0;
 
@@ -1062,6 +1064,17 @@
                 if (r.ok) { _lastSyncAt = Date.now(); _renderSyncInfo(); }
             } catch(e) { console.error('Save failed:', e); }
         }
+        // 清洗云端/镜像里的 dsDates：只留 0-6 键 + 正数时间戳
+        function _cleanDsDates(o) {
+            var out = {};
+            if (o && typeof o === 'object' && !Array.isArray(o)) {
+                ['0','1','2','3','4','5','6'].forEach(function(k) {
+                    var v = o[k];
+                    if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = v;
+                });
+            }
+            return out;
+        }
         async function _loadFromAPI() {
             try {
                 var r = await fetch('/api/data', { headers: { 'X-User-Id': _getUserId() } });
@@ -1070,6 +1083,7 @@
                     if (d && typeof d === 'object') {
                         _appState = {
                             dayStates: (d.dayStates && typeof d.dayStates === 'object') ? d.dayStates : {},
+                            dsDates: _cleanDsDates(d.dsDates),
                             history: Array.isArray(d.history) ? d.history
                                 : (Array.isArray(d.studyHistory) ? d.studyHistory.filter(function(h){ return h && h.ts; }) : [])
                         };
@@ -1083,7 +1097,13 @@
                 var m = localStorage.getItem('oc_state_mirror');
                 if (m) {
                     var mm = JSON.parse(m);
-                    if (mm && mm.s && mm.s.dayStates) _appState = mm.s;
+                    if (mm && mm.s && mm.s.dayStates) {
+                        _appState = {
+                            dayStates: mm.s.dayStates,
+                            dsDates: _cleanDsDates(mm.s.dsDates),
+                            history: Array.isArray(mm.s.history) ? mm.s.history : []
+                        };
+                    }
                 }
             } catch(e2) {}
         }
@@ -1129,7 +1149,7 @@
         var VERSIONS = [
             {
                 ver: '2.0', date: '2026-07-23',
-                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）'],
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复'],
                 schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
@@ -1239,18 +1259,25 @@
                 if (badges[d]) { var b = document.createElement('span'); b.className = 'badge'; b.textContent = badges[d]; span.appendChild(b); }
             });
         }
-        function restoreVersion(idx) {
+        // 应用某套日程方案（只换清单/目的地/徽章，不动用户数据）；restoreVersion 与初始化共用
+        function _applyVersion(idx) {
             var v = VERSIONS[idx]; if (!v) return;
-            _snapshot('切换日程方案前');
             scheduleMap = v.schedule; destCards = v.dests;
             updateDayBadges(v.badges || {});
             Object.keys(v.lists).forEach(function(k) { var el = document.getElementById(_elId(k)); if (el) { var list = v.lists[k]; if (typeof list === 'string') list = v.lists[list]; el.innerHTML = _bChecklist(list); } });
+            _curScheme = idx;
+            try { localStorage.setItem('oc_scheme_idx', String(idx)); } catch(e) {}
+            if (typeof _renderSchemeSeg === 'function') _renderSchemeSeg();
+        }
+        function restoreVersion(idx) {
+            var v = VERSIONS[idx]; if (!v) return;
+            _snapshot('切换日程方案前');
+            _applyVersion(idx);
             // 清理所有旧格式 localStorage key
             try { Object.keys(localStorage).filter(function(k){return k.startsWith('daystate_');}).forEach(function(k){localStorage.removeItem(k);}); } catch(e) {}
             _appState.dayStates = {};
+            _appState.dsDates = {};
             _debouncedSave();
-            _curScheme = idx;
-            if (typeof _renderSchemeSeg === 'function') _renderSchemeSeg();
             _prevDay = null;
             var btn = document.querySelector('.day-btn.active');
             selectDay(btn ? parseInt(btn.dataset.day) : new Date().getDay());
@@ -1294,9 +1321,9 @@
                 })
                 .catch(function(e) {
                     _wxFailCount++; _wxScheduleNext();
-                    // 离线/失败：内存有 wxCache 直接用；冷启动才读 localStorage
+                    // 离线/失败：内存有 wxCache 直接用；冷启动才读 localStorage（超 48h 的陈旧缓存不再使用）
                     if (!wxCache) {
-                        try { var cached = localStorage.getItem('wx_cache'); if (cached) { wxCache = JSON.parse(cached); } } catch(e2) {}
+                        try { var cached = localStorage.getItem('wx_cache'); if (cached) { var cc = JSON.parse(cached); if (cc && cc.t && (Date.now() - parseInt(cc.t)) < 48 * 3600 * 1000) wxCache = cc; } } catch(e2) {}
                     }
                     if (wxCache) {
                         wxCache.fromCache = true;
@@ -1304,8 +1331,9 @@
                         var msg = '⚠️ 离线模式 · 上次更新: ' + (wxCache.t ? new Date(parseInt(wxCache.t)).toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit'}) : '未知') + (ageH > 12 ? '（已超12小时）' : '');
                         if (e && e.message) msg += ' (' + _esc(e.message) + ')';
                         if (_wxFailCount >= 2) msg += _wxDiagBtn();
-                        err.innerHTML = msg; err.style.display = 'block'; content.style.display = 'none';
                         renderWeather();
+                        // v2.7.0：renderWeather 会隐藏 err，这里重新显示离线提示（缓存天气照常展示，两行并存）
+                        err.innerHTML = msg; err.style.display = 'block';
                         return;
                     }
                     wxCache = null;
@@ -1469,6 +1497,8 @@
                 var s=[];
                 el.querySelectorAll('.item').forEach(function(it){ if(it.classList.contains('checked')){ var k=_itemKey(it); if(k) s.push(k); } });
                 _appState.dayStates[String(_prevDay)]=s;
+                if (!_appState.dsDates) _appState.dsDates = {};
+                _appState.dsDates[String(_prevDay)]=Date.now();
                 _debouncedSave();
             }
         }
@@ -1478,6 +1508,9 @@
             var its=el.querySelectorAll('.item');
             var st=_appState.dayStates[String(day)];
             if(!st||!Array.isArray(st)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
+            // 跨周残留防护：勾选时间戳超过 48h（今晚预勾明天最多跨 ~28h）→ 视同清空
+            var stamp=_appState.dsDates && _appState.dsDates[String(day)];
+            if (stamp && (Date.now() - stamp) > _DS_STALE_MS) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             // 兼容 v2.5.x 的位置数组（boolean）；v2.6.0 起存已勾选物品名，清单改动不再清空
             if (st.length>0 && typeof st[0]==='boolean') {
                 if (st.length!==its.length) { its.forEach(function(it){it.classList.remove('checked');}); return; }
@@ -1558,17 +1591,21 @@
             var tb=document.querySelector('[data-day="'+td+'"]'); if(tb) tb.classList.add('today');
             var mb=document.querySelector('[data-day="'+_tomorrowOf(td)+'"]'); if(mb) mb.classList.add('tomorrow');
         }
-        function toggle(el) {
+        function _guardEditable() {
             if (!_isEditableDay(_currentDay)) {
                 if (typeof toast === 'function') toast('只能勾选今天或明天哦', 'danger');
-                return;
+                return false;
             }
+            return true;
+        }
+        function toggle(el) {
+            if (!_guardEditable()) return;
             el.classList.toggle('checked');
             el.setAttribute('aria-checked', el.classList.contains('checked') ? 'true' : 'false');
             updateProgress();
             _savePrevDayState();
         }
-        function toggleRain(t) { t.classList.toggle('active'); var ri=t.closest('.checklist').querySelector('.rain-item'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
+        function toggleRain(t) { if (!_guardEditable()) return; t.classList.toggle('active'); var ri=t.closest('.checklist').querySelector('.rain-item'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
             var all=cur.querySelectorAll('.item:not(.hidden)'),done=cur.querySelectorAll('.item.checked:not(.hidden)');
@@ -1590,7 +1627,7 @@
             if (!confirm('确定要清除全部数据？包括勾选记录和完成历史。\n清除前会自动存一份本地快照，可在「设置 → 完成记录」里回滚。')) return;
             _snapshot('清除前自动备份');
             if (_wxTimer) { clearTimeout(_wxTimer); _wxTimer = null; }
-            _appState = { dayStates: {}, history: [] };
+            _appState = { dayStates: {}, dsDates: {}, history: [] };
             _debouncedSave();
             try { localStorage.removeItem('oc_state_mirror'); } catch(e) {}
             if (typeof toast === 'function') toast('已清除 · 快照已存，可回滚', 'danger', 4000);
@@ -1610,10 +1647,11 @@
             document.getElementById('resetBtn').style.display='none';
             document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
             _resetRain();
-            if(_prevDay!==null){delete _appState.dayStates[String(_prevDay)];delete _appState.dayStates['daystate_'+_prevDay];_debouncedSave();}
+            if(_prevDay!==null){delete _appState.dayStates[String(_prevDay)];delete _appState.dsDates[String(_prevDay)];delete _appState.dayStates['daystate_'+_prevDay];_debouncedSave();}
             _prevDay=null; cur=null;
         }
         function toggleTablePower(el) {
+            if (!_guardEditable()) return;
             el.classList.toggle('checked');
             var powered=el.classList.contains('checked'),list=el.closest('.checklist');
             if(!list)return;
@@ -1633,6 +1671,13 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
+            { v: 'v2.7.0', d: '2026-09-19', items: [
+                '勾选数据带时间戳，超 48 小时自动失效 —— 修复上周勾选跨周残留、打开即误记「完成」',
+                '日程方案（v2.0/v1.0）选择持久化，刷新不再跳回默认；切换方案仍会先存快照',
+                '离线天气时恢复显示「离线模式 · 上次更新」提示与诊断按钮；超 48 小时的天气缓存不再使用',
+                '下雨开关 / 平板电量开关同样限制只能操作今天或明天；跨午夜后「今/明」标记自动刷新',
+                '背景图压缩（约 3.8MB → 0.3MB）；补齐 PWA 512 与 maskable 图标；仓库内部文件（docs/tests/配置）不再对外暴露'
+            ]},
             { v: 'v2.6.2', d: '2026-09-19', items: [
                 '平板 + 平板充电器改为只有周二/周三带（周二新增、周六移除）',
                 '周二与周五共用图书馆清单，平板项周五自动隐藏、不参与进度计数'
@@ -1652,8 +1697,7 @@
                 '手机文案按日区分（周二/五抢票、其余连广图网络）',
                 '必带标记精简为「家里钥匙 / 手机」'
             ]},
-            { v: 'v2.5.7', d: '2026-09-12', items: ['非周三周六都带手机', '必带物品加粗标记'] },
-            { v: 'v2.5.6', d: '2026-09-11', items: ['广图占座攻略更新', '抢健身房票改用手机，删除平板充电器'] }
+            { v: 'v2.5.7', d: '2026-09-12', items: ['非周三周六都带手机', '必带物品加粗标记'] }
         ];
 
         function _fmtTime(ts) {
@@ -1832,7 +1876,7 @@
                     var d = (p && p.data) ? p.data : p;
                     if (!d || typeof d !== 'object' || !d.dayStates) throw new Error('文件格式不对（需要含 dayStates）');
                     _snapshot('导入前自动备份');
-                    _appState = { dayStates: d.dayStates || {}, history: Array.isArray(d.history) ? d.history.slice(0, 20) : [] };
+                    _appState = { dayStates: d.dayStates || {}, dsDates: _cleanDsDates(d.dsDates), history: Array.isArray(d.history) ? d.history.slice(0, 20) : [] };
                     _saveToAPI();
                     var t = scheduleMap[_currentDay] || 'lib';
                     _restoreDayState(t, _currentDay);
@@ -1882,6 +1926,8 @@
             rainItem: document.getElementById('rainItem')
         };
         _initChecklists();
+        // 恢复上次选择的日程方案（v2.7.0 起持久化；只应用清单，不动用户数据）
+        try { if (localStorage.getItem('oc_scheme_idx') === '1') _applyVersion(1); } catch(e) {}
         _loadSettings();
         _applySettings();
         _renderSettingsUI();
@@ -1930,6 +1976,7 @@
         window.__setTestToday = function(d) { _todayOverride = d; if (d!==null&&d!==undefined&&typeof _markTodayTomorrow==='function') _markTodayTomorrow(d); };
         window.__getAppState = function() { return _appState; };
         window.__getSnapshots = _snapshots;
+        window.__isEditableDay = _isEditableDay;
         }
         window.toggle = toggle;
         window.toggleRain = toggleRain;
@@ -1966,6 +2013,12 @@
   function tick(){
     var t=new Date().getDay(), wd=(t===3||t===6);
     if(window.__countdownEnabled===false){bar.style.display='none';wxAlert();return;}
+    // 跨午夜自愈：重标「今/明」按钮与清单的 is-tomorrow（长时间挂机的会话，v2.7.0）
+    var tmr=(t+1)%7;
+    document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('today','tomorrow');});
+    var tb=document.querySelector('[data-day="'+t+'"]'); if(tb) tb.classList.add('today');
+    var mb=document.querySelector('[data-day="'+tmr+'"]'); if(mb) mb.classList.add('tomorrow');
+    document.querySelectorAll('.checklist').forEach(function(cl){cl.classList.toggle('is-tomorrow', activeDay()===tmr);});
     document.querySelectorAll('.checklist').forEach(function(cl){cl.classList.toggle('is-not-today', activeDay()!==-1 && activeDay()!==t && !cl.classList.contains('is-tomorrow'));});
     if(activeDay()!==t){bar.style.display='none';return;}
     var n=new Date(), out=new Date(n), late=new Date(n);

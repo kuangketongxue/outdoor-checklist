@@ -585,6 +585,139 @@ test('「必带」徽章不遮长文案（label 预留右侧空间）', () => {
         '.item-important .label should reserve right padding for the 必带 badge');
 });
 
+// ═══ 8. v2.7.0 修复项 ═══
+console.log('\n【v2.7.0 · 数据过期与方案持久化】');
+
+test('勾选跨周残留防护：dsDates 超 48h 的勾选恢复时被清空', () => {
+    const st = window.__getAppState();
+    window.__setTestToday(4); window.selectDay(4);          // 先停在别的日子
+    st.dayStates['1'] = ['羊城通'];
+    st.dsDates['1'] = Date.now() - 100 * 3600 * 1000;       // 100 小时前的勾选
+    window.__setTestToday(1); window.selectDay(1);
+    const visible = doc.querySelector('.checklist.visible');
+    const checked = Array.from(visible.querySelectorAll('.item.checked .label')).map(l => l.textContent.trim());
+    assert(!checked.includes('羊城通'), `过期勾选不应恢复，got ${JSON.stringify(checked)}`);
+});
+
+test('勾选新鲜度：dsDates 在 48h 内正常恢复（今晚预勾明天不受影响）', () => {
+    const st = window.__getAppState();
+    window.__setTestToday(4); window.selectDay(4);
+    st.dayStates['1'] = ['羊城通'];
+    st.dsDates['1'] = Date.now() - 2 * 3600 * 1000;         // 2 小时前
+    window.__setTestToday(1); window.selectDay(1);
+    const visible = doc.querySelector('.checklist.visible');
+    const checked = Array.from(visible.querySelectorAll('.item.checked .label')).map(l => l.textContent.trim());
+    assert(checked.includes('羊城通'), `新鲜勾选应恢复，got ${JSON.stringify(checked)}`);
+});
+
+test('保存勾选时同步写入 dsDates 时间戳', () => {
+    window.__setTestToday(1); window.selectDay(1);
+    const visible = doc.querySelector('.checklist.visible');
+    const first = visible.querySelectorAll('.item')[0];
+    if (!first.classList.contains('checked')) window.toggle(first);
+    window.__setTestToday(2); window.selectDay(2);          // 切日触发 _savePrevDayState
+    const st = window.__getAppState();
+    assert(typeof st.dsDates['1'] === 'number' && Date.now() - st.dsDates['1'] < 5000,
+        'dayStates["1"] 保存时 dsDates["1"] 应盖时间戳，got ' + st.dsDates['1']);
+});
+
+test('日程方案选择持久化：switchScheme 写入 localStorage', () => {
+    window.switchScheme(1);
+    eq(window.localStorage.getItem('oc_scheme_idx'), '1', 'switchScheme(1) 应记住 v1.0');
+    assert(doc.getElementById('schemeDesc').textContent.includes('v1.0'), 'schemeDesc 应显示 v1.0');
+    window.switchScheme(0);
+    eq(window.localStorage.getItem('oc_scheme_idx'), '0', 'switchScheme(0) 应记住 v2.0');
+});
+
+test('刷新后恢复上次选择的日程方案（新 DOM 预置 oc_scheme_idx=1）', () => {
+    const dom2 = new JSDOM(fs.readFileSync(HTML_PATH, 'utf8'), {
+        runScripts: 'dangerously', url: 'http://localhost/', pretendToBeVisual: true,
+        beforeParse(w) {
+            w.fetch = () => Promise.reject(new Error('fetch disabled in test'));
+            w.localStorage.setItem('oc_scheme_idx', '1');
+        }
+    });
+    try {
+        const d2 = dom2.window.document;
+        assert(d2.getElementById('schemeDesc').textContent.includes('v1.0'), 'init 应按 localStorage 恢复 v1.0');
+        assert(d2.getElementById('gzLibChecklist').innerHTML.includes('物理卷子一张 + 答案'), 'v1.0 清单应已渲染');
+        assert(!d2.getElementById('gzLibChecklist').innerHTML.includes('鼠标备用电池'), '不应是 v2.0 清单');
+    } finally { dom2.window.close(); }
+});
+
+console.log('\n【v2.7.0 · 交互与离线】');
+
+test('下雨开关同样只能操作今天/明天', () => {
+    window.__setTestToday(1); window.selectDay(5);           // 周五（明天是周二，周五不可编辑）
+    const visible = doc.querySelector('.checklist.visible');
+    const rt = visible.querySelector('.rain-toggle');
+    assert(rt && rt.style.display === 'flex', '周五应显示下雨开关');
+    rt.click();
+    assert(!rt.classList.contains('active'), '非可编辑日不应能激活下雨开关');
+    window.__setTestToday(5); window.selectDay(5);           // 周五=今天 → 可操作
+    rt.click();
+    assert(rt.classList.contains('active'), '当天应能激活下雨开关');
+    rt.click();                                              // 还原
+});
+
+test('离线有缓存时「离线模式」提示保持可见（不被 renderWeather 覆盖）', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    const m = html.match(/if \(wxCache\) \{[\s\S]*?renderWeather\(\);[\s\S]*?return;\s*\}/);
+    assert(m, 'fetchWeather 缓存回退分支应存在');
+    assert(/err\.style\.display = 'block'/.test(m[0]), '缓存分支 renderWeather 后应重新显示 err 提示');
+});
+
+test('天气本地缓存超 48h 不再使用', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(/wx_cache[\s\S]{0,200}?48 \* 3600 \* 1000/.test(html), '读取 wx_cache 应有 48h 过期判断');
+});
+
+console.log('\n【v2.7.0 · 资源与部署】');
+
+test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
+    ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach(f =>
+        assert(fs.existsSync(path.join(ROOT, f)), `missing ${f}`));
+    const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+    const srcs = mf.icons.map(i => i.src);
+    assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
+    assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
+    eq(mf.version, '2.7.0', 'manifest 版本应为 2.7.0');
+});
+
+test('背景图已压缩（新文件名、单张 < 400KB）', () => {
+    ['assets/gym-270.jpg', 'assets/library-270.jpg'].forEach(f => {
+        const p = path.join(ROOT, f);
+        assert(fs.existsSync(p), `missing ${f}`);
+        assert(fs.statSync(p).size < 400 * 1024, `${f} 应 < 400KB，got ${Math.round(fs.statSync(p).size / 1024)}KB`);
+    });
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
+    assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.7.0'"), 'sw CACHE_NAME 必须升到 v2.7.0');
+    assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
+    assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
+});
+
+test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径', () => {
+    const mwPath = path.join(ROOT, 'functions', '_middleware.js');
+    assert(fs.existsSync(mwPath), 'functions/_middleware.js 必须存在');
+    const mw = fs.readFileSync(mwPath, 'utf8');
+    ['CLAUDE\\.md', 'README\\.md', 'docs', 'tests', 'wrangler\\.toml', 'package(-lock)?\\.json', '_headers', '\\.github']
+        .forEach(p => assert(mw.includes(p), `_middleware 应拦截 ${p}`));
+    assert(/status:\s*404/.test(mw), '拦截应返回 404');
+});
+
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.7.0', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(html.includes("var ANN_VERSION = '2.7.0'"), 'ANN_VERSION 应为 2.7.0');
+    assert(html.includes('v2.7.0 · 勾选不跨周残留'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.7\.0</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.7.0', 'package.json 版本');
+    assert(html.includes("v: 'v2.7.0'"), '程序内 CHANGELOG 数组应含 v2.7.0');
+    assert(!html.includes("v: 'v2.5.6'"), '程序内 CHANGELOG 只保留最近 6 版（v2.5.6 应已删除）');
+});
+
 // ═══ 总结 ═══
 console.log(`\n${'='.repeat(40)}`);
 console.log(`测试完成：通过 ${passed} / 失败 ${failed}`);

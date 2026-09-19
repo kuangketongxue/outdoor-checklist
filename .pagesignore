@@ -1,5 +1,16 @@
 # Cloudflare Pages 部署排除清单
 # 仓库里保留（README 用），但不上传到 pages.dev CDN
 # 文档：https://developers.cloudflare.com/pages/configuration/excluding-files/
+# 注意：实测本文件在当前部署链路中未生效（线上仍可取到下列文件），
+# 真正的拦截在 functions/_middleware.js（404），此处保留作为双保险。
 assets/screenshot.png
 assets/hero.svg
+CLAUDE.md
+README.md
+docs/*
+tests/*
+.github/*
+.gitignore
+wrangler.toml
+package.json
+package-lock.json
