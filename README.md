@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v2.7.0-a78bfa?style=flat-square" alt="版本">
+  <img src="https://img.shields.io/badge/版本-v2.7.1-a78bfa?style=flat-square" alt="版本">
   <img src="https://img.shields.io/badge/技术栈-纯HTML/CSS/JS-22d3ee?style=flat-square" alt="技术栈">
   <img src="https://img.shields.io/badge/部署-Cloudflare Pages-34d399?style=flat-square" alt="部署">
   <img src="https://img.shields.io/badge/数据存储-KV 跨设备同步-fbbf24?style=flat-square" alt="数据存储">
@@ -116,7 +116,9 @@ API 失败时 graceful degradation：显示错误提示，不影响其他功能�
 
 ## 更新日志
 
-**当前版本 v2.7.0（2026-09-19）**：勾选数据带时间戳超 48h 失效（防跨周残留）、日程方案持久化、离线天气提示修复、背景图压缩、内部文件不再对外暴露。
+**当前版本 v2.7.1（2026-09-20）**：平板 + 平板充电器改为周二 / 周三 / 周五 / 周六带（周五不再隐藏、周六下午广图恢复携带），周一 / 周四 / 周日不带。
+
+v2.7.0：勾选数据带时间戳超 48h 失效（防跨周残留）、日程方案持久化、离线天气提示修复、背景图压缩、内部文件不再对外暴露。
 
 下面是历史片段，完整日志见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
 

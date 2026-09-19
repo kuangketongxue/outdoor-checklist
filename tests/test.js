@@ -186,14 +186,14 @@ test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平
     assert(!title.includes('回家'), 'Wednesday dest should NOT include 回家');
 });
 
-test('周六为上午健身房+下午广州市图书馆，清单含运动袋/手机（签到），不含平板与普通手机', () => {
+test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含电脑与普通手机', () => {
     window.__setTestToday && window.__setTestToday(6); window.selectDay(6);  // 周六
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Saturday');
-    const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
+    const labels = Array.from(activeList.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
     assert(labels.includes('运动袋'), 'Saturday list should include 运动袋 (morning gym)');
-    assert(!labels.includes('平板'), 'Saturday list should NOT include 平板 (v2.6.2: 平板只在周二/周三)');
-    assert(!labels.includes('平板充电器'), 'Saturday list should NOT include 平板充电器 (v2.6.2)');
+    assert(labels.includes('平板'), 'Saturday list should include 平板 (v2.7.1: 平板在周二/三/五/六)');
+    assert(labels.includes('平板充电器'), 'Saturday list should include 平板充电器 (v2.7.1)');
     assert(labels.includes('手机（签到）'), 'Saturday list should include 手机（签到） (gym sign-in)');
     assert(!labels.includes('英语一轮复习书'), 'Saturday list should NOT include 英语一轮复习书 (v2.6.0)');
     assert(!labels.includes('手机'), 'Saturday list should NOT include standalone 手机 (only 手机（签到）)');
@@ -206,25 +206,25 @@ test('周六为上午健身房+下午广州市图书馆，清单含运动袋/手
     assert(title.includes('广州市图书馆'), 'Saturday dest should include 广州市图书馆');
 });
 
-test('平板 + 平板充电器只有周二/周三带（v2.6.2 起）', () => {
+test('平板 + 平板充电器只有周二/周三/周五/周六带（v2.7.1 起）', () => {
     const shown = (day) => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
         return Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
     };
-    [2, 3].forEach(d => {
+    [2, 3, 5, 6].forEach(d => {
         const labels = shown(d);
-        assert(labels.includes('平板'), `day ${d} should include 平板 (v2.6.2)`);
-        assert(labels.includes('平板充电器'), `day ${d} should include 平板充电器 (v2.6.2)`);
+        assert(labels.includes('平板'), `day ${d} should include 平板 (v2.7.1)`);
+        assert(labels.includes('平板充电器'), `day ${d} should include 平板充电器 (v2.7.1)`);
     });
-    [1, 4, 5, 6, 0].forEach(d => {
+    [1, 4, 0].forEach(d => {
         const labels = shown(d);
-        assert(!labels.includes('平板'), `day ${d} should NOT show 平板 (v2.6.2), got ${JSON.stringify(labels)}`);
-        assert(!labels.includes('平板充电器'), `day ${d} should NOT show 平板充电器 (v2.6.2)`);
+        assert(!labels.includes('平板'), `day ${d} should NOT show 平板 (v2.7.1), got ${JSON.stringify(labels)}`);
+        assert(!labels.includes('平板充电器'), `day ${d} should NOT show 平板充电器 (v2.7.1)`);
     });
 });
 
-test('切到 v1.0 方案后平板规则同样是只有周二/周三', () => {
+test('切到 v1.0 方案后平板规则同样是周二/周三/周五/周六显示', () => {
     window.restoreVersion(1);
     const shown = (day) => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
@@ -232,8 +232,12 @@ test('切到 v1.0 方案后平板规则同样是只有周二/周三', () => {
         return Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
     };
     assert(shown(3).includes('平板'), 'v1.0 Wednesday (gym) should include 平板');
-    [1, 4, 6, 0].forEach(d => {
-        assert(!shown(d).includes('平板'), `v1.0 day ${d} should NOT show 平板 (v2.6.2)`);
+    assert(shown(3).includes('平板充电器'), 'v1.0 Wednesday (gym) should include 平板充电器 (v2.7.1)');
+    assert(shown(6).includes('平板'), 'v1.0 Saturday (gymLib) should include 平板 (v2.7.1)');
+    assert(shown(6).includes('平板充电器'), 'v1.0 Saturday (gymLib) should include 平板充电器 (v2.7.1)');
+    [1, 4, 0].forEach(d => {
+        assert(!shown(d).includes('平板'), `v1.0 day ${d} should NOT show 平板 (v2.7.1)`);
+        assert(!shown(d).includes('平板充电器'), `v1.0 day ${d} should NOT show 平板充电器 (v2.7.1)`);
     });
     window.restoreVersion(0);
 });
@@ -681,7 +685,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.7.0', 'manifest 版本应为 2.7.0');
+    eq(mf.version, '2.7.1', 'manifest 版本应为 2.7.1');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -694,7 +698,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.7.0'"), 'sw CACHE_NAME 必须升到 v2.7.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.7.1'"), 'sw CACHE_NAME 必须升到 v2.7.1');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -708,13 +712,13 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.7.0', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.7.1', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.7.0'"), 'ANN_VERSION 应为 2.7.0');
-    assert(html.includes('v2.7.0 · 勾选不跨周残留'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.7\.0</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.7.0', 'package.json 版本');
-    assert(html.includes("v: 'v2.7.0'"), '程序内 CHANGELOG 数组应含 v2.7.0');
+    assert(html.includes("var ANN_VERSION = '2.7.1'"), 'ANN_VERSION 应为 2.7.1');
+    assert(html.includes('v2.7.1 · 平板周二/三/五/六'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.7\.1</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.7.1', 'package.json 版本');
+    assert(html.includes("v: 'v2.7.1'"), '程序内 CHANGELOG 数组应含 v2.7.1');
     assert(!html.includes("v: 'v2.5.6'"), '程序内 CHANGELOG 只保留最近 6 版（v2.5.6 应已删除）');
 });
 
