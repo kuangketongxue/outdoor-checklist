@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v2.6.1-a78bfa?style=flat-square" alt="版本">
+  <img src="https://img.shields.io/badge/版本-v2.6.2-a78bfa?style=flat-square" alt="版本">
   <img src="https://img.shields.io/badge/技术栈-纯HTML/CSS/JS-22d3ee?style=flat-square" alt="技术栈">
   <img src="https://img.shields.io/badge/部署-Cloudflare Pages-34d399?style=flat-square" alt="部署">
   <img src="https://img.shields.io/badge/数据存储-KV 跨设备同步-fbbf24?style=flat-square" alt="数据存储">
@@ -65,7 +65,7 @@ python -m http.server 8080
 
 ```
 出门清单助手/
-├── index.html          # 主文件（单文件应用，2013行）
+├── index.html          # 主文件（单文件应用，2022行）
 ├── CLAUDE.md           # 项目规范与开发日志
 ├── wrangler.toml       # Cloudflare Pages 配置
 ├── _headers            # CF Pages 响应头（CSP/HSTS + Cache-Control）
@@ -86,7 +86,7 @@ python -m http.server 8080
 │       ├── data.js     # 跨设备数据同步（Cloudflare KV + 鉴权）
 │       └── weather.js  # 天气 API 代理（和风天气）
 ├── tests/
-│   └── test.js         # 自动化测试（36 个测试）
+│   └── test.js         # 自动化测试（38 个测试）
 └── .github/
     └── workflows/
         └── deploy.yml  # CI：npm test → build-hash 注入 → wrangler 部署
@@ -116,7 +116,7 @@ API 失败时 graceful degradation：显示错误提示，不影响其他功能�
 
 ## 更新日志
 
-**当前版本 v2.6.1（2026-09-16）**：所有日期清单新增「🎧 耳机」并标记必带。
+**当前版本 v2.6.2（2026-09-19）**：平板 + 平板充电器改为只有周二、周三带（周二新增、周六移除）。
 
 下面是历史片段，完整日志见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
 

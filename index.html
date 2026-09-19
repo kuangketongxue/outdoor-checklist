@@ -808,7 +808,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge">v2.6.1 · 全日程必带耳机</span>
+                    <span class="version-badge" id="versionBadge">v2.6.2 · 平板只在周二周三</span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -821,7 +821,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.6.1 更新</strong>：所有日期的清单都新增「耳机」，并标记为必带；其余不变。
+                <strong>v2.6.2 更新</strong>：平板 + 平板充电器现在只有周二、周三带 —— 周二新增，周六移除；其余不变。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -960,7 +960,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.6.1</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.6.2</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
                         </div>
                     </div>
@@ -998,7 +998,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.6.1';
+        var ANN_VERSION = '2.6.2';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
@@ -1129,7 +1129,7 @@
         var VERSIONS = [
             {
                 ver: '2.0', date: '2026-07-23',
-                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）'],
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）'],
                 schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
@@ -1152,7 +1152,7 @@
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边用平板刷小鹅通+请辨文章一边等，有人走了立刻坐过去'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym important']]],
-                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
+                        ['section','📚 下午图书馆',[['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important']]],
                         ['rain']
                     ],
@@ -1161,7 +1161,7 @@
                         ['tip','info','📍 占座攻略：北楼6楼，做观光电梯到最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['tip','info','📱 必须带手机'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
+                        ['tip','info','📱 必须带手机'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
                         ['rain']
                     ],
                     libBook:[
@@ -1536,6 +1536,13 @@
                 it.classList.toggle('hidden', !show);
                 if (!show) it.classList.remove('checked');
             });
+            // 平板 + 平板充电器：只有周二（lib）/ 周三（gym）带（v2.6.2 起）
+            // 周二与周五共用 lib 清单，故周五靠 .hidden 隐藏（updateProgress 不计）
+            document.querySelectorAll('[data-dev="tablet"],[data-dev="tablet-charger"]').forEach(function(it) {
+                var show = (day === 2 || day === 3);
+                it.classList.toggle('hidden', !show);
+                if (!show) it.classList.remove('checked');
+            });
             _prevDay = day;
             _currentDay = day;
             wxSelectedDayIdx = off;
@@ -1626,6 +1633,10 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
+            { v: 'v2.6.2', d: '2026-09-19', items: [
+                '平板 + 平板充电器改为只有周二/周三带（周二新增、周六移除）',
+                '周二与周五共用图书馆清单，平板项周五自动隐藏、不参与进度计数'
+            ]},
             { v: 'v2.6.1', d: '2026-09-16', items: [
                 '所有日期的清单新增「耳机」，并标记为必带',
                 'v2.0 / v1.0 两套方案同步生效，其余不变'
@@ -1642,9 +1653,7 @@
                 '必带标记精简为「家里钥匙 / 手机」'
             ]},
             { v: 'v2.5.7', d: '2026-09-12', items: ['非周三周六都带手机', '必带物品加粗标记'] },
-            { v: 'v2.5.6', d: '2026-09-11', items: ['广图占座攻略更新', '抢健身房票改用手机，删除平板充电器'] },
-
-            { v: 'v2.5.5', d: '2026-09-08', items: ['修复离线时清单打不开（SW 缓存写入 bug）', '/api/data 加 env 门禁与 body 白名单', '新增 _headers 安全响应头'] }
+            { v: 'v2.5.6', d: '2026-09-11', items: ['广图占座攻略更新', '抢健身房票改用手机，删除平板充电器'] }
         ];
 
         function _fmtTime(ts) {
