@@ -685,7 +685,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.7.1', 'manifest 版本应为 2.7.1');
+    eq(mf.version, '2.7.2', 'manifest 版本应为 2.7.2');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -698,7 +698,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.7.1'"), 'sw CACHE_NAME 必须升到 v2.7.1');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.7.2'"), 'sw CACHE_NAME 必须升到 v2.7.2');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -712,14 +712,153 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.7.1', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.7.2', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.7.1'"), 'ANN_VERSION 应为 2.7.1');
-    assert(html.includes('v2.7.1 · 平板周二/三/五/六'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.7\.1</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.7.1', 'package.json 版本');
-    assert(html.includes("v: 'v2.7.1'"), '程序内 CHANGELOG 数组应含 v2.7.1');
-    assert(!html.includes("v: 'v2.5.6'"), '程序内 CHANGELOG 只保留最近 6 版（v2.5.6 应已删除）');
+    assert(html.includes("var ANN_VERSION = '2.7.2'"), 'ANN_VERSION 应为 2.7.2');
+    assert(html.includes('v2.7.2 · 修 bug 与无障碍'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.7\.2</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.7.2', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.7.2', 'manifest 版本');
+    assert(html.includes("v: 'v2.7.2'"), '程序内 CHANGELOG 数组应含 v2.7.2');
+    // 程序内 CHANGELOG 只保留最近 6 版
+    ['v2.7.2','v2.7.1','v2.7.0','v2.6.2','v2.6.1','v2.6.0'].forEach(v =>
+        assert(html.includes(`v: '${v}'`), `程序内 CHANGELOG 应含 ${v}`));
+    assert(!html.includes("v: 'v2.5.8'") && !html.includes("v: 'v2.5.6'"),
+        '程序内 CHANGELOG 只保留最近 6 版（v2.5.8/v2.5.6 应已删除）');
+});
+
+// ═══ v2.7.2 回归测试（本次修复项）═══
+
+test('v2.7.2 修复：清除数据不再把 v1.0 清单偷换成 v2.0', () => {
+    // _initChecklists 必须认当前方案 _curScheme，而不是硬编码 VERSIONS[0]
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    const fn = html.match(/function _initChecklists\(idx\)[\s\S]*?\n        }/);
+    assert(fn, '应能定位 _initChecklists 函数');
+    const body = fn[0];
+    assert(!/VERSIONS\[0\]\.lists/.test(body), '_initChecklists 不应硬编码 VERSIONS[0].lists');
+    assert(/vi\s*=\s*\(idx === undefined \|\| idx === null\) \? \(_curScheme \|\| 0\) : idx/.test(body)
+        || /_curScheme/.test(body), '_initChecklists 应按 idx 或 _curScheme 取方案');
+
+    // 行为级：v1.0 下清数据，home 清单内容不变
+    const dom = buildEnv();
+    const w = dom.window, doc = w.document;
+    w.__setTestToday(2);
+    w.switchScheme(1);
+    w.selectDay(2);
+    const before = [...doc.querySelectorAll('#homeChecklist .item .label')].map(e => e.textContent.trim());
+    assert(before.includes('早上跑 5 公里'), `v1.0 周二 home 应含「早上跑 5 公里」，实际=${JSON.stringify(before)}`);
+    w.confirm = () => true;
+    w.clearAllData();
+    const after = [...doc.querySelectorAll('#homeChecklist .item .label')].map(e => e.textContent.trim());
+    eq(JSON.stringify(after), JSON.stringify(before), '清除数据后 v1.0 清单内容不应被替换');
+    eq(w.localStorage.getItem('oc_scheme_idx'), '1', '清除数据不应改动日程方案');
+});
+
+test('v2.7.2 修复：切换日期后 is-not-today / is-tomorrow 不跨容器残留', () => {
+    const dom = buildEnv();
+    const w = dom.window, doc = w.document;
+    w.__setTestToday(2); // 今天=周二
+    // 先看一个「非今明」的清单，让它带上 is-not-today
+    w.selectDay(1);
+    const libBook = doc.getElementById('libBookChecklist');
+    assert(libBook.classList.contains('is-not-today'), '选周一(非今明)时 libBook 应有 is-not-today');
+    // 切到今天 → 所有容器都不该再有 is-not-today
+    w.selectDay(2);
+    ['gymChecklist','gymLibChecklist','homeChecklist','gzLibChecklist','libBookChecklist'].forEach(id => {
+        const el = doc.getElementById(id);
+        assert(!el.classList.contains('is-not-today'), `${id} 不应残留 is-not-today`);
+    });
+    // 明天应有且仅有 is-tomorrow
+    w.selectDay(3);
+    const gym = doc.getElementById('gymChecklist');
+    assert(gym.classList.contains('is-tomorrow'), '选周三(明天)时 gym 应有 is-tomorrow');
+    assert(!gym.classList.contains('is-not-today'), '明天不应同时有 is-not-today');
+    // 切回非今明 → 旧容器必须清掉 is-tomorrow
+    w.selectDay(1);
+    assert(!gym.classList.contains('is-tomorrow'), 'gymChecklist 不应残留 is-tomorrow');
+    assert(libBook.classList.contains('is-not-today'), 'libBook 重新成为非今天，应恢复 is-not-today');
+});
+
+test('v2.7.2 修复：云端恢复勾选同步 aria-checked', () => {
+    // 直接查源码：所有恢复分支都必须经 _setChecked 写 class 与 aria
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    const fn = html.match(/function _restoreDayState\(type, day\)[\s\S]*?\n        }/);
+    assert(fn, '应能定位 _restoreDayState 函数');
+    assert(/function _setChecked\(it,on\)\{[^}]*aria-checked/.test(fn[0]),
+        '_restoreDayState 应有 _setChecked 辅助函数同时写 class 与 aria-checked');
+    // 不应再有裸的 classList.remove('checked') 恢复分支
+    const bare = (fn[0].match(/classList\.remove\('checked'\)/g) || []).length;
+    eq(bare, 0, '_restoreDayState 不应再有未同步 aria 的裸 remove(\'checked\')');
+
+    // 行为级：勾选后 aria 与 class 一致
+    const dom = buildEnv();
+    const w = dom.window, doc = w.document;
+    w.__setTestToday(2);
+    w.selectDay(2);
+    const cl = doc.getElementById('gzLibChecklist');
+    const first = cl.querySelector('.item');
+    first.click();
+    eq(first.getAttribute('aria-checked'), 'true', '点击后 aria-checked 应为 true');
+    // 全量扫描：可见清单里不允许出现 class/aria 不一致的项
+    ['gymChecklist','gymLibChecklist','homeChecklist','gzLibChecklist','libBookChecklist'].forEach(id => {
+        doc.querySelectorAll('#' + id + ' .item').forEach(it => {
+            const aria = it.getAttribute('aria-checked');
+            if (aria === null) return; // power 开关等无 aria 的跳过
+            eq(aria, it.classList.contains('checked') ? 'true' : 'false',
+                `${id} 中「${it.querySelector('.label').textContent.trim()}」aria 与 class 不一致`);
+        });
+    });
+});
+
+test('v2.7.2 修复：中间件对目录路径与编码路径也返回 404', () => {
+    const mw = fs.readFileSync(path.join(ROOT, 'functions', '_middleware.js'), 'utf8');
+    // 应有路径规范化函数
+    assert(/function normalize\(pathname\)/.test(mw), '_middleware 应有 normalize() 规范化路径');
+    assert(/decodeURIComponent/.test(mw), 'normalize 应解码 %xx 编码');
+    // 目录形式（/docs、/tests）也要命中：用 (\/|$) 而不是要求后跟斜杠
+    assert(mw.includes('/docs(\\/|$)'), '_middleware 的 docs 规则应匹配目录本身');
+    assert(mw.includes('/tests(\\/|$)'), '_middleware 的 tests 规则应匹配目录本身');
+    // 原始与规范化两条路径都要判
+    assert(/re\.test\(raw\)/.test(mw) && /re\.test\(norm\)/.test(mw),
+        '_middleware 应同时对原始路径与规范化路径匹配');
+});
+
+test('v2.7.2 修复：冷蓝残留色已清理并统一语义色', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    // v2.6.0 重写令牌时漏改的冷蓝硬编码
+    ['rgba(11,15,22', 'rgba(18,23,34', 'rgba(10,13,24'].forEach(c =>
+        assert(!html.includes(c), `不应再残留冷蓝硬编码 ${c}`));
+    // theme-color 应与 --ink-900 一致
+    assert(html.includes('<meta name="theme-color" content="#0a0a0a">'), 'theme-color 应为 #0a0a0a');
+    // 冷/雨语义蓝应是真正的蓝，不能与品牌古铜金同色
+    const m = html.match(/--blue:\s*(#[0-9a-fA-F]{6})/);
+    assert(m, '应有 --blue 令牌');
+    assert(m[1].toLowerCase() !== '#b8993e', '--blue 不应等于品牌古铜金 #b8993e（否则冷/雨语义丢失）');
+    // --coral / --lib 保持古铜金（品牌色不变）
+    assert(/--coral:\s*#b8993e/.test(html), '--coral 应保持古铜金');
+});
+
+test('v2.7.2：无障碍补齐（焦点陷阱 / 读屏语义）', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    // 抽屉焦点陷阱与焦点移交
+    assert(/function _sheetFocusables\(root\)/.test(html), '应有 _sheetFocusables 辅助函数');
+    assert(/_lastFocus = document\.activeElement/.test(html), 'openSheet 应记录打开前的焦点');
+    assert(/if \(_lastFocus && document\.body\.contains\(_lastFocus\)\)/.test(html), 'closeSheet 应归还焦点');
+    assert(/if \(e\.key === 'Tab' && openSheetEl\)/.test(html), 'keydown 应处理抽屉内 Tab 循环');
+    // 读屏语义
+    assert(/role="statusbar"|role="progressbar"/.test(html), '进度条应有 progressbar 语义');
+    assert(/aria-valuenow/.test(html), '进度条应同步 aria-valuenow');
+    assert(/role="status" aria-live="polite"/.test(html), '公告/倒计时应有 live region');
+    assert(/role="alert"/.test(html), '天气错误应有 alert 语义');
+    // 开关类可交互元素补 role=checkbox
+    assert(/class="rain-toggle" role="checkbox"/.test(html), 'rain-toggle 应有 role=checkbox');
+    assert(/data-tabletpower-toggle role="checkbox"/.test(html), '平板电量开关应有 role=checkbox');
+    // 星期按钮 aria-pressed
+    const dayBtns = (html.match(/class="day-btn" data-day="\d"[^>]*aria-pressed="false"/g) || []).length;
+    eq(dayBtns, 7, '7 个星期按钮都应有 aria-pressed');
+    // section-title::before 不应重复定义
+    const beforeDefs = (html.match(/\.section-title::before\s*\{/g) || []).length;
+    eq(beforeDefs, 1, '.section-title::before 只应定义一次（避免前者被静默覆盖）');
 });
 
 // ═══ 总结 ═══

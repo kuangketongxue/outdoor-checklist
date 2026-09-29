@@ -26,7 +26,7 @@ outdoor-checklist/
 │       └── weather.js  # 天气 API 代理（和风天气）
 ├── sw.js               # Service Worker 离线缓存（CI 每次部署注入 build hash 强制重装）
 └── tests/
-    └── test.js         # 自动化测试（50 个测试）
+    └── test.js         # 自动化测试（56 个测试）
 ```
 
 ## 技术栈
@@ -103,6 +103,13 @@ outdoor-checklist/
 - **勾选恢复按物品名匹配** — `_restoreDayState` 兼容旧的 boolean 位置数组，新数据走 label 集合。新增/改名清单项不会清空用户勾选，但**改文案等于换 key**（旧勾选对不上），改文案要知会用户
 - **设置中心是唯一入口** — `restoreVersion`（日程方案切换）、`clearAllData`、导出导入都只在设置面板里有入口；`clearAllData` 与 `restoreVersion` 会先写快照到 `oc_snapshots`（最多 10 份），回滚在「完成记录」面板
 - **程序内更新日志只保留最近 6 版** — `index.html` 的 `CHANGELOG` 数组新增版本时要**删最旧一条**（v2.6.1 时删的是 v2.5.4），别删中间条目；完整历史在 `docs/CHANGELOG.md`。编辑该数组后必须审计（Edit 有静默删掉相邻行的记录，v2.6.1 时误删过 v2.5.6）
+- **`_initChecklists()` 必须认 `_curScheme`，不能硬编码 `VERSIONS[0]`**（v2.7.2 修）— `clearAllData()` 靠它重建 DOM，硬编码会把 v1.0 用户的清单偷换成 v2.0 的内容，且历史勾选按物品名匹配会全部对不上。改这个函数前先想清楚谁在调用
+- **`is-not-today` / `is-tomorrow` 要先全量复位再给当前容器打标**（v2.7.2 修）— 只 toggle 当前容器会让旧容器永久保留灰化样式（表现为「今天的清单也是灰的」）。任何给清单加/删 class 的逻辑都要考虑其他容器残留
+- **`checked` 的增删必须同步 `aria-checked`**（v2.7.2 修）— 云端恢复走 `_restoreDayState`、重置走 `resetAll`/`clearAllData`、开关走 `toggleRain`/`toggleTablePower`，任一漏同步都会让读屏软件播报「未勾选」。恢复逻辑统一走 `_setChecked(it, on)` 辅助函数
+- **中间件拦截要处理目录路径与 %xx 编码**（v2.7.2 修）— 正则写成 `^/docs/` 时，`/docs`（无尾斜杠）不命中，CF 会回退到 index.html 返回 200。现在先 `normalize()`（解码 + 折叠斜杠 + 去尾斜杠），原始与规范化两条路径都匹配
+- **设计令牌改版要全文搜旧色值**（v2.7.2 修）— v2.6.0 把整体换成暖调绢纸后，漏改了 4 处冷蓝硬编码（`rgba(11,15,22)` / `rgba(18,23,34)` / `rgba(10,13,24)`）和 `theme-color`。改令牌后必须 `grep` 一遍旧色值；同色令牌（如 `--blue` 与 `--coral` 同值）会让语义丢失
+- **`.section-title::before` 这类伪元素不要定义两次**（v2.7.2 修）— 后者静默覆盖前者，看起来生效的是最后一个，很容易误判。同一选择器的重复定义要合并
+- **底部抽屉需要焦点陷阱**（v2.7.2 加）— `role="dialog"` + `aria-modal` 不够，Tab 仍会跑到背景页。已加 `_sheetFocusables()` + keydown 里的 Tab 循环 + 打开时焦点移交/关闭时归还，新增抽屉要沿用
 - **🚨 SW cache 更新必须手动改版本号** — 改完代码、部署后必须同时改 `sw.js` 里的 `CACHE_NAME`（如 `v2.4.0`→`v2.4.1`），否则 stale-while-revalidate 会让用户看到旧版本。以后每次部署**主动**改 SW cache 版本，**不要等用户提醒**。（2026-08-08 教训）
 
 ---
