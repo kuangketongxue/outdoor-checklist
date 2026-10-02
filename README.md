@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v2.7.2-a78bfa?style=flat-square" alt="版本">
+  <img src="https://img.shields.io/badge/版本-v2.8.0-a78bfa?style=flat-square" alt="版本">
   <img src="https://img.shields.io/badge/技术栈-纯HTML/CSS/JS-22d3ee?style=flat-square" alt="技术栈">
   <img src="https://img.shields.io/badge/部署-Cloudflare Pages-34d399?style=flat-square" alt="部署">
   <img src="https://img.shields.io/badge/数据存储-KV 跨设备同步-fbbf24?style=flat-square" alt="数据存储">
@@ -86,7 +86,7 @@ python -m http.server 8080
 │       ├── data.js     # 跨设备数据同步（Cloudflare KV + 鉴权）
 │       └── weather.js  # 天气 API 代理（和风天气）
 ├── tests/
-│   └── test.js         # 自动化测试（56 个测试）
+│   └── test.js         # 自动化测试（66 个测试）
 └── .github/
     └── workflows/
         └── deploy.yml  # CI：npm test → build-hash 注入 → wrangler 部署
@@ -116,7 +116,7 @@ API 失败时 graceful degradation：显示错误提示，不影响其他功能�
 
 ## 更新日志
 
-**当前版本 v2.7.2（2026-09-29）**：扫描修复 —— 清除数据不再把 v1.0 清单偷换成 v2.0、切换日期后灰化样式不再跨清单残留、云端恢复勾选同步读屏播报；补齐抽屉键盘焦点陷阱与进度条读屏语义；统一 v2.6.0 改配色时漏改的冷蓝残留。清单内容与日程规则同 v2.7.1。
+**当前版本 v2.8.0（2026-10-02）**：周三改为「上午健身房 + 下午回家」，清单只留健身房装备（不再带平板/笔袋/水杯等），平板恢复周二/五/六带；天气卡新增「全天详情」抽屉，可看当天 0~23 点逐小时天气、温度、降水概率、风与湿度；扫描修掉 PWA 启动色仍是旧冷蓝、天气警报靠正则刮 HTML 误判、清除数据后完成次数不再重新计入、清除数据时跳回真实今天、导入 JSON 不清洗 dayStates 键等 7 个问题，并清理了一批死代码。
 
 v2.7.0：勾选数据带时间戳超 48h 失效（防跨周残留）、日程方案持久化、离线天气提示修复、背景图压缩、内部文件不再对外暴露。
 

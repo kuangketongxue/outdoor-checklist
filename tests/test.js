@@ -170,20 +170,27 @@ test('版本切换会清空 daystate', () => {
     window.restoreVersion(0);  // 确保切回 v2.0
 });
 
-test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含英语一轮复习书', () => {
+test('周三为上午健身房+下午回家，清单只带运动装备，不带平板与图书馆物品（v2.8.0）', () => {
     window.__setTestToday && window.__setTestToday(3); window.selectDay(3);  // 周三
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Wednesday');
-    const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
-    assert(labels.includes('运动袋'), 'Wednesday list should include 运动袋 (morning gym)');
-    assert(labels.includes('平板'), 'Wednesday list should include 平板 (afternoon 东山口 library, v2.6.2)');
-    assert(labels.includes('平板充电器'), 'Wednesday list should include 平板充电器 (v2.6.2)');
-    assert(labels.includes('手机（签到）'), 'Wednesday list should include 手机（签到） (gym sign-in)');
-    assert(!labels.includes('英语一轮复习书'), 'Wednesday list should NOT include 英语一轮复习书 (v2.6.0)');
-    assert(labels.includes('羊城通'), 'Wednesday list should include 羊城通');
+    const labels = Array.from(activeList.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
+    assert(labels.indexOf('运动袋') >= 0, 'Wednesday list should include 运动袋 (morning gym)');
+    assert(labels.indexOf('大毛巾') >= 0, 'Wednesday list should include 大毛巾');
+    assert(labels.indexOf('紧身衣') >= 0, 'Wednesday list should include 紧身衣');
+    assert(labels.indexOf('手机（签到）') >= 0, 'Wednesday list should include 手机（签到） (gym sign-in)');
+    assert(labels.indexOf('羊城通') >= 0, 'Wednesday list should include 羊城通');
+    assert(labels.indexOf('家里钥匙') >= 0, 'Wednesday list should include 家里钥匙');
+    assert(labels.indexOf('耳机') >= 0, 'Wednesday list should include 耳机');
+    // v2.8.0：周三下午回家，不再带图书馆那套东西
+    ['平板', '平板充电器', '笔袋', '水杯', '纸巾', '雨伞'].forEach(t =>
+        assert(labels.indexOf(t) < 0, 'Wednesday should NOT include ' + t + ' (v2.8.0 下午回家), got ' + JSON.stringify(labels)));
+    assert(activeList.textContent.indexOf('东山口') < 0, 'Wednesday list should NOT mention 东山口 (v2.8.0)');
+    assert(activeList.textContent.indexOf('英语一轮复习书') < 0, 'Wednesday list should NOT include 英语一轮复习书 (v2.6.0)');
     const title = doc.getElementById('destCard').textContent;
-    assert(title.includes('东山口'), 'Wednesday dest should include 东山口');
-    assert(!title.includes('回家'), 'Wednesday dest should NOT include 回家');
+    assert(title.indexOf('下午回家') >= 0, 'Wednesday dest should include 下午回家, got ' + title);
+    assert(title.indexOf('东山口') < 0, 'Wednesday dest should NOT include 东山口 (v2.8.0), got ' + title);
+    assert(title.indexOf('图书馆') < 0, 'Wednesday dest should NOT include 图书馆 (v2.8.0), got ' + title);
 });
 
 test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含电脑与普通手机', () => {
@@ -206,40 +213,63 @@ test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平
     assert(title.includes('广州市图书馆'), 'Saturday dest should include 广州市图书馆');
 });
 
-test('平板 + 平板充电器只有周二/周三/周五/周六带（v2.7.1 起）', () => {
+test('平板 + 平板充电器只有周二/周五/周六带（v2.8.0 起，周三不再带）', () => {
     const shown = (day) => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
         return Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
     };
-    [2, 3, 5, 6].forEach(d => {
+    [2, 5, 6].forEach(d => {
         const labels = shown(d);
-        assert(labels.includes('平板'), `day ${d} should include 平板 (v2.7.1)`);
-        assert(labels.includes('平板充电器'), `day ${d} should include 平板充电器 (v2.7.1)`);
+        assert(labels.indexOf('平板') >= 0, 'day ' + d + ' should include 平板 (v2.8.0)');
+        assert(labels.indexOf('平板充电器') >= 0, 'day ' + d + ' should include 平板充电器 (v2.8.0)');
     });
-    [1, 4, 0].forEach(d => {
+    [1, 3, 4, 0].forEach(d => {
         const labels = shown(d);
-        assert(!labels.includes('平板'), `day ${d} should NOT show 平板 (v2.7.1), got ${JSON.stringify(labels)}`);
-        assert(!labels.includes('平板充电器'), `day ${d} should NOT show 平板充电器 (v2.7.1)`);
+        assert(labels.indexOf('平板') < 0, 'day ' + d + ' should NOT show 平板 (v2.8.0), got ' + JSON.stringify(labels));
+        assert(labels.indexOf('平板充电器') < 0, 'day ' + d + ' should NOT show 平板充电器 (v2.8.0)');
     });
 });
 
-test('切到 v1.0 方案后平板规则同样是周二/周三/周五/周六显示', () => {
+test('切到 v1.0 方案后平板规则同样是周二/周五/周六显示', () => {
     window.restoreVersion(1);
     const shown = (day) => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
         return Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
     };
-    assert(shown(3).includes('平板'), 'v1.0 Wednesday (gym) should include 平板');
-    assert(shown(3).includes('平板充电器'), 'v1.0 Wednesday (gym) should include 平板充电器 (v2.7.1)');
-    assert(shown(6).includes('平板'), 'v1.0 Saturday (gymLib) should include 平板 (v2.7.1)');
-    assert(shown(6).includes('平板充电器'), 'v1.0 Saturday (gymLib) should include 平板充电器 (v2.7.1)');
-    [1, 4, 0].forEach(d => {
-        assert(!shown(d).includes('平板'), `v1.0 day ${d} should NOT show 平板 (v2.7.1)`);
-        assert(!shown(d).includes('平板充电器'), `v1.0 day ${d} should NOT show 平板充电器 (v2.7.1)`);
+    assert(shown(6).indexOf('平板') >= 0, 'v1.0 Saturday (gymLib) should include 平板');
+    assert(shown(6).indexOf('平板充电器') >= 0, 'v1.0 Saturday (gymLib) should include 平板充电器 (v2.8.0)');
+    [1, 3, 4, 0].forEach(d => {
+        assert(shown(d).indexOf('平板') < 0, 'v1.0 day ' + d + ' should NOT show 平板 (v2.8.0)');
+        assert(shown(d).indexOf('平板充电器') < 0, 'v1.0 day ' + d + ' should NOT show 平板充电器 (v2.8.0)');
     });
     window.restoreVersion(0);
+});
+
+test('v2.8.0：周三不再带图书馆物品，进度分母同步变小', () => {
+    window.__setTestToday(3); window.selectDay(3);
+    const visible = doc.querySelector('.checklist.visible');
+    const labels = Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
+    ['平板', '平板充电器', '笔袋', '水杯', '纸巾', '雨伞'].forEach(t =>
+        assert(labels.indexOf(t) < 0, '周三不该带 ' + t + '（v2.8.0）'));
+    const total = visible.querySelectorAll('.item:not(.hidden)').length;
+    eq(total, labels.length, '周三可见项数与 label 数应一致');
+    const st = doc.getElementById('progressLabel').textContent;
+    eq(st.split('/')[1].trim(), String(total), '进度分母应等于可见项数 ' + total);
+});
+
+test('v2.8.0：周六仍保留平板与笔袋（下午广图），与周三不再混淆', () => {
+    window.__setTestToday(6); window.selectDay(6);
+    const satLabels = Array.from(doc.querySelector('.checklist.visible')
+        .querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
+    assert(satLabels.indexOf('平板') >= 0, '周六仍应带平板');
+    assert(satLabels.indexOf('笔袋') >= 0, '周六仍应带笔袋');
+    window.__setTestToday(3); window.selectDay(3);
+    const wedLabels = Array.from(doc.querySelector('.checklist.visible')
+        .querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
+    assert(wedLabels.indexOf('平板') < 0, '周三不应带平板');
+    assert(wedLabels.indexOf('笔袋') < 0, '周三不应带笔袋');
 });
 
 test('所有日期不含普通手机（周三六签到手机除外）', () => {
@@ -538,11 +568,15 @@ test('设置中心：可开可关，含通用/数据/关于三分区', () => {
     assert(!doc.getElementById('settingsSheet').classList.contains('open'), 'sheet should be closed');
 });
 
-test('更新日志面板渲染出 v2.6.0', () => {
+test('更新日志面板渲染出 v2.8.0 与最近 6 版', () => {
     window.openSheet('changelog');
     const txt = doc.getElementById('changelogBody').textContent;
-    assert(txt.includes('v2.6.0'), 'changelog should include v2.6.0');
-    assert(txt.includes('设置中心'), 'changelog should mention 设置中心');
+    assert(txt.indexOf('v2.8.0') >= 0, 'changelog should include v2.8.0');
+    assert(txt.indexOf('全天详情') >= 0, 'changelog should mention 全天详情');
+    assert(txt.indexOf('下午回家') >= 0, 'changelog should mention 下午回家');
+    assert(txt.indexOf('跨设备') >= 0 || txt.indexOf('离线') >= 0 || txt.indexOf('焦点') >= 0, 'changelog 应含历史版本关键词');
+    ['v2.8.0','v2.7.2','v2.7.1','v2.7.0','v2.6.2','v2.6.1'].forEach(v =>
+        assert(txt.indexOf(v) >= 0, 'changelog panel should include ' + v));
     window.closeSheet();
 });
 
@@ -685,7 +719,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.7.2', 'manifest 版本应为 2.7.2');
+    eq(mf.version, '2.8.0', 'manifest 版本应为 2.8.0');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -698,7 +732,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.7.2'"), 'sw CACHE_NAME 必须升到 v2.7.2');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.8.0'"), 'sw CACHE_NAME 必须升到 v2.8.0');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -712,19 +746,28 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.7.2', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.8.0', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.7.2'"), 'ANN_VERSION 应为 2.7.2');
-    assert(html.includes('v2.7.2 · 修 bug 与无障碍'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.7\.2</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.7.2', 'package.json 版本');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.7.2', 'manifest 版本');
-    assert(html.includes("v: 'v2.7.2'"), '程序内 CHANGELOG 数组应含 v2.7.2');
+    assert(html.includes("var ANN_VERSION = '2.8.0'"), 'ANN_VERSION 应为 2.8.0');
+    assert(html.includes('v2.8.0 · 周三只带运动 + 天气全天详情'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.8\.0</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.8.0', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.8.0', 'manifest 版本');
+    assert(html.includes("v: 'v2.8.0'"), '程序内 CHANGELOG 数组应含 v2.8.0');
     // 程序内 CHANGELOG 只保留最近 6 版
-    ['v2.7.2','v2.7.1','v2.7.0','v2.6.2','v2.6.1','v2.6.0'].forEach(v =>
-        assert(html.includes(`v: '${v}'`), `程序内 CHANGELOG 应含 ${v}`));
-    assert(!html.includes("v: 'v2.5.8'") && !html.includes("v: 'v2.5.6'"),
-        '程序内 CHANGELOG 只保留最近 6 版（v2.5.8/v2.5.6 应已删除）');
+    ['v2.8.0','v2.7.2','v2.7.1','v2.7.0','v2.6.2','v2.6.1'].forEach(v =>
+        assert(html.includes("v: '" + v + "'"), '程序内 CHANGELOG 应含 ' + v));
+    assert(!html.includes("v: 'v2.6.0'") && !html.includes("v: 'v2.5.8'") && !html.includes("v: 'v2.5.6'"),
+        '程序内 CHANGELOG 只保留最近 6 版（v2.6.0/v2.5.8/v2.5.6 应已删除）');
+});
+
+test('v2.8.0：manifest 启动色与 index.html 的 theme-color 同为 #0a0a0a', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+    assert(html.includes('<meta name="theme-color" content="#0a0a0a">'), 'index.html theme-color 应为 #0a0a0a');
+    eq(mf.theme_color, '#0a0a0a', 'manifest theme_color 应为 #0a0a0a（v2.6.0 换暖调时漏改）');
+    eq(mf.background_color, '#0a0a0a', 'manifest background_color 应为 #0a0a0a');
+    assert(!html.includes('#0b0f16'), '不应再残留旧冷蓝 #0b0f16');
 });
 
 // ═══ v2.7.2 回归测试（本次修复项）═══
@@ -859,6 +902,143 @@ test('v2.7.2：无障碍补齐（焦点陷阱 / 读屏语义）', () => {
     // section-title::before 不应重复定义
     const beforeDefs = (html.match(/\.section-title::before\s*\{/g) || []).length;
     eq(beforeDefs, 1, '.section-title::before 只应定义一次（避免前者被静默覆盖）');
+});
+
+// ═══ v2.8.0 回归测试 ═══
+console.log('\n【v2.8.0 · 周三只带运动 + 天气全天详情】');
+
+test('v2.8.0 修复：天气警报改读结构化标记，不再用正则刮渲染后的天气 HTML', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    const fn = html.match(/function wxAlert\(\)\{[\s\S]*?\n  \}/);
+    assert(fn, '应能定位 wxAlert 函数');
+    assert(/dataset\.wxFlags/.test(fn[0]), 'wxAlert 应读 weatherContent.dataset.wxFlags');
+    assert(/JSON\.parse\(wc\.dataset\.wxFlags/.test(fn[0]), 'wxAlert 应解析结构化标记');
+    // 旧的两个正则判据不应还在
+    assert(!/var\s+hiNum/.test(fn[0]), 'wxAlert 不应再从文本刮最高温');
+    assert(!/中雨\|大雨\|阵雨/.test(fn[0]), 'wxAlert 不应再用 /中雨|大雨|阵雨/ 扫全文判雨');
+    // 写侧：renderWeather 必须把标记写进 dataset
+    assert(/content\.dataset\.wxFlags = JSON\.stringify\(content_wxFlags\)/.test(html),
+        'renderWeather 应把结构化标记写入 dataset');
+});
+
+test('v2.8.0：wxAlert 行为级 —— 结构化标记驱动警报的显示与切换', () => {
+    const dom3 = buildEnv();
+    const w = dom3.window, d3 = dom3.window.document;
+    // 逐小时全晴（否则逐小时有雨会正确地触发雨警报，测的就不是高温分支了）
+    const hourly = buildHours(TY, TM, TD, [
+        {h:6, text:'晴', pop:0, temp:25}, {h:7, text:'晴', pop:0, temp:26},
+        {h:8, text:'晴', pop:0, temp:27}, {h:9, text:'晴', pop:0, temp:28}
+    ]);
+    const cache = {
+        daily: [{ tempMax:'38', tempMin:'24', textDay:'晴', textNight:'晴', iconDay:'100', humidity:'50', windDirDay:'东', windScaleDay:'2' }],
+        hourly168: hourly, fromCache: false, t: Date.now()
+    };
+    w.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
+    const al = d3.getElementById('weatherAlert');
+    assert(al.className.indexOf('wx-alert--hot') >= 0, '38°C 应显示高温警报，got ' + al.className);
+    cache.daily[0].textDay = '暴雨';
+    w.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
+    assert(al.className.indexOf('wx-alert--typhoon') >= 0, '暴雨应切到红橙警示类，got ' + al.className);
+    cache.daily[0].textDay = '晴';
+    cache.daily[0].tempMax = '30';
+    w.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
+    assert(al.style.display === 'none', '晴天 30°C 应隐藏警报，got ' + al.className + ' / ' + al.style.display);
+});
+
+test('v2.8.0：天气卡有「全天详情」按钮，点击打开抽屉并渲染 24 小时表格', () => {
+    const dom4 = buildEnv();
+    const w = dom4.window, d4 = dom4.window.document;
+    const list = [];
+    for (let h = 0; h < 24; h++) list.push({ h: h, text: h % 4 === 0 ? '阵雨' : '多云', pop: h % 4 === 0 ? 70 : 0, temp: 24 + (h % 6) });
+    const hours = buildHours(TY, TM, TD, list);
+    const cache = {
+        daily: [
+            { tempMax:'31', tempMin:'23', textDay:'多云', textNight:'晴', iconDay:'101', humidity:'70', windDirDay:'南', windScaleDay:'2' },
+            { tempMax:'30', tempMin:'23', textDay:'晴', textNight:'晴', iconDay:'100', humidity:'60', windDirDay:'南', windScaleDay:'2' }
+        ],
+        hourly168: hours, fromCache: false, t: Date.now()
+    };
+    w.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
+    const btn = d4.querySelector('.wx-detail-btn');
+    assert(btn, '天气卡应有「全天详情」按钮');
+    assert(btn.getAttribute('onclick').indexOf("openSheet('weatherDetail')") >= 0, '按钮应调用 openSheet weatherDetail');
+    btn.click();
+    assert(d4.getElementById('weatherDetailSheet').classList.contains('open'), '抽屉应打开');
+    assert(d4.querySelector('#wxDetailBody .wx-dtable'), '详情应渲染 wx-dtable 表格');
+    const rows = d4.querySelectorAll('#wxDetailBody .wx-dtable tbody tr');
+    eq(rows.length, 24, '详情应渲染当天 24 个小时行，got ' + rows.length);
+    const ths = Array.from(d4.querySelectorAll('#wxDetailBody .wx-dtable th')).map(t => t.textContent);
+    eq(ths.join(','), '时,天气,温度,降水概率,风,湿度', '表头应为 时/天气/温度/降水概率/风/湿度');
+    const firstRow = rows[0].textContent;
+    assert(firstRow.indexOf('00:00') >= 0, '第一行应为 00:00，got ' + firstRow);
+    assert(firstRow.indexOf('阵雨') >= 0, '00:00 阵雨应显示在表格里');
+    assert(firstRow.indexOf('70%') >= 0, '降水概率 70% 应显示');
+    assert(rows[0].classList.contains('rain-row'), '有雨的时段行应有 rain-row 类');
+    assert(!rows[1].classList.contains('rain-row'), '无雨的时段行不应有 rain-row 类');
+    w.closeSheet();
+    assert(!d4.getElementById('weatherDetailSheet').classList.contains('open'), 'closeSheet 应能关闭详情抽屉');
+});
+
+test('v2.8.0：详情抽屉跟随切换日期，数据随选中日切换', () => {
+    const dom5 = buildEnv();
+    const w = dom5.window, d5 = dom5.window.document;
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    const MY = t.getFullYear(), MM = t.getMonth(), MD = t.getDate();
+    const todayH = buildHours(TY, TM, TD, [{h:8, text:'晴', pop:0, temp:26}]);
+    const tmrH = buildHours(MY, MM, MD, [{h:9, text:'雷阵雨', pop:88, temp:27}]);
+    const cache = {
+        daily: [
+            { tempMax:'31', tempMin:'23', textDay:'晴', textNight:'晴', iconDay:'100', humidity:'60', windDirDay:'东', windScaleDay:'2' },
+            { tempMax:'29', tempMin:'22', textDay:'雷阵雨', textNight:'晴', iconDay:'302', humidity:'75', windDirDay:'北', windScaleDay:'3' }
+        ],
+        hourly168: todayH.concat(tmrH), fromCache: false, t: Date.now()
+    };
+    w.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
+    w.openSheet('weatherDetail');
+    let body = d5.getElementById('wxDetailBody').textContent;
+    assert(body.indexOf('雷阵雨') < 0, '今天详情不应出现明天的天气');
+    const tomorrowDow = new Date(MY, MM, MD).getDay();
+    w.__wxSetForTest({ idx: 1, cache: cache, currentDay: tomorrowDow });
+    w.openSheet('weatherDetail');
+    body = d5.getElementById('wxDetailBody').textContent;
+    assert(body.indexOf('雷阵雨') >= 0, '明天详情应出现雷阵雨');
+    assert(d5.getElementById('wxDetailTitle').textContent.indexOf('全天逐小时') >= 0, '标题应含「全天逐小时」');
+});
+
+test('v2.8.0 修复：清除全部数据后重新勾满会重新计入完成次数', () => {
+    const dom6 = buildEnv();
+    const w = dom6.window, d6 = dom6.window.document;
+    w.__setTestToday(1); w.selectDay(1);
+    const checkAll = () => d6.querySelectorAll('.checklist.visible .item:not(.hidden)').forEach(it => {
+        if (!it.classList.contains('checked')) w.toggle(it);
+    });
+    checkAll();
+    assert(w.__getAppState().history.length >= 1, '全勾后应记录完成次数');
+    w.confirm = () => true;
+    w.clearAllData();
+    // clearAllData 会 selectDay 重选今天，清完再勾一遍
+    checkAll();
+    assert(w.__getAppState().history.length >= 1,
+        '清数据后重新勾满应再次计入完成次数（was-complete 未清会导致永远不再计入）');
+});
+
+test('v2.8.0 修复：导入 JSON 会清洗 dayStates 的非法键', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(/function _cleanDayStates\(o\)/.test(html), '应有 _cleanDayStates 清洗函数');
+    assert(/dayStates: _cleanDayStates\(d\.dayStates\)/.test(html),
+        'importData 应用 _cleanDayStates 清洗 dayStates');
+    assert(/\^\[0-6\]\$/.test(html), '_cleanDayStates 应只接受 0-6 键');
+});
+
+test('v2.8.0：死代码已清理（三时段 CSS / 弹窗 CSS / 未用令牌 / 死 DOM 引用 / 无调用函数）', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    ['.wx-periods {', '.wx-period {', '.wx-period-label', '.modal-input {', '.time-preset {',
+     '--indigo:', 'clearDataBtn:', 'rainToggle: document.getElementById',
+     'function _isToday(', 'function _summarizePeriod('].forEach(dead =>
+        assert(!html.includes(dead), '死代码应已删除：' + dead));
+    assert(!/rgba\(91,127,212/.test(html), '图书馆卡片不应残留冷蓝边框');
+    ['.wx-period-group {', '.wx-detail-btn {', 'function _renderWxDetail()', 'id="weatherDetailSheet"']
+        .forEach(live => assert(html.includes(live), '活代码不应被误删：' + live));
 });
 
 // ═══ 总结 ═══

@@ -1,5 +1,39 @@
 # 更新日志
 
+## v2.8.0 · 2026-10-02
+
+周三改为「上午健身房 + 下午回家」，天气卡新增全天逐小时详情，扫描修掉 6 个问题并清理一批死代码。
+
+### 需求变更
+
+| 变更 | 内容 |
+|---|---|
+| **周三下午回家** | v2.0 / v1.0 的 `gym` 清单删掉整个「下午图书馆」段（平板、平板充电器、笔袋、水杯、纸巾、雨伞），只留健身房装备 + 通用必备。可见项从 16 降到 10，进度分母自动跟着变小 |
+| **周三目的地文案** | 「💪 上午健身房 + 📚 下午东山口图书馆」→「💪 上午健身房 + 🏠 下午回家」。v1.0 方案的 dest 本来就写「下午回家」却挂着东山口清单段，属自相矛盾，一并修掉 |
+| **平板规则回调** | 平板 + 平板充电器从周二/三/五/六改为 **周二/五/六**（周三不再带）。周六下午广图仍带平板刷小鹅通 + 请辨文章，不受影响 |
+| **天气全天详情** | 天气卡标题栏右侧新增「全天详情 ›」按钮，点开是底部抽屉（复用既有 sheet 组件 + 焦点陷阱），表格展示当天 0~23 点逐小时的天气、温度、降水概率、风向风力、湿度。当天有雨的行整行变蓝，当前小时行高亮，底部标注时段数与最高/最低温 |
+
+### 修复的真实 bug
+
+| 问题 | 影响 | 根因 |
+|---|---|---|
+| **PWA 启动闪旧冷蓝** | 装成 App 打开时启动色是冷蓝 `#0b0f16`，与站内的暖调绢纸体系割裂 | v2.7.2 只改了 `index.html` 的 `<meta name="theme-color">`，漏了 `manifest.json` 的 `theme_color` / `background_color`（两处独立配置，改一处不会同步另一处） |
+| **天气警报靠刮 HTML 误判** | 每 15 秒的 `tick()` 用正则从已渲染的天气 HTML 里刮最高温与天气文案来判断警报（`/暴雨/`、`/~\s*(\d+)°/`）。天气文案一改就误判，且新增任何含「雨」「高温」字样的文案都会被扫进去 | 读渲染产物而非数据源。改为在 `renderWeather` 里一次算清结构化标记（storm/typhoon/thunder/wind/rain/hi + 逐小时的 hourRain/hourThunder），写进 `weatherContent.dataset.wxFlags`，读侧只读 JSON |
+| **跨 IIFE 调不到 wxAlert** | 结构化标记写好了但警报不刷新 | `wxAlert` 定义在文件末尾倒计时那个 IIFE 里，`renderWeather` 所在 IIFE 作用域内不可见，`typeof wxAlert` 恒为 `'undefined'`。改走 `window.__wxAlert` 钩子 |
+| **清除数据后完成次数不再计入** | 清除全部数据后再重新勾满，进度到 100% 但「完成次数」不增加 | `clearAllData` 没清 `.checklist.was-complete`，`updateProgress` 靠这个标记去重，于是永远认为「已完成过」 |
+| **清除数据时跳回真实今天** | 正看着「明天」时点清除数据，会被硬拽回今天；若测试钩子冻结了今天（`_todayOverride`），重建出来的是明天清单但灰化成「非今明·不可勾选」，与「明天·可预勾选」标记同时出现，自相矛盾 | `clearAllData` 末尾硬写 `selectDay(new Date().getDay())`。改为读当前 active 按钮，与 `_guardEditable` 的口径对齐 |
+| **导入 JSON 不清洗 dayStates** | 导入一个键名不合法的文件，非法键会被写进云端，`/api/data` 白名单静默过滤 → 表现为「同步没报错但数据永远对不上」（v2.6.0 修过同一个坑，那次只洗了 `dsDates`） | `importData` 直接用 `d.dayStates`。新增 `_cleanDayStates()`，与 `_cleanDsDates` 并列 |
+| **图书馆目的地卡片冷蓝边框** | `.dest-card.library` 边框是冷蓝 `rgba(91,127,212,.32)`，背景与文字却是金色 | v2.6.0 换暖调时漏改。统一走金色边框 |
+
+### 死代码清理
+
+- **CSS**：整组 `.wx-periods` / `.wx-period*`（v2.6.x 三时段综合卡片遗留，v2.7.0 已改为 `.wx-period-group` 逐小时）、`.modal-input` / `.modal-btn` / `.time-preset` / `.time-custom-toggle`（v2.4.x 弹窗遗留，DOM 里零引用）、未使用令牌 `--indigo`
+- **JS**：`_summarizePeriod()`（三时段综合卡片配套函数，已无调用点）、`_isToday()`（无调用点）
+- **死 DOM 引用**：`$.clearDataBtn` / `$.rainToggle` / `$.rainItem` 三个 id 在 HTML 里早已不存在，缓存它们纯属误导
+- **冗余**：`parseInt(t)`（`t` 已是 number）
+
+---
+
 ## v2.7.2 · 2026-09-29
 
 扫描修复（对抗性审计 + jsdom 实测复验，非推测）。
