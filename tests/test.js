@@ -575,7 +575,7 @@ test('更新日志面板渲染出 v2.8.0 与最近 6 版', () => {
     assert(txt.indexOf('全天详情') >= 0, 'changelog should mention 全天详情');
     assert(txt.indexOf('下午回家') >= 0, 'changelog should mention 下午回家');
     assert(txt.indexOf('跨设备') >= 0 || txt.indexOf('离线') >= 0 || txt.indexOf('焦点') >= 0, 'changelog 应含历史版本关键词');
-    ['v2.8.0','v2.7.2','v2.7.1','v2.7.0','v2.6.2','v2.6.1'].forEach(v =>
+    ['v2.8.1','v2.8.0','v2.7.2','v2.7.1','v2.7.0','v2.6.2'].forEach(v =>
         assert(txt.indexOf(v) >= 0, 'changelog panel should include ' + v));
     window.closeSheet();
 });
@@ -719,7 +719,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.8.0', 'manifest 版本应为 2.8.0');
+    eq(mf.version, '2.8.1', 'manifest 版本应为 2.8.1');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -732,7 +732,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.8.0'"), 'sw CACHE_NAME 必须升到 v2.8.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.8.1'"), 'sw CACHE_NAME 必须升到 v2.8.1');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -746,16 +746,16 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.8.0', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.8.1', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.8.0'"), 'ANN_VERSION 应为 2.8.0');
-    assert(html.includes('v2.8.0 · 周三只带运动 + 天气全天详情'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.8\.0</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.8.0', 'package.json 版本');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.8.0', 'manifest 版本');
-    assert(html.includes("v: 'v2.8.0'"), '程序内 CHANGELOG 数组应含 v2.8.0');
+    assert(html.includes("var ANN_VERSION = '2.8.1'"), 'ANN_VERSION 应为 2.8.1');
+    assert(html.includes('v2.8.1 · 周三只带运动 + 天气全天详情'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.8\.1</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.8.1', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.8.1', 'manifest 版本');
+    assert(html.includes("v: 'v2.8.1'"), '程序内 CHANGELOG 数组应含 v2.8.1');
     // 程序内 CHANGELOG 只保留最近 6 版
-    ['v2.8.0','v2.7.2','v2.7.1','v2.7.0','v2.6.2','v2.6.1'].forEach(v =>
+    ['v2.8.1','v2.8.0','v2.7.2','v2.7.1','v2.7.0','v2.6.2'].forEach(v =>
         assert(html.includes("v: '" + v + "'"), '程序内 CHANGELOG 应含 ' + v));
     assert(!html.includes("v: 'v2.6.0'") && !html.includes("v: 'v2.5.8'") && !html.includes("v: 'v2.5.6'"),
         '程序内 CHANGELOG 只保留最近 6 版（v2.6.0/v2.5.8/v2.5.6 应已删除）');
@@ -1039,6 +1039,211 @@ test('v2.8.0：死代码已清理（三时段 CSS / 弹窗 CSS / 未用令牌 / 
     assert(!/rgba\(91,127,212/.test(html), '图书馆卡片不应残留冷蓝边框');
     ['.wx-period-group {', '.wx-detail-btn {', 'function _renderWxDetail()', 'id="weatherDetailSheet"']
         .forEach(live => assert(html.includes(live), '活代码不应被误删：' + live));
+});
+
+// ═══ v2.8.1 回归测试 ═══
+console.log('\n【v2.8.1 · 天气警报口径 + 键盘可访问性】');
+
+test('v2.8.1 修复：天气警报跟着选中日期走，无该日期数据时静默不弹', () => {
+    const dom7 = buildEnv();
+    const w = dom7.window, d7 = dom7.window.document;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const t2 = new Date(t); t2.setDate(t2.getDate() + 1);
+    const hoursOf = (dd, txt) => {
+        const o = [];
+        for (let h = 0; h < 24; h++) {
+            o.push({
+                fxTime: dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' +
+                       String(dd.getDate()).padStart(2, '0') + 'T' + String(h).padStart(2, '0') + ':00:00+08:00',
+                text: (txt && txt[h]) || '晴', pop: 0, temp: 25, icon: '100'
+            });
+        }
+        return o;
+    };
+    const cache = {
+        daily: [
+            { tempMax:'31', tempMin:'23', textDay:'暴雨', textNight:'晴', iconDay:'301', humidity:'70', windDirDay:'南', windScaleDay:'2' },
+            { tempMax:'29', tempMin:'22', textDay:'晴', textNight:'晴', iconDay:'100', humidity:'60', windDirDay:'北', windScaleDay:'3' }
+        ],
+        hourly168: hoursOf(t, { 6: '暴雨' }).concat(hoursOf(t2)),
+        fromCache: false, t: Date.now()
+    };
+    const al = d7.getElementById('weatherAlert');
+    // 今天暴雨 → 警报应显示
+    w.__wxSetForTest({ idx: 0, cache: cache, currentDay: t.getDay() });
+    eq(al.style.display, 'block', '今天有暴雨时应显示警报，got ' + al.style.display);
+    assert(al.textContent.indexOf('暴雨') >= 0, '警报文案应提到暴雨，got ' + al.textContent);
+    // 切到明天（晴天）→ 警报必须跟着切，不能留着今天的暴雨
+    w.__wxSetForTest({ idx: 1, cache: cache, currentDay: t2.getDay() });
+    eq(al.style.display, 'none',
+        '切到无降水的选中日期后不应继续显示上一个日期的警报（旧实现会残留「暴雨来袭」）');
+    // 切到预报没覆盖的日期 → 静默不弹，且不冒用别的日期的数据
+    w.__wxSetForTest({ idx: 8, cache: cache, currentDay: t.getDay() });
+    eq(al.style.display, 'none', '选中日期无天气数据时应静默不弹警报，绝不用别的日期冒充');
+    // renderWeather 早退时必须撤掉陈旧标记，否则 15 秒一次的 tick 会把旧警报重新点亮
+    assert(!d7.getElementById('weatherContent').dataset.wxFlags,
+        '该日期无数据时 weatherContent 上的 wxFlags 应被撤掉，而不是留着上一个日期的');
+    w.__countdownTick();
+    eq(al.style.display, 'none', '无数据时再跑一次 tick（15 秒定时器）警报也不应复活');
+});
+
+test('v2.8.1 修复：属于别的日期的天气标记会被丢弃（跨午夜/手改DOM 都不会冒名顶替）', () => {
+    // 这条覆盖 wxAlert 的日期戳校验分支：标记在，但戳对不上当前选中日 ⇒ 必须静默。
+    // 少了它，「拿今天的警报冒充别的日期」这个 P0 症状就没人守着了。
+    const domStale = buildEnv();
+    const wS = domStale.window, dS = domStale.window.document;
+    const WC = dS.getElementById('weatherContent');
+    const al = dS.getElementById('weatherAlert');
+    // 造一份「有暴雨」的标记，但日期戳写成别的日期
+    WC.dataset.wxFlags = JSON.stringify({
+        storm: true, typhoon: false, thunder: false, wind: false, rain: true, hourRain: true, hourThunder: false, hi: 31
+    });
+    WC.dataset.wxFlagsKey = '1999-1-1#0';
+    wS.__wxAlert();
+    eq(al.style.display, 'none', '日期戳对不上时不应显示警报（否则就是拿别的日期的天气冒充）');
+    // 戳对了就必须显示 —— 证明上面不是「一律静默」
+    WC.dataset.wxFlagsKey = wS.__wxFlagsKey();
+    wS.__wxAlert();
+    eq(al.style.display, 'block', '日期戳对得上时应正常显示警报');
+    assert(al.textContent.indexOf('暴雨') >= 0, '应显示暴雨警报，got ' + al.textContent);
+});
+
+test('v2.8.1 修复：平板电量开关用键盘触发时，副作用跟着执行（不只翻 checked）', () => {
+    const dom8 = buildEnv();
+    const w = dom8.window, d8 = dom8.window.document;
+    w.confirm = () => true;
+    w.restoreVersion(1);              // 平板电量开关在 v1.0 方案里
+    w.__setTestToday(6); w.selectDay(6);
+    const list = d8.querySelector('.checklist.visible');
+    const pw = list.querySelector('[data-tabletpower-toggle]');
+    assert(pw, 'v1.0 周六清单应含平板电量开关');
+    const state = () => {
+        const warn = list.querySelector('[data-tabletpower-warn]');
+        const tablet = list.querySelector('[data-dev="tablet"]');
+        const charger = list.querySelector('[data-dev="tablet-charger"]');
+        return {
+            checked: pw.classList.contains('checked'),
+            aria: pw.getAttribute('aria-checked'),
+            warnShown: !!warn && (warn.style.display === '' || warn.style.display === 'block'),
+            warnText: warn ? warn.textContent : '',
+            tabletHidden: tablet ? tablet.style.display === 'none' : false,
+            chargerHidden: charger ? charger.style.display === 'none' : false
+        };
+    };
+    const before = state();
+    pw.dispatchEvent(new w.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    const on = state();
+    assert(!before.checked && on.checked, '空格应切换 checked');
+    eq(on.aria, 'true', 'aria-checked 应同步为 true');
+    assert(!on.warnShown, '标记「已充满」时警告条应隐藏，旧实现只翻 checked 不执行副作用');
+    // 再按一次空格 = 没电，警告条与平板显隐都要变
+    pw.dispatchEvent(new w.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    const off = state();
+    assert(!off.checked, '再按一次空格应回到未充满');
+    assert(off.warnShown, '标记「没电」时警告条应显示');
+    assert(off.warnText.length > 0, '警告条应有文案');
+    assert(off.tabletHidden && off.chargerHidden,
+        '没电时平板与平板充电器都应隐藏 —— 这是旧实现漏掉的副作用');
+});
+
+test('v2.8.1 修复：下雨开关可以用空格 / 回车操作', () => {
+    const dom9 = buildEnv();
+    const w = dom9.window, d9 = dom9.window.document;
+    w.__setTestToday(2); w.selectDay(2);
+    const list = d9.querySelector('.checklist.visible');
+    const rt = list.querySelector('.rain-toggle');
+    const ri = list.querySelector('.rain-item');
+    assert(rt, '周二图书馆清单应含下雨开关');
+    assert(rt.hasAttribute('data-rain-toggle'), '下雨开关应有 data-rain-toggle 标记供键盘分派');
+    eq(rt.tabIndex, 0, '下雨开关应在 Tab 序里');
+    const before = { active: rt.classList.contains('active'), hidden: ri.classList.contains('hidden') };
+    rt.dispatchEvent(new w.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    const on = { active: rt.classList.contains('active'), aria: rt.getAttribute('aria-checked'), hidden: ri.classList.contains('hidden') };
+    assert(!before.active && on.active, '空格应能打开下雨开关（旧实现完全无反应）');
+    eq(on.aria, 'true', 'aria-checked 应同步为 true');
+    assert(!on.hidden, '下雨时「洞洞鞋」条件项应显示');
+    rt.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const off = { active: rt.classList.contains('active'), hidden: ri.classList.contains('hidden') };
+    assert(on.active && !off.active, '回车应能关闭下雨开关');
+    assert(off.hidden, '关掉后洞洞鞋条件项应重新隐藏');
+});
+
+test('v2.8.1 修复：关闭态抽屉内的控件离开 Tab 序', () => {
+    const dom10 = buildEnv();
+    const w = dom10.window, d10 = dom10.window.document;
+    const SHEETS = ['settingsSheet', 'changelogSheet', 'historySheet', 'weatherDetailSheet'];
+    SHEETS.forEach(id => {
+        const el = d10.getElementById(id);
+        assert(el, 'missing sheet: ' + id);
+        eq(el.getAttribute('aria-hidden'), 'true', id + ' 关闭时应有 aria-hidden=true');
+        eq(w.getComputedStyle(el).visibility, 'hidden',
+            id + ' 关闭时应有 visibility:hidden，否则里面的按钮仍在 Tab 序里（含「清除全部数据」）');
+        // 逐个按钮看计算样式：visibility 会继承，浏览器据此判定不可聚焦
+        const btns = el.querySelectorAll('button, a[href], input, select, textarea, [tabindex]');
+        btns.forEach(b => {
+            eq(w.getComputedStyle(b).visibility, 'hidden',
+                id + ' 内的控件在关闭态应继承 visibility:hidden');
+        });
+    });
+    // 打开后必须恢复可见，且焦点仍要移交进去（v2.7.2 的行为不能被破坏）
+    w.openSheet('settings');
+    const st = d10.getElementById('settingsSheet');
+    eq(w.getComputedStyle(st).visibility, 'visible', '打开后抽屉应可见');
+    eq(d10.activeElement.tagName, 'BUTTON', '打开后焦点应移入抽屉');
+    w.closeSheet();
+    eq(w.getComputedStyle(st).visibility, 'hidden', '关闭后应重新隐藏');
+});
+
+test('v2.8.1 修复：sw.js 预缓存清单不含仓库中不存在的 favicon，且安装失败会报出来', () => {
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    assert(!/\/favicon\.png/.test(sw),
+        'ASSETS 不该再列 /favicon.png：仓库里没有这个文件，addAll 是原子的，任一 URL 非 2xx 就整体 reject');
+    assert(!fs.existsSync(path.join(ROOT, 'favicon.png')),
+        '仓库确实没有 favicon.png —— 线上能取到的是更早部署留下的孤儿文件');
+    assert(/precache failed/.test(sw), 'install 应捕获 addAll 的失败并打日志，否则异常被 register().catch 吞掉');
+    // CACHE_NAME 不许动：改了等于全量重缓存
+    assert(/CACHE_NAME\s*=\s*'checklist-v2\.8\.1'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.8.1');
+});
+
+test('v2.8.1 修复：--lib 不再与 --coral 同值，图书馆卡片边框改用令牌', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    const lib = (html.match(/--lib:\s*(#[0-9a-fA-F]{6})/) || [])[1];
+    const coral = (html.match(/--coral:\s*(#[0-9a-fA-F]{6})/) || [])[1];
+    assert(lib, '应有 --lib 令牌');
+    assert(coral, '应有 --coral 令牌');
+    assert(lib.toLowerCase() !== coral.toLowerCase(),
+        `--lib(${lib}) 不应等于 --coral(${coral})，同色令牌会让语义丢失（CLAUDE.md 陷阱第 10 条）`);
+    // 图书馆卡片不该再有硬编码边框色
+    const rule = (html.match(/\.dest-card\.library \{[^}]*\}/) || [])[0];
+    assert(rule, '应有 .dest-card.library 规则');
+    assert(/border-color:\s*var\(--lib-border\)/.test(rule), '图书馆卡片边框应改用 --lib-border 令牌');
+    assert(!/rgba\(184,153,62,0\.34\)/.test(rule), '图书馆卡片不应残留硬编码边框色');
+    // --border 被引用二十多处，本轮不许动
+    assert(/--border:\s*rgba\(184,153,62,0\.14\)/.test(html), '--border 本轮不许改');
+    // --lib-glow 换成同色系，图书馆卡片与健身房卡片才拉得开
+    assert(/--lib-glow:\s*rgba\(143,168,154,0\.14\)/.test(html), '--lib-glow 应与 --lib 同色系');
+});
+
+test('v2.8.1：__wxFlagsKey 必须挂在 localhost 测试钩子守卫之外', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    // 挂进守卫里会在线上拿到 undefined，wxAlert 恒判为陈旧 ⇒ 所有天气警报被静默（功能倒退）
+    const guardIdx = html.indexOf("location.hostname === 'localhost'");
+    assert(guardIdx > 0, '应能找到 localhost 测试钩子守卫');
+    const hookIdx = html.indexOf('window.__wxFlagsKey = function');
+    assert(hookIdx > 0, '应能找到 __wxFlagsKey 定义');
+    const guardEnd = html.indexOf('\n        }\n', guardIdx);
+    assert(guardEnd > 0, '应能找到守卫的闭合');
+    assert(hookIdx > guardEnd,
+        '__wxFlagsKey 必须在守卫之外，否则线上 wxAlert 拿不到它会把所有警报静默掉');
+    // 线上（非 localhost）也要能拿到非空 key
+    const dom11 = new (require('jsdom').JSDOM)(html, {
+        runScripts: 'dangerously', url: 'https://outdoor-checklist.pages.dev/', pretendToBeVisual: true,
+        beforeParse(win) { win.fetch = function() { return Promise.reject(new Error('x')); }; }
+    });
+    const w11 = dom11.window;
+    assert(typeof w11.__wxFlagsKey === 'function', '线上环境也必须能拿到 __wxFlagsKey');
+    assert(String(w11.__wxFlagsKey()).length > 0, '__wxFlagsKey 必须返回非空值');
+    assert(typeof w11.__wxSetForTest === 'undefined', '测试钩子仍应只在 localhost 暴露');
 });
 
 // ═══ 总结 ═══

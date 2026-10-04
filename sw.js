@@ -1,17 +1,24 @@
-const CACHE_NAME = 'checklist-v2.8.0';
+const CACHE_NAME = 'checklist-v2.8.1';
 const ASSETS = [
   '/',
   '/manifest.json',
   '/assets/gym-270.jpg',
   '/assets/library-270.jpg',
-  '/favicon.png',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
+  // v2.8.1 修：addAll 是原子的，任一 URL 非 2xx 就整体 reject，
+  // 之前这个 rejected promise 直接冒到 waitUntil ⇒ SW 安装失败、离线缓存永不建立，
+  // 而 register(...).catch(function(){}) 又把异常吞了，用户看不到任何提示。
+  // 现在捕获并打日志，SW 仍能装上（下次打开再补缓存），故障至少可被定位。
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(c => c.addAll(ASSETS))
+      .catch(err => console.error('[sw] precache failed', err))
+  );
   self.skipWaiting();
 });
 

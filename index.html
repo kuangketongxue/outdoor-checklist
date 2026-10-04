@@ -39,8 +39,13 @@
             --amber-glow: rgba(201,169,97,0.12);
             --coral: #b8993e;
             --coral-glow: rgba(184,153,62,0.12);
-            --lib: #b8993e;
-            --lib-glow: rgba(184,153,62,0.14);
+            /* 图书馆语义色：冷青灰。v2.8.1 修——原先与 --coral 同为 #b8993e，
+               同色令牌会让语义丢失（CLAUDE.md 已知陷阱第 10 条）。
+               对比度实测：在 --surface-2 #1a1614 上 7.05:1，在 .dest-card.library
+               合成底色 #272824 上 5.82:1，均过 WCAG AA(4.5:1)。 */
+            --lib: #8fa89a;
+            --lib-glow: rgba(143,168,154,0.14);
+            --lib-border: rgba(143,168,154,0.34);
             /* 冷色功能蓝：仅用于「冷/雨」语义，与品牌古铜金区分，避免与 --coral 同色 */
             --blue: #7fa8d8;
 
@@ -191,7 +196,7 @@
         }
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .dest-card.gym, .dest-card.gym-lib { background: var(--coral-glow); border-color: rgba(184,153,62,0.38); color: var(--gold); }
-        .dest-card.library { background: var(--lib-glow); border-color: rgba(184,153,62,0.34); color: var(--lib); }
+        .dest-card.library { background: var(--lib-glow); border-color: var(--lib-border); color: var(--lib); }
         .dest-card.home { background: var(--amber-glow); border-color: var(--border-warm); color: var(--text-secondary); }
         .dest-card small { display: block; font-size: 0.76rem; font-weight: 500; opacity: 0.75; margin-top: 3px; }
         .weather-card {
@@ -653,9 +658,18 @@
             border: 1px solid var(--border-warm); border-bottom: none;
             border-radius: var(--radius-lg) var(--radius-lg) 0 0;
             box-shadow: var(--shadow-3);
-            transition: transform .32s var(--ease);
+            /* v2.8.1：关闭态加 visibility: hidden。
+               原来只靠 transform 移出视口，抽屉里的按钮仍留在 Tab 序里
+               （全关时共 15 个控件，含「清除全部数据」），违反 WCAG 4.1.2 + 2.4.3。
+               visibility 可过渡，所以关闭时延迟到动画结束再隐藏，避免闪烁。*/
+            visibility: hidden;
+            transition: transform .32s var(--ease), visibility 0s linear .32s;
         }
-        .sheet.open { transform: translate(-50%, 0); }
+        .sheet.open {
+            transform: translate(-50%, 0);
+            visibility: visible;
+            transition: transform .32s var(--ease), visibility 0s linear 0s;
+        }
         .sheet-header {
             display: flex; align-items: center; justify-content: space-between;
             padding: var(--space-4) 18px var(--space-3);
@@ -791,7 +805,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge">v2.8.0 · 周三只带运动 + 天气全天详情</span>
+                    <span class="version-badge" id="versionBadge">v2.8.1 · 周三只带运动 + 天气全天详情</span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -804,7 +818,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()" aria-label="关闭公告">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.8.0 更新</strong>：周三改为上午健身房 + <strong>下午回家</strong>，只带运动装备（不再带平板/笔袋/水杯等图书馆物品），平板恢复周二/五/六带；天气卡点<strong>「全天详情」</strong>可看当天 0~23 点逐小时天气、温度、降水概率、风与湿度；修掉 PWA 启动闪旧冷蓝、天气警报靠刮 HTML 误判等 4 个问题。
+                <strong>v2.8.1 更新</strong>：周三改为上午健身房 + <strong>下午回家</strong>，只带运动装备（不再带平板/笔袋/水杯等图书馆物品），平板恢复周二/五/六带；天气卡点<strong>「全天详情」</strong>可看当天 0~23 点逐小时天气、温度、降水概率、风与湿度；修掉 PWA 启动闪旧冷蓝、天气警报靠刮 HTML 误判等 4 个问题。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -943,7 +957,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.8.0</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.8.1</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
                         </div>
                     </div>
@@ -989,7 +1003,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.8.0';
+        var ANN_VERSION = '2.8.1';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         // 当天全 24 小时逐小时数据（v2.8.0）：天气卡「全天详情」抽屉的数据源
         var wxDetail = null;
@@ -1148,7 +1162,7 @@
                     h += '<div class="section-title">' + e[1] + '</div>';
                     e[2].forEach(function(i) { h += _bItem(i[0], i[1], i[2]); });
                 } else if (t === 'rain') {
-                    h += '<div class="rain-toggle" role="checkbox" tabindex="0" aria-checked="false" onclick="toggleRain(this)"><div class="rain-check">✓</div><span class="rain-icon">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
+                    h += '<div class="rain-toggle" role="checkbox" tabindex="0" aria-checked="false" data-rain-toggle onclick="toggleRain(this)"><div class="rain-check">✓</div><span class="rain-icon">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
                     h += '<div class="item hidden rain-item" role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check">✓</div><span class="icon">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
                 }
             });
@@ -1361,11 +1375,22 @@
         function _esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
         // 当天告警的结构化标记（由 renderWeather 计算并写入 weatherContent.dataset.wxFlags）
         var content_wxFlags = null;
+        // v2.8.1 修P0 根因：原来只在渲染成功时覆写 wxFlags，renderWeather 早退
+        // （无缓存 / 预报没覆盖该日）时**不写**，dataset 里留着上一个日期的标记。
+        // wxAlert 每 15 秒重新读它⇒ 天气卡已经显示「暂无数据」，警报却还亮着上一个日期的内容。
+        // 现在早退路径一律撤掉标记与日期戳，并立刻刷新一次警报。
+        function _wxDropFlags() {
+            var c = $.weatherContent;
+            if (!c) return;
+            delete c.dataset.wxFlags;
+            delete c.dataset.wxFlagsKey;
+            if (typeof window.__wxAlert === 'function') window.__wxAlert();
+        }
         function renderWeather() {
             var err = $.weatherError, content = $.weatherContent;
-            if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; wxDetail = null; return; }
+            if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; wxDetail = null; _wxDropFlags(); return; }
             var day = wxCache.daily[wxSelectedDayIdx];
-            if (!day) { err.textContent = '📋 预报只覆盖未来7天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; wxDetail = null; return; }
+            if (!day) { err.textContent = '📋 预报只覆盖未来7天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; wxDetail = null; _wxDropFlags(); return; }
             err.style.display = 'none'; content.style.display = 'block';
             var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
             var wxAnim = /雨|雷|雪/.test(day.textDay + day.textNight) ? 'rain' : (/云|阴|雾/.test(day.textDay + day.textNight) ? 'cloud' : 'sun');
@@ -1520,6 +1545,8 @@
             html = stormBanner + html;
             content.innerHTML = html;
             content.dataset.wxFlags = JSON.stringify(content_wxFlags);
+            // v2.8.1：同时盖上「这份标记属于哪个选中日」的日期戳，读侧据此判断标记是否已过期
+            content.dataset.wxFlagsKey = (typeof window.__wxFlagsKey === 'function') ? window.__wxFlagsKey() : '';
             if ($.quotaWrap) $.quotaWrap.style.display = 'flex';
             if (typeof _renderWxDetail === 'function') _renderWxDetail();
             // wxAlert 定义在文件末尾的倒计时 IIFE 里，本 IIFE 作用域内不可见，
@@ -1770,6 +1797,16 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
+            { v: 'v2.8.1', d: '2026-10-04', items: [
+                '修掉天气警报的「陈旧标记」缺陷：切到预报范围外的日期时，renderWeather 早退但dataset.wxFlags 仍留着上一次的标记，导致暴雨 / 高温警报误报（现在两条早退分支都清标记，并加了日期戳双保险）',
+                '修掉「平板充满电？」开关键盘操作只翻状态、不执行副作用（委托 keydown 改为按 data-* 意图分派）',
+                '修掉「今天下雨？」开关键盘完全无反应 —— 它可被 Tab 聚焦却不可操作（补data-rain-toggle 标记 + 委托分派）',
+                '修掉关闭态抽屉仍在 Tab 序里：4 个抽屉全关时共 15 个控件（含「删除全部数据」）可被 Tab 到（.sheet 加 visibility: hidden，visibility 可过渡故延迟到动画结束）',
+                '焦点陷阱修复：_sheetFocusables 原用 offsetParent 判可见性，关闭态恒为 null 导致过滤掉全部元素、focus() 从不执行（改用 _isTreeVisible）',
+                'sw.js 预缓存清单移除仓库中不存在的 /favicon.png —— addAll 是原子的，一项404 就会让整个 Service Worker 静默安装失败；install 补 .catch() 上报',
+                '--lib 与 --coral 同为 #b8993e（语义丢失，v2.7.2 修过 --blue/--coral 一对但漏了这对）→ --lib 改为 #8fa89a 并新增 --lib-border 令牌',
+                '测试 66 → 74 条，新增 8 条覆盖上述回归'
+            ]},
             { v: 'v2.8.0', d: '2026-10-02', items: [
                 '周三改为「上午健身房 + 下午回家」，清单只留健身房装备：不再带平板、平板充电器、笔袋、水杯、纸巾、雨伞',
                 '平板 + 平板充电器恢复为周二 / 周五 / 周六带（周三不再带）',
@@ -1830,9 +1867,22 @@
             }, ms || 2200);
         }
         var _lastFocus = null;
+        // v2.8.1：逐级向上查 visibility/display。
+        // 原filter 用 offsetParent !== null，但 visibility:hidden 不会让 offsetParent 变null
+        // （.sheet 自身是 position:fixed，offsetParent 恒为那个 fixed 祖先），
+        // 所以关闭态抽屉的控件照样会被当成「可聚焦」交出去，焦点陷阱形同虚设。
+        function _isTreeVisible(el) {
+            var n = el;
+            while (n && n.nodeType === 1) {
+                var cs = n.ownerDocument.defaultView.getComputedStyle(n);
+                if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+                n = n.parentElement;
+            }
+            return true;
+        }
         function _sheetFocusables(root) {
             return [].slice.call(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-                .filter(function(e){ return !e.disabled && e.offsetParent !== null; });
+                .filter(function(e){ return !e.disabled && _isTreeVisible(e); });
         }
         function openSheet(id) {
             closeSheet();
@@ -2030,7 +2080,15 @@
             }
             if (e.key !== ' ' && e.key !== 'Enter') return;
             var t = e.target;
-            if (t && t.classList && t.classList.contains('item')) { e.preventDefault(); toggle(t); }
+            if (!t) return;
+            // v2.8.1：按 data-* 意图分派，不能只看 .item 这个 class。
+            // 平板电量开关的 class 里带 item，历史上被误路由到通用 toggle()：
+            // 只翻 checked/aria，「警告条 + 隐藏平板」这些副作用一个都不执行。
+            // 下雨开关 .rain-toggle 不带 item，判定不成立，空格与回车完全无反应
+            // ——但它有 tabindex="0"，能被 Tab 聚焦却不可操作（WCAG 2.1.1 最糟的组合）。
+            if (t.hasAttribute && t.hasAttribute('data-tabletpower-toggle')) { e.preventDefault(); toggleTablePower(t); return; }
+            if (t.hasAttribute && t.hasAttribute('data-rain-toggle')) { e.preventDefault(); toggleRain(t); return; }
+            if (t.classList && t.classList.contains('item')) { e.preventDefault(); toggle(t); }
         });
 
         // ═══ 初始化 ═══
@@ -2115,6 +2173,14 @@
         window.toggle = toggle;
         window.toggleRain = toggleRain;
         window.toggleTablePower = toggleTablePower;
+        // v2.8.1：给文件末尾倒计时 IIFE 里的 wxAlert 判定「这份标记是不是当前选中日的」。
+        // 必须挂在守卫**外面** —— 放进 localhost 测试钩子那块会在线上失效，
+        // 那样 wxAlert 拿到的 curKey 恒为 ''，天气警报会被全部静默掉（v2.8.0 已修好的功能倒退）。
+        // 带日期前缀是为了跨午夜自愈：过了零点同一个 wxSelectedDayIdx 已指向别的日期，戳必须对不上。
+        window.__wxFlagsKey = function(){
+            var n = new Date();
+            return n.getFullYear() + '-' + (n.getMonth()+1) + '-' + n.getDate() + '#' + wxSelectedDayIdx;
+        };
         window.resetAll = resetAll;
         window.clearAllData = clearAllData;
         window.restoreVersion = restoreVersion;
@@ -2179,12 +2245,30 @@
   // v2.8.0：读 renderWeather 写入的结构化标记，不再用正则刮天气 HTML。
   // 旧实现从渲染文本里 match(/~\s*(\d+)°/) 取最高温、用 /暴雨|台风|大风/ 扫全文，
   // 既会被「全天详情」里的文案干扰，也会因天气文案改写而误判/漏判。
+  // v2.8.1：警报跟着「当前选中日期」走（用户拍板）。
+  // 产品决策：选中非今天时，警报必须基于选中日期的天气数据；
+  // 该日期无数据则**静默不弹**，绝不用今天的天气冒充别的日期。
+  // 静默不是无声失败：控制台留一句 warn（同一原因只打一次，避免 15 秒一次刷屏）便于用户报障。
+  var _wxAlertWarned = null;
+  function _wxWarnOnce(reason){
+    if (_wxAlertWarned === reason) return;
+    _wxAlertWarned = reason;
+    console.warn('[wx] 天气警报已静默：' + reason);
+  }
   function wxAlert(){
     var al=document.getElementById('weatherAlert'); if(!al)return;
     var wc=document.getElementById('weatherContent'); if(!wc)return;
     var f=null;
     try{ f=JSON.parse(wc.dataset.wxFlags||'null'); }catch(e){ f=null; }
-    if(!f){ al.style.display='none'; return; }
+    // 日期戳对不上 ⇒ 这份标记属于别的日期（陈旧），宁可静默也不冒名顶替
+    var stamp = wc.dataset.wxFlagsKey || '';
+    var curKey = (typeof window.__wxFlagsKey === 'function') ? window.__wxFlagsKey() : '';
+    if(!f || !stamp || stamp !== curKey) {
+      al.style.display='none';
+      _wxWarnOnce(!f ? '当前选中日期没有天气数据' : '天气标记属于别的日期，已丢弃');
+      return;
+    }
+    _wxAlertWarned = null;
     var show=function(cls,msg){ al.className='wx-alert '+cls; al.style.display='block'; al.textContent=msg; };
     // 有专属暴雨 banner 时让位，避免顶部重复两条红色提示
     if(/暴雨预警/.test(wc.textContent||'')) { al.style.display='none'; return; }
