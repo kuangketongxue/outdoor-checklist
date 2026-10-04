@@ -4,6 +4,7 @@ const ASSETS = [
   '/manifest.json',
   '/assets/gym-270.jpg',
   '/assets/library-270.jpg',
+  '/favicon.png',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-512.png'

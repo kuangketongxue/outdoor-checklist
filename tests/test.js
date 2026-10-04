@@ -1194,14 +1194,24 @@ test('v2.8.1 修复：关闭态抽屉内的控件离开 Tab 序', () => {
     eq(w.getComputedStyle(st).visibility, 'hidden', '关闭后应重新隐藏');
 });
 
-test('v2.8.1 修复：sw.js 预缓存清单不含仓库中不存在的 favicon，且安装失败会报出来', () => {
+test('v2.8.1：sw.js 预缓存清单里的文件都真实存在，且安装失败会报出来', () => {
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(!/\/favicon\.png/.test(sw),
-        'ASSETS 不该再列 /favicon.png：仓库里没有这个文件，addAll 是原子的，任一 URL 非 2xx 就整体 reject');
-    assert(!fs.existsSync(path.join(ROOT, 'favicon.png')),
-        '仓库确实没有 favicon.png —— 线上能取到的是更早部署留下的孤儿文件');
-    assert(/precache failed/.test(sw), 'install 应捕获 addAll 的失败并打日志，否则异常被 register().catch 吞掉');
-    // CACHE_NAME 不许动：改了等于全量重缓存
+    // 关键：断言「ASSETS 列出的文件都存在」，而不是断言某个文件不存在。
+    // addAll 是原子的 —— 任一 URL 取不到就整体 reject ⇒ SW 装不上、离线缓存永不建立。
+    // 以前这里写的是 assert(!existsSync('favicon.png'))，那是把「本地按需拉的副本里没有」
+    // 误当成「仓库里没有」，本地给假绿灯、CI 上必然红。已改成自洽的正向断言。
+    const m = sw.match(/const ASSETS = \[([\s\S]*?)\];/);
+    assert(m, '应能解析出 sw.js 的 ASSETS 数组');
+    const assets = (m[1].match(/'([^']+)'/g) || []).map(s => s.replace(/'/g, ''));
+    assert(assets.length > 0, 'ASSETS 不应为空');
+    assets.forEach(function (a) {
+        const rel = a === '/' ? 'index.html' : a.replace(/^\//, '');
+        assert(fs.existsSync(path.join(ROOT, rel)),
+            `ASSETS 列了 /${rel}，但仓库里没有这个文件 —— addAll 会整体 reject 导致 SW 安装失败`);
+    });
+    assert(/precache failed/.test(sw),
+        'install 应捕获 addAll 的失败并打日志，否则异常被 register().catch(function(){}) 静默吞掉');
+    // CACHE_NAME 必须随版本升级：改了等于全量重缓存，不改则用户一直拿旧版本
     assert(/CACHE_NAME\s*=\s*'checklist-v2\.8\.1'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.8.1');
 });
 
