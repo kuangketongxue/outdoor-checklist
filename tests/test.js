@@ -329,14 +329,62 @@ test('所有日期清单都含「耳机」且为必带（v2.6.1 起）', () => {
     });
 });
 
-test('英语一轮复习书全周都不带（v2.6.0 起）', () => {
+test('英语一轮复习书改成「仅周一带」（v2.9.0，v2.6.0~v2.8.1 为全周都不带）', () => {
     const has = (day) => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
-        return Array.from(visible.querySelectorAll('.item .label'))
+        // 断言「某天不含 X」必须用 :not(.hidden)——否则周四/日被隐藏的项仍会被读出来
+        return Array.from(visible.querySelectorAll('.item:not(.hidden) .label'))
             .map(l => l.textContent).includes('英语一轮复习书');
     };
-    [1, 2, 3, 4, 5, 6, 0].forEach(d => assert(!has(d), `day ${d} should NOT include 英语一轮复习书`));
+    assert(has(1), '周一应带英语一轮复习书');
+    [0, 2, 3, 4, 5, 6].forEach(d => assert(!has(d), `day ${d} should NOT 带英语一轮复习书`));
+});
+
+// ═══ v2.9.0 回归测试（周一专属物品）═══
+console.log('\n【v2.9.0 · 周一专属物品】');
+
+test('v2.9.0：周一可见清单含「牙刷牙杯」与「英语一轮复习书」，且带 data-day-only="1"', () => {
+    window.__setTestToday(1); window.selectDay(1);
+    const visible = doc.querySelector('.checklist.visible');
+    const labels = Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
+    assert(labels.includes('牙刷牙杯'), '周一应带牙刷牙杯');
+    assert(labels.includes('英语一轮复习书'), '周一应带英语一轮复习书');
+    ['牙刷牙杯', '英语一轮复习书'].forEach(t => {
+        const el = Array.from(visible.querySelectorAll('.item:not(.hidden)'))
+            .find(i => i.querySelector('.label').textContent === t);
+        eq(el.getAttribute('data-day-only'), '1', `${t} 应带 data-day-only="1"`);
+    });
+});
+
+test('v2.9.0：周四/周日同为 libBook，但不含这两件（走显隐而非独立清单）', () => {
+    [4, 0].forEach(d => {
+        window.__setTestToday(d); window.selectDay(d);
+        const visible = doc.querySelector('.checklist.visible');
+        eq(visible.id, 'libBookChecklist', `day ${d} 仍应复用 libBookChecklist（不新建独立清单）`);
+        const labels = Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
+        ['牙刷牙杯', '英语一轮复习书'].forEach(t =>
+            assert(labels.indexOf(t) < 0, `day ${d} 不应带 ${t}`));
+    });
+});
+
+test('v2.9.0：周一专属物品的勾选不跨天残留（隐藏时清 checked）', () => {
+    window.__setTestToday(1); window.selectDay(1);
+    const visible = doc.querySelector('.checklist.visible');
+    const brush = Array.from(visible.querySelectorAll('.item:not(.hidden)'))
+        .find(i => i.querySelector('.label').textContent === '牙刷牙杯');
+    window.toggle(brush);
+    assert(brush.classList.contains('checked'), '周一应能勾上牙刷牙杯');
+    window.__setTestToday(4); window.selectDay(4);
+    assert(!brush.classList.contains('checked'), '切到周四后牙刷牙杯的勾选应被清掉');
+    window.__setTestToday(1); window.selectDay(1);
+    const total = doc.querySelector('.checklist.visible').querySelectorAll('.item:not(.hidden)').length;
+    const st = doc.getElementById('progressLabel').textContent;
+    eq(st.split('/')[1].trim(), String(total), '进度分母应等于周一可见项数 ' + total);
+    // ⚠️ 收尾必须清干净：本用例勾过「牙刷牙杯」，若不清，后面的 dayStates 用例会因
+    // toggle 把已勾项取消而拿到空数组（DOM 状态在本套件里是跨用例共享的）。
+    window.resetAll();
+    delete window.__getAppState().dayStates['1'];
 });
 
 // ═══ 5. 天气功能测试 ═══
@@ -568,14 +616,15 @@ test('设置中心：可开可关，含通用/数据/关于三分区', () => {
     assert(!doc.getElementById('settingsSheet').classList.contains('open'), 'sheet should be closed');
 });
 
-test('更新日志面板渲染出 v2.8.0 与最近 6 版', () => {
+test('更新日志面板渲染出 v2.9.0 与最近 6 版', () => {
     window.openSheet('changelog');
     const txt = doc.getElementById('changelogBody').textContent;
-    assert(txt.indexOf('v2.8.0') >= 0, 'changelog should include v2.8.0');
+    assert(txt.indexOf('v2.9.0') >= 0, 'changelog should include v2.9.0');
+    assert(txt.indexOf('牙刷牙杯') >= 0, 'changelog 应提到本周新增的「牙刷牙杯」');
     assert(txt.indexOf('全天详情') >= 0, 'changelog should mention 全天详情');
     assert(txt.indexOf('下午回家') >= 0, 'changelog should mention 下午回家');
     assert(txt.indexOf('跨设备') >= 0 || txt.indexOf('离线') >= 0 || txt.indexOf('焦点') >= 0, 'changelog 应含历史版本关键词');
-    ['v2.8.1','v2.8.0','v2.7.2','v2.7.1','v2.7.0','v2.6.2'].forEach(v =>
+    ['v2.9.0','v2.8.1','v2.8.0','v2.7.2','v2.7.1','v2.7.0'].forEach(v =>
         assert(txt.indexOf(v) >= 0, 'changelog panel should include ' + v));
     window.closeSheet();
 });
@@ -719,7 +768,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.8.1', 'manifest 版本应为 2.8.1');
+    eq(mf.version, '2.9.0', 'manifest 版本应为 2.9.0');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -732,7 +781,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.8.1'"), 'sw CACHE_NAME 必须升到 v2.8.1');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.9.0'"), 'sw CACHE_NAME 必须升到 v2.9.0');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -746,19 +795,19 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.8.1', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.9.0', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.8.1'"), 'ANN_VERSION 应为 2.8.1');
-    assert(html.includes('v2.8.1 · 周三只带运动 + 天气全天详情'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.8\.1</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.8.1', 'package.json 版本');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.8.1', 'manifest 版本');
-    assert(html.includes("v: 'v2.8.1'"), '程序内 CHANGELOG 数组应含 v2.8.1');
+    assert(html.includes("var ANN_VERSION = '2.9.0'"), 'ANN_VERSION 应为 2.9.0');
+    assert(html.includes('v2.9.0 · 周一加牙刷牙杯 + 英语一轮复习书'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.9\.0</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.9.0', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.9.0', 'manifest 版本');
+    assert(html.includes("v: 'v2.9.0'"), '程序内 CHANGELOG 数组应含 v2.9.0');
     // 程序内 CHANGELOG 只保留最近 6 版
-    ['v2.8.1','v2.8.0','v2.7.2','v2.7.1','v2.7.0','v2.6.2'].forEach(v =>
+    ['v2.9.0','v2.8.1','v2.8.0','v2.7.2','v2.7.1','v2.7.0'].forEach(v =>
         assert(html.includes("v: '" + v + "'"), '程序内 CHANGELOG 应含 ' + v));
-    assert(!html.includes("v: 'v2.6.0'") && !html.includes("v: 'v2.5.8'") && !html.includes("v: 'v2.5.6'"),
-        '程序内 CHANGELOG 只保留最近 6 版（v2.6.0/v2.5.8/v2.5.6 应已删除）');
+    assert(!html.includes("v: 'v2.6.2'") && !html.includes("v: 'v2.6.1'") && !html.includes("v: 'v2.5.8'"),
+        '程序内 CHANGELOG 只保留最近 6 版（v2.6.2/v2.6.1/v2.5.8 应已删除）');
 });
 
 test('v2.8.0：manifest 启动色与 index.html 的 theme-color 同为 #0a0a0a', () => {
@@ -1212,7 +1261,7 @@ test('v2.8.1：sw.js 预缓存清单里的文件都真实存在，且安装失�
     assert(/precache failed/.test(sw),
         'install 应捕获 addAll 的失败并打日志，否则异常被 register().catch(function(){}) 静默吞掉');
     // CACHE_NAME 必须随版本升级：改了等于全量重缓存，不改则用户一直拿旧版本
-    assert(/CACHE_NAME\s*=\s*'checklist-v2\.8\.1'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.8.1');
+    assert(/CACHE_NAME\s*=\s*'checklist-v2\.9\.0'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.9.0');
 });
 
 test('v2.8.1 修复：--lib 不再与 --coral 同值，图书馆卡片边框改用令牌', () => {

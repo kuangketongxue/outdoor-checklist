@@ -805,7 +805,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge">v2.8.1 · 周三只带运动 + 天气全天详情</span>
+                    <span class="version-badge" id="versionBadge">v2.9.0 · 周一加牙刷牙杯 + 英语一轮复习书</span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -818,7 +818,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()" aria-label="关闭公告">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.8.1 更新</strong>：周三改为上午健身房 + <strong>下午回家</strong>，只带运动装备（不再带平板/笔袋/水杯等图书馆物品），平板恢复周二/五/六带；天气卡点<strong>「全天详情」</strong>可看当天 0~23 点逐小时天气、温度、降水概率、风与湿度；修掉 PWA 启动闪旧冷蓝、天气警报靠刮 HTML 误判等 4 个问题。
+                <strong>v2.9.0 更新</strong>：<strong>周一</strong>清单新增 <strong>牙刷牙杯</strong> 与 <strong>英语一轮复习书</strong>（按天专属，其余天不显示、不计入进度分母）；天气卡全天详情、PWA 启动色、周三清单等 v2.8.x 改动继续有效。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -957,7 +957,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.8.1</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.9.0</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
                         </div>
                     </div>
@@ -1003,7 +1003,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.8.1';
+        var ANN_VERSION = '2.9.0';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         // 当天全 24 小时逐小时数据（v2.8.0）：天气卡「全天详情」抽屉的数据源
         var wxDetail = null;
@@ -1146,6 +1146,7 @@
                 if (t === 'dev:tablet') attr += ' data-dev="tablet"';
                 else if (t === 'dev:tablet-charger') attr += ' data-dev="tablet-charger"';
                 else if (t.indexOf('phone:') === 0) attr += ' data-phone="' + t.slice(6) + '"';
+                else if (t.indexOf('day:') === 0) attr += ' data-day-only="' + t.slice(4) + '"';
                 else if (t === 'important') cls += ' item-important';
             });
             return '<div class="item' + cls + '"' + attr + ' role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
@@ -1172,7 +1173,7 @@
         var VERSIONS = [
             {
                 ver: '2.0', date: '2026-07-23',
-                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情'],
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情','10-06(v2.9.0): 周一新增「牙刷牙杯」与「英语一轮复习书」（按天专属，走 data-day-only 显隐机制，不影响周四/日与进度分母）'],
                 schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
@@ -1211,7 +1212,7 @@
                         ['tip','info','📍 占座攻略：北楼6楼，做观光电梯到最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑连上广州市图书馆网络）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
+                        ['section','📦 出门必带物品',[['🪥','牙刷牙杯','day:1'],['📖','英语一轮复习书','day:1'],['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑连上广州市图书馆网络）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
                         ['rain']
                     ],
                     home:[
@@ -1690,6 +1691,15 @@
                 it.classList.toggle('hidden', !show);
                 if (!show) it.classList.remove('checked');
             });
+            // 按天专属物品（v2.9.0 起）：data-day-only="1"表示只在周1（周一）显示。
+            // 与 data-phone / data-dev 同机制：加/去 .hidden + 隐藏时 remove('checked')，
+            // 插在 _restoreDayState 之后（否则恢复逻辑会把隐藏项重新勾上）。
+            document.querySelectorAll('[data-day-only]').forEach(function(it) {
+                var only = (it.getAttribute('data-day-only')||'').split(',');
+                var show = only.indexOf(String(day)) >= 0;
+                it.classList.toggle('hidden', !show);
+                if (!show) it.classList.remove('checked');
+            });
             _prevDay = day;
             _currentDay = day;
             wxSelectedDayIdx = off;
@@ -1797,6 +1807,12 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
+            { v: 'v2.9.0', d: '2026-10-06', items: [
+                '周一（libBook）新增两件：🪥 牙刷牙杯、📖 英语一轮复习书',
+                '新增 data-day-only="N" 显隐机制：与 data-phone / data-dev 同源（加/去 .hidden + 隐藏时 remove checked），插在 _restoreDayState 之后',
+                '进度分母自动跟上：updateProgress 仍按 .item:not(.hidden) 计数，周四/日分母不受影响',
+                '测试 74 → 77 条：新增「周一专属物品」「周四/日不含」「勾选不跨天残留」三条，并把 v2.6.0「英语一轮复习书全周都不带」改成「仅周一带」'
+            ]},
             { v: 'v2.8.1', d: '2026-10-04', items: [
                 '修掉天气警报的「陈旧标记」缺陷：切到预报范围外的日期时，renderWeather 早退但dataset.wxFlags 仍留着上一次的标记，导致暴雨 / 高温警报误报（现在两条早退分支都清标记，并加了日期戳双保险）',
                 '修掉「平板充满电？」开关键盘操作只翻状态、不执行副作用（委托 keydown 改为按 data-* 意图分派）',
@@ -1836,14 +1852,6 @@
                 '离线天气时恢复显示「离线模式 · 上次更新」提示与诊断按钮；超 48 小时的天气缓存不再使用',
                 '下雨开关 / 平板电量开关同样限制只能操作今天或明天；跨午夜后「今/明」标记自动刷新',
                 '背景图压缩（约 3.8MB → 0.3MB）；补齐 PWA 512 与 maskable 图标；仓库内部文件（docs/tests/配置）不再对外暴露'
-            ]},
-            { v: 'v2.6.2', d: '2026-09-19', items: [
-                '平板 + 平板充电器改为只有周二/周三带（周二新增、周六移除）',
-                '周二与周五共用图书馆清单，平板项周五自动隐藏、不参与进度计数'
-            ]},
-            { v: 'v2.6.1', d: '2026-09-16', items: [
-                '所有日期的清单新增「耳机」，并标记为必带',
-                'v2.0 / v1.0 两套方案同步生效，其余不变'
             ]},
         ];
 
