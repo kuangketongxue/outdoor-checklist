@@ -305,7 +305,7 @@ test('手机文案按日区分：周二/五抢票、周一/四/日连广图网�
     });
 });
 
-test('必带标记只有「家里钥匙」「手机」「耳机」', () => {
+test('必带标记 = 家里钥匙/手机/耳机（v2.10.0 起周六额外含笔袋）', () => {
     [1, 2, 3, 4, 5, 6, 0].forEach(day => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
@@ -313,8 +313,17 @@ test('必带标记只有「家里钥匙」「手机」「耳机」', () => {
         assert(imp.includes('家里钥匙'), `day ${day} 必带 should include 家里钥匙`);
         assert(imp.some(t => t.indexOf('手机（') === 0), `day ${day} 必带 should include 手机`);
         assert(!imp.includes('羊城通'), `day ${day} 羊城通 should NOT be 必带`);
-        imp.forEach(t => assert(t === '家里钥匙' || t.indexOf('手机（') === 0 || t === '耳机',
-            `day ${day} 必带只能是家里钥匙/手机/耳机，got ${t}`));
+        // v2.10.0：周六（gymLib）新增「笔袋」必带；其余天沿用家里钥匙/手机/耳机
+        const allowed = ['家里钥匙', '耳机', '笔袋'];
+        imp.forEach(t => assert(allowed.includes(t) || t.indexOf('手机（') === 0,
+            `day ${day} 必带只能是 家里钥匙/手机/耳机（周六另有笔袋），got ${t}`));
+        if (day === 6) assert(imp.includes('笔袋'), 'day 6 笔袋 should be marked 必带（v2.10.0 起）');
+        else assert(!imp.includes('笔袋'), 'day ' + day + ' 笔袋 should NOT be 必带（只有周六）');
+    });
+    // 收尾复位：DOM 状态跨用例共享
+    doc.querySelectorAll('.item.checked').forEach(it => {
+        it.classList.remove('checked');
+        it.setAttribute('aria-checked', 'false');
     });
 });
 
@@ -616,15 +625,16 @@ test('设置中心：可开可关，含通用/数据/关于三分区', () => {
     assert(!doc.getElementById('settingsSheet').classList.contains('open'), 'sheet should be closed');
 });
 
-test('更新日志面板渲染出 v2.9.0 与最近 6 版', () => {
+test('更新日志面板渲染出 v2.10.0 与最近 6 版', () => {
     window.openSheet('changelog');
     const txt = doc.getElementById('changelogBody').textContent;
-    assert(txt.indexOf('v2.9.0') >= 0, 'changelog should include v2.9.0');
-    assert(txt.indexOf('牙刷牙杯') >= 0, 'changelog 应提到本周新增的「牙刷牙杯」');
+    assert(txt.indexOf('v2.10.0') >= 0, 'changelog should include v2.10.0');
+    assert(txt.indexOf('笔袋') >= 0, 'changelog 应提到本周的「笔袋」必带');
+    assert(txt.indexOf('牙刷牙杯') >= 0, 'changelog 应提到「牙刷牙杯」');
     assert(txt.indexOf('全天详情') >= 0, 'changelog should mention 全天详情');
     assert(txt.indexOf('下午回家') >= 0, 'changelog should mention 下午回家');
     assert(txt.indexOf('跨设备') >= 0 || txt.indexOf('离线') >= 0 || txt.indexOf('焦点') >= 0, 'changelog 应含历史版本关键词');
-    ['v2.9.0','v2.8.1','v2.8.0','v2.7.2','v2.7.1','v2.7.0'].forEach(v =>
+    ['v2.10.0','v2.9.0','v2.8.1','v2.8.0','v2.7.2','v2.7.1'].forEach(v =>
         assert(txt.indexOf(v) >= 0, 'changelog panel should include ' + v));
     window.closeSheet();
 });
@@ -768,7 +778,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.9.0', 'manifest 版本应为 2.9.0');
+    eq(mf.version, '2.10.0', 'manifest 版本应为 2.10.0');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -781,7 +791,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.9.0'"), 'sw CACHE_NAME 必须升到 v2.9.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.10.0'"), 'sw CACHE_NAME 必须升到 v2.10.0');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -795,19 +805,22 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.9.0', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.10.0', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.9.0'"), 'ANN_VERSION 应为 2.9.0');
-    assert(html.includes('v2.9.0 · 周一加牙刷牙杯 + 英语一轮复习书'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.9\.0</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.9.0', 'package.json 版本');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.9.0', 'manifest 版本');
-    assert(html.includes("v: 'v2.9.0'"), '程序内 CHANGELOG 数组应含 v2.9.0');
+    assert(html.includes("var ANN_VERSION = '2.10.0'"), 'ANN_VERSION 应为 2.10.0');
+    assert(html.includes('v2.10.0 · 周六笔袋标必带'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.10\.0</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.10.0', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.10.0', 'manifest 版本');
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    assert(sw.includes("checklist-v2.10.0"), 'sw.js CACHE_NAME 应为 checklist-v2.10.0');
     // 程序内 CHANGELOG 只保留最近 6 版
-    ['v2.9.0','v2.8.1','v2.8.0','v2.7.2','v2.7.1','v2.7.0'].forEach(v =>
+    ['v2.10.0','v2.9.0','v2.8.1','v2.8.0','v2.7.2','v2.7.1'].forEach(v =>
         assert(html.includes("v: '" + v + "'"), '程序内 CHANGELOG 应含 ' + v));
-    assert(!html.includes("v: 'v2.6.2'") && !html.includes("v: 'v2.6.1'") && !html.includes("v: 'v2.5.8'"),
-        '程序内 CHANGELOG 只保留最近 6 版（v2.6.2/v2.6.1/v2.5.8 应已删除）');
+    assert(!html.includes("v: 'v2.7.0'") && !html.includes("v: 'v2.6.2'") && !html.includes("v: 'v2.6.1'"),
+        '程序内 CHANGELOG 只保留最近 6 版（v2.7.0/v2.6.2/v2.6.1 应已删除）');
+    // 条数必须恰好 6（防误删中段 / 忘删最旧）
+    eq((html.match(/\{ v: 'v2\./g) || []).length, 6, '程序内 CHANGELOG 应恰好 6 条');
 });
 
 test('v2.8.0：manifest 启动色与 index.html 的 theme-color 同为 #0a0a0a', () => {
@@ -817,6 +830,62 @@ test('v2.8.0：manifest 启动色与 index.html 的 theme-color 同为 #0a0a0a',
     eq(mf.theme_color, '#0a0a0a', 'manifest theme_color 应为 #0a0a0a（v2.6.0 换暖调时漏改）');
     eq(mf.background_color, '#0a0a0a', 'manifest background_color 应为 #0a0a0a');
     assert(!html.includes('#0b0f16'), '不应再残留旧冷蓝 #0b0f16');
+});
+
+// ═══ v2.10.0 回归测试（周六笔袋标必带 + 死代码清理）═══
+console.log('\n【v2.10.0 · 周六笔袋标必带】');
+
+test('v2.10.0：周六（gymLib）笔袋标记为必带，且只有周六', () => {
+    const impOf = (day) => {
+        window.__setTestToday(day); window.selectDay(day);
+        const visible = doc.querySelector('.checklist.visible');
+        return Array.from(visible.querySelectorAll('.item.item-important .label')).map(l => l.textContent);
+    };
+    assert(impOf(6).includes('笔袋'), '周六笔袋应为必带');
+    [1, 2, 3, 4, 5, 0].forEach(d =>
+        assert(!impOf(d).includes('笔袋'), 'day ' + d + ' 笔袋不应为必带'));
+    // 收尾复位：DOM 状态跨用例共享
+    doc.querySelectorAll('.item.checked').forEach(it => {
+        it.classList.remove('checked');
+        it.setAttribute('aria-checked', 'false');
+    });
+});
+
+test('v2.10.0：周六笔袋仍带 ✏️ 图标且文案未变（勾选 key 不受影响）', () => {
+    window.__setTestToday(6); window.selectDay(6);
+    const visible = doc.querySelector('.checklist.visible');
+    const el = Array.from(visible.querySelectorAll('.item:not(.hidden)'))
+        .find(i => i.querySelector('.label').textContent === '笔袋');
+    assert(el, '周六应可见笔袋');
+    eq(el.querySelector('.icon').textContent, '✏️', '笔袋图标');
+    assert(el.classList.contains('item-important'), '笔袋应有 item-important 类');
+    assert(el.getAttribute('aria-checked') === 'false', '新渲染项 aria-checked 应为 false');
+});
+
+test('v2.10.0：周六必带数由 3 增至 4，进度分母不变（17 项）', () => {
+    window.__setTestToday(6); window.selectDay(6);
+    const visible = doc.querySelector('.checklist.visible');
+    const imp = visible.querySelectorAll('.item.item-important').length;
+    eq(imp, 4, '周六必带应为 4 项（钥匙/手机/耳机/笔袋）');
+    const total = visible.querySelectorAll('.item:not(.hidden)').length;
+    eq(total, 17, '周六可见项数应仍为 17（加 important 不改分母）');
+    assert(/0 \/ 17/.test(doc.getElementById('progressLabel').textContent),
+        '进度应显示 0 / 17，实际 ' + doc.getElementById('progressLabel').textContent);
+});
+
+test('v2.10.0：死代码 .btn-primary 的样式定义与用法都已删除', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(!/\.btn-primary\s*\{/.test(html), '.btn-primary 的 CSS 定义应已删除');
+    // 用法（作为 class 出现）应为零；CHANGELOG / changes 数组里的文字提及不算用法
+    const asClass = (html.match(/class="[^"]*\bbtn-primary\b/g) || []).length;
+    eq(asClass, 0, 'btn-primary 不应出现在任何 class 属性里');
+    // 剥掉 CHANGELOG 与 VERSIONS[0].changes 两处日志文本后再数 JS 字符串字面量用法
+    const code = html
+        .replace(/var CHANGELOG = \[[\s\S]*?\n        \];/, '')
+        .replace(/changes: \[[^\]]*\]/, '');
+    eq((code.match(/btn-primary/g) || []).length, 0, '日志文本之外不应再有 btn-primary');
+    // 反向确认：日志文本里应留有本次删除的记录（说明确实删过而不是本来就没有）
+    assert(html.indexOf('btn-primary') >= 0, '日志文本里应留有本次删除的记录');
 });
 
 // ═══ v2.7.2 回归测试（本次修复项）═══
@@ -1261,7 +1330,7 @@ test('v2.8.1：sw.js 预缓存清单里的文件都真实存在，且安装失�
     assert(/precache failed/.test(sw),
         'install 应捕获 addAll 的失败并打日志，否则异常被 register().catch(function(){}) 静默吞掉');
     // CACHE_NAME 必须随版本升级：改了等于全量重缓存，不改则用户一直拿旧版本
-    assert(/CACHE_NAME\s*=\s*'checklist-v2\.9\.0'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.9.0');
+    assert(/CACHE_NAME\s*=\s*'checklist-v2\.10\.0'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.10.0');
 });
 
 test('v2.8.1 修复：--lib 不再与 --coral 同值，图书馆卡片边框改用令牌', () => {

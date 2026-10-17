@@ -722,7 +722,6 @@
         }
         .btn:hover { background: var(--surface-item-hover); color: var(--text-1); border-color: var(--border-warm); }
         .btn:active { transform: scale(0.97); }
-        .btn-primary { background: var(--amber-glow); border-color: var(--border-warm); color: var(--amber); }
         .btn-danger { border-color: var(--danger-border); color: var(--danger); }
         .btn-danger:hover { background: var(--coral-glow); color: #ffb4a4; }
         .btn-sm { padding: 6px 10px; font-size: var(--font-xs); }
@@ -805,7 +804,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge">v2.9.0 · 周一加牙刷牙杯 + 英语一轮复习书</span>
+                    <span class="version-badge" id="versionBadge">v2.10.0 · 周六笔袋标必带</span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -818,7 +817,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()" aria-label="关闭公告">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.9.0 更新</strong>：<strong>周一</strong>清单新增 <strong>牙刷牙杯</strong> 与 <strong>英语一轮复习书</strong>（按天专属，其余天不显示、不计入进度分母）；天气卡全天详情、PWA 启动色、周三清单等 v2.8.x 改动继续有效。
+                <strong>v2.10.0 更新</strong>：<strong>周六</strong>（上午健身房 + 下午广州市图书馆）的 <strong>✏️ 笔袋</strong> 标记为<strong>必带</strong>，漏带就要在图书馆现买；其余天的笔袋标记不变。周一牙刷牙杯 / 英语一轮复习书、v2.8.x 天气卡全天详情等改动继续有效。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -957,7 +956,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.9.0</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.10.0</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
                         </div>
                     </div>
@@ -1003,7 +1002,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.9.0';
+        var ANN_VERSION = '2.10.0';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         // 当天全 24 小时逐小时数据（v2.8.0）：天气卡「全天详情」抽屉的数据源
         var wxDetail = null;
@@ -1173,7 +1172,7 @@
         var VERSIONS = [
             {
                 ver: '2.0', date: '2026-07-23',
-                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情','10-06(v2.9.0): 周一新增「牙刷牙杯」与「英语一轮复习书」（按天专属，走 data-day-only 显隐机制，不影响周四/日与进度分母）'],
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情','10-06(v2.9.0): 周一新增「牙刷牙杯」与「英语一轮复习书」（按天专属，走 data-day-only 显隐机制，不影响周四/日与进度分母）','10-17(v2.10.0): 周六（gymLib）的「笔袋」标记为必带；扫描清掉死 CSS .btn-primary、修正 README/CLAUDE.md 过时描述'],
                 schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
@@ -1195,7 +1194,7 @@
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边用平板刷小鹅通+请辨文章一边等，有人走了立刻坐过去'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym important']]],
-                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
+                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋','important'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important']]],
                         ['rain']
                     ],
@@ -1807,6 +1806,12 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
+            { v: 'v2.10.0', d: '2026-10-17', items: [
+                '周六（gymLib）的 ✏️ 笔袋 标记为「必带」：朱砂左粗条 + 印泥底 + 加粗 + 印章徽章；其余天（周一/四/日的 libBook、周二/五的 lib）的笔袋标记不变',
+                '死代码清理：删除 .btn-primary（v2.10.0 扫描确认全文件无任何 HTML/JS 引用）',
+                '文档校正：README 测试数 66 → 77、CLAUDE.md 周三/六清单描述与平板带带日对齐 v2.8.0 事实',
+                '全面扫描实测：jsdom 冻结时间逐天跑 v2.0/v1.0 共 14 个组合，显隐、进度分母、容器 class 复位、aria-checked 一致性全部正常；线上 11 条敏感路径全部 404'
+            ]},
             { v: 'v2.9.0', d: '2026-10-06', items: [
                 '周一（libBook）新增两件：🪥 牙刷牙杯、📖 英语一轮复习书',
                 '新增 data-day-only="N" 显隐机制：与 data-phone / data-dev 同源（加/去 .hidden + 隐藏时 remove checked），插在 _restoreDayState 之后',
@@ -1845,13 +1850,6 @@
             { v: 'v2.7.1', d: '2026-09-20', items: [
                 '平板 + 平板充电器改为周二 / 周三 / 周五 / 周六带：周五不再隐藏，周六下午广图恢复带平板刷小鹅通 + 请辨文章',
                 '周一 / 周四 / 周日保持不带平板，其余物品、日程、文案不变'
-            ]},
-            { v: 'v2.7.0', d: '2026-09-19', items: [
-                '勾选数据带时间戳，超 48 小时自动失效 —— 修复上周勾选跨周残留、打开即误记「完成」',
-                '日程方案（v2.0/v1.0）选择持久化，刷新不再跳回默认；切换方案仍会先存快照',
-                '离线天气时恢复显示「离线模式 · 上次更新」提示与诊断按钮；超 48 小时的天气缓存不再使用',
-                '下雨开关 / 平板电量开关同样限制只能操作今天或明天；跨午夜后「今/明」标记自动刷新',
-                '背景图压缩（约 3.8MB → 0.3MB）；补齐 PWA 512 与 maskable 图标；仓库内部文件（docs/tests/配置）不再对外暴露'
             ]},
         ];
 
