@@ -6,7 +6,7 @@
 const ALLOW_ORIGIN = 'https://outdoor-checklist.pages.dev';
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
-  headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': ALLOW_ORIGIN },
+  headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': ALLOW_ORIGIN, 'Cache-Control': 'no-store' },
 });
 
 export async function onRequest(context) {

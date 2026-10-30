@@ -70,6 +70,7 @@ console.log('\n【DOM 初始化】');
 const dom = buildEnv();
 const { window } = dom;
 const doc = window.document;
+window.confirm = () => true;
 
 test('7 个星期按钮都存在', () => {
     const btns = doc.querySelectorAll('.day-btn');
@@ -305,7 +306,7 @@ test('手机文案按日区分：周二/五抢票、周一/四/日连广图网�
     });
 });
 
-test('必带标记 = 家里钥匙/手机/耳机（v2.10.0 起周六额外含笔袋）', () => {
+test('必带标记 = 家里钥匙/手机/耳机 + 周二/五平板充电器 + 周六笔袋（v2.11.0）', () => {
     [1, 2, 3, 4, 5, 6, 0].forEach(day => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
@@ -313,12 +314,14 @@ test('必带标记 = 家里钥匙/手机/耳机（v2.10.0 起周六额外含笔�
         assert(imp.includes('家里钥匙'), `day ${day} 必带 should include 家里钥匙`);
         assert(imp.some(t => t.indexOf('手机（') === 0), `day ${day} 必带 should include 手机`);
         assert(!imp.includes('羊城通'), `day ${day} 羊城通 should NOT be 必带`);
-        // v2.10.0：周六（gymLib）新增「笔袋」必带；其余天沿用家里钥匙/手机/耳机
-        const allowed = ['家里钥匙', '耳机', '笔袋'];
+        // v2.10.0：周六（gymLib）新增「笔袋」必带；v2.11.0：周二/五（lib）新增「平板充电器」必带
+        const allowed = ['家里钥匙', '耳机', '笔袋', '平板充电器'];
         imp.forEach(t => assert(allowed.includes(t) || t.indexOf('手机（') === 0,
-            `day ${day} 必带只能是 家里钥匙/手机/耳机（周六另有笔袋），got ${t}`));
+            `day ${day} 必带只能是 家里钥匙/手机/耳机（周二/五另有平板充电器，周六另有笔袋），got ${t}`));
         if (day === 6) assert(imp.includes('笔袋'), 'day 6 笔袋 should be marked 必带（v2.10.0 起）');
         else assert(!imp.includes('笔袋'), 'day ' + day + ' 笔袋 should NOT be 必带（只有周六）');
+        if (day === 2 || day === 5) assert(imp.includes('平板充电器'), `day ${day} 平板充电器 should be marked 必带（v2.11.0）`);
+        else assert(!imp.includes('平板充电器'), 'day ' + day + ' 平板充电器 should NOT be 必带（只有周二/五）');
     });
     // 收尾复位：DOM 状态跨用例共享
     doc.querySelectorAll('.item.checked').forEach(it => {
@@ -625,16 +628,16 @@ test('设置中心：可开可关，含通用/数据/关于三分区', () => {
     assert(!doc.getElementById('settingsSheet').classList.contains('open'), 'sheet should be closed');
 });
 
-test('更新日志面板渲染出 v2.10.0 与最近 6 版', () => {
+test('更新日志面板渲染出 v2.11.0 与最近 6 版', () => {
     window.openSheet('changelog');
     const txt = doc.getElementById('changelogBody').textContent;
-    assert(txt.indexOf('v2.10.0') >= 0, 'changelog should include v2.10.0');
+    assert(txt.indexOf('v2.11.0') >= 0, 'changelog should include v2.11.0');
     assert(txt.indexOf('笔袋') >= 0, 'changelog 应提到本周的「笔袋」必带');
     assert(txt.indexOf('牙刷牙杯') >= 0, 'changelog 应提到「牙刷牙杯」');
     assert(txt.indexOf('全天详情') >= 0, 'changelog should mention 全天详情');
     assert(txt.indexOf('下午回家') >= 0, 'changelog should mention 下午回家');
     assert(txt.indexOf('跨设备') >= 0 || txt.indexOf('离线') >= 0 || txt.indexOf('焦点') >= 0, 'changelog 应含历史版本关键词');
-    ['v2.10.0','v2.9.0','v2.8.1','v2.8.0','v2.7.2','v2.7.1'].forEach(v =>
+    ['v2.11.0','v2.10.0','v2.9.0','v2.8.1','v2.8.0','v2.7.2'].forEach(v =>
         assert(txt.indexOf(v) >= 0, 'changelog panel should include ' + v));
     window.closeSheet();
 });
@@ -778,7 +781,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.10.0', 'manifest 版本应为 2.10.0');
+    eq(mf.version, '2.11.0', 'manifest 版本应为 2.11.0');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -791,7 +794,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.10.0'"), 'sw CACHE_NAME 必须升到 v2.10.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.11.0'"), 'sw CACHE_NAME 必须升到 v2.11.0');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -805,20 +808,20 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.10.0', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.11.0', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.10.0'"), 'ANN_VERSION 应为 2.10.0');
-    assert(html.includes('v2.10.0 · 周六笔袋标必带'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.10\.0</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.10.0', 'package.json 版本');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.10.0', 'manifest 版本');
+    assert(html.includes("var ANN_VERSION = '2.11.0'"), 'ANN_VERSION 应为 2.11.0');
+    assert(html.includes('v2.11.0') && html.includes('badge-note') && html.includes('周二/五平板充电器必带'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.11\.0</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.11.0', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.11.0', 'manifest 版本');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("checklist-v2.10.0"), 'sw.js CACHE_NAME 应为 checklist-v2.10.0');
+    assert(sw.includes("checklist-v2.11.0"), 'sw.js CACHE_NAME 应为 checklist-v2.11.0');
     // 程序内 CHANGELOG 只保留最近 6 版
-    ['v2.10.0','v2.9.0','v2.8.1','v2.8.0','v2.7.2','v2.7.1'].forEach(v =>
+    ['v2.11.0','v2.10.0','v2.9.0','v2.8.1','v2.8.0','v2.7.2'].forEach(v =>
         assert(html.includes("v: '" + v + "'"), '程序内 CHANGELOG 应含 ' + v));
-    assert(!html.includes("v: 'v2.7.0'") && !html.includes("v: 'v2.6.2'") && !html.includes("v: 'v2.6.1'"),
-        '程序内 CHANGELOG 只保留最近 6 版（v2.7.0/v2.6.2/v2.6.1 应已删除）');
+    assert(!html.includes("v: 'v2.7.1'") && !html.includes("v: 'v2.7.0'") && !html.includes("v: 'v2.6.2'"),
+        '程序内 CHANGELOG 只保留最近 6 版（v2.7.1/v2.7.0/v2.6.2 应已删除）');
     // 条数必须恰好 6（防误删中段 / 忘删最旧）
     eq((html.match(/\{ v: 'v2\./g) || []).length, 6, '程序内 CHANGELOG 应恰好 6 条');
 });
@@ -903,6 +906,7 @@ test('v2.7.2 修复：清除数据不再把 v1.0 清单偷换成 v2.0', () => {
     // 行为级：v1.0 下清数据，home 清单内容不变
     const dom = buildEnv();
     const w = dom.window, doc = w.document;
+    w.confirm = () => true;
     w.__setTestToday(2);
     w.switchScheme(1);
     w.selectDay(2);
@@ -1037,6 +1041,9 @@ test('v2.8.0 修复：天气警报改读结构化标记，不再用正则刮渲�
     // 写侧：renderWeather 必须把标记写进 dataset
     assert(/content\.dataset\.wxFlags = JSON\.stringify\(content_wxFlags\)/.test(html),
         'renderWeather 应把结构化标记写入 dataset');
+    // v2.11.0：暴雨 banner 让位也得读结构化标记，不能再用 textContent 扫「暴雨预警」
+    assert(!/wc\.textContent/.test(fn[0]), 'wxAlert 不应再扫渲染文本判断暴雨 banner');
+    assert(/content\.dataset\.stormBanner/.test(html), 'renderWeather 应写 stormBanner 标记');
 });
 
 test('v2.8.0：wxAlert 行为级 —— 结构化标记驱动警报的显示与切换', () => {
@@ -1329,8 +1336,9 @@ test('v2.8.1：sw.js 预缓存清单里的文件都真实存在，且安装失�
     });
     assert(/precache failed/.test(sw),
         'install 应捕获 addAll 的失败并打日志，否则异常被 register().catch(function(){}) 静默吞掉');
+    assert((sw.match(/if \(r\.ok\)/g) || []).length >= 2, '网络请求失败/非 2xx 时不应写入缓存');
     // CACHE_NAME 必须随版本升级：改了等于全量重缓存，不改则用户一直拿旧版本
-    assert(/CACHE_NAME\s*=\s*'checklist-v2\.10\.0'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.10.0');
+    assert(/CACHE_NAME\s*=\s*'checklist-v2\.11\.0'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.11.0');
 });
 
 test('v2.8.1 修复：--lib 不再与 --coral 同值，图书馆卡片边框改用令牌', () => {
@@ -1372,6 +1380,121 @@ test('v2.8.1：__wxFlagsKey 必须挂在 localhost 测试钩子守卫之外', ()
     assert(typeof w11.__wxFlagsKey === 'function', '线上环境也必须能拿到 __wxFlagsKey');
     assert(String(w11.__wxFlagsKey()).length > 0, '__wxFlagsKey 必须返回非空值');
     assert(typeof w11.__wxSetForTest === 'undefined', '测试钩子仍应只在 localhost 暴露');
+    assert(typeof w11.__setTestCountdownBar === 'undefined', '倒计时测试钩子也只在 localhost 暴露');
+    assert(typeof w11.__countdownTick === 'undefined', '倒计时 tick 钩子也只在 localhost 暴露');
+});
+
+// ═══ v2.11.0 回归测试（平板充电器必带 + 扫描修复）═══
+console.log('\n【v2.11.0 · 周二/周五平板充电器必带】');
+
+test('v2.11.0：周二/周五平板充电器标记为必带，周六同款保持普通项', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    eq((html.match(/'dev:tablet-charger important'/g) || []).length, 1,
+        'important 只应加在 v2.0 lib（周二/五）那一处');
+    const impOf = (day) => {
+        window.restoreVersion(0);
+        window.__setTestToday(day); window.selectDay(day);
+        const visible = doc.querySelector('.checklist.visible');
+        return Array.from(visible.querySelectorAll('.item.item-important .label')).map(l => l.textContent.trim());
+    };
+    [2, 5].forEach(d => {
+        const imp = impOf(d);
+        assert(imp.includes('平板充电器'), `day ${d} 平板充电器应为必带，got ${JSON.stringify(imp)}`);
+    });
+    [1, 3, 4, 6, 0].forEach(d => {
+        const imp = impOf(d);
+        assert(!imp.includes('平板充电器'), `day ${d} 平板充电器不应为必带，got ${JSON.stringify(imp)}`);
+    });
+    window.restoreVersion(0);
+});
+
+test('v2.11.0 修复：v1.0 平板电量开关「没电」后，进度分母不含隐藏的平板/充电器', () => {
+    window.restoreVersion(1);
+    window.__setTestToday(6); window.selectDay(6);
+    const visible = doc.querySelector('.checklist.visible');
+    const pw = visible.querySelector('[data-tabletpower-toggle]');
+    const tablet = visible.querySelector('[data-dev="tablet"]');
+    const charger = visible.querySelector('[data-dev="tablet-charger"]');
+    assert(pw && tablet && charger, 'v1.0 周六应含电量开关/平板/充电器');
+    const totalBefore = visible.querySelectorAll('.item:not(.hidden)').length;
+    window.toggleTablePower(pw); // 「已充满」= 显示平板
+    window.toggleTablePower(pw); // 「没电」= 隐藏平板与充电器
+    const total = parseInt(doc.getElementById('progressLabel').textContent.split('/')[1].trim(), 10);
+    eq(total, totalBefore - 2, '没电时平板/充电器不应计入进度分母');
+    assert(tablet.style.display === 'none' && charger.style.display === 'none', '没电时平板/充电器应隐藏');
+    eq(tablet.getAttribute('aria-checked'), 'false', '隐藏的平板 aria-checked 应为 false');
+    eq(charger.getAttribute('aria-checked'), 'false', '隐藏的充电器 aria-checked 应为 false');
+    window.restoreVersion(0);
+    doc.querySelectorAll('.item.checked').forEach(it => {
+        it.classList.remove('checked'); it.setAttribute('aria-checked', 'false');
+    });
+});
+
+test('v2.11.0 修复：按天隐藏的手机/平板/专属项同步 aria-checked=false', () => {
+    window.restoreVersion(0);
+    window.__setTestToday(2); window.selectDay(2);
+    const visible = doc.querySelector('.checklist.visible');
+    const tablet = visible.querySelector('[data-dev="tablet"]');
+    const phone = visible.querySelector('[data-phone="library"]');
+    window.toggle(tablet); window.toggle(phone);
+    eq(tablet.getAttribute('aria-checked'), 'true', '勾选后 aria 应为 true');
+    window.__setTestToday(3); window.selectDay(3);
+    [tablet, phone].forEach(it => {
+        assert(it.classList.contains('hidden'), '隐藏项应带 .hidden');
+        assert(!it.classList.contains('checked'), '隐藏项不应保留 checked');
+        eq(it.getAttribute('aria-checked'), 'false', '隐藏项 aria-checked 应为 false');
+    });
+    // data-day-only：周一勾选的牙刷牙杯在周二隐藏时也要同步 aria
+    window.__setTestToday(1); window.selectDay(1);
+    const mondayList = doc.querySelector('.checklist.visible');
+    const tooth = Array.from(mondayList.querySelectorAll('.item')).find(it => {
+        const l = it.querySelector('.label');
+        return l && l.textContent.trim() === '牙刷牙杯';
+    });
+    assert(tooth, '周一清单应有牙刷牙杯');
+    window.toggle(tooth);
+    eq(tooth.getAttribute('aria-checked'), 'true', '勾选牙刷牙杯后 aria 应为 true');
+    window.__setTestToday(2); window.selectDay(2);
+    eq(tooth.getAttribute('aria-checked'), 'false', '周二隐藏牙刷牙杯时 aria 应为 false');
+    window.restoreVersion(0);
+});
+
+test('v2.11.0 修复：云端加载完成后恢复当前选中日（不是启动日）', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(html.includes('_restoreDayState(_t, _currentDay)'), '加载完成应恢复 _currentDay');
+    assert(!html.includes('_restoreDayState(_t, _initDay)'), '不应再恢复 _initDay');
+});
+
+test('v2.11.0：窄屏标题/版本徽章不挤压，天气刷新可键盘操作', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(html.includes('<meta name="mobile-web-app-capable" content="yes">'), '应补 mobile-web-app-capable');
+    assert(html.includes('.header .version-badge .badge-note { display: none; }'), '窄屏应隐藏版本徽章长注释');
+    assert(html.includes('.header .brand { font-size: 0.92rem; letter-spacing: 3px; white-space: nowrap; }'), '窄屏品牌应单行显示');
+    const btn = doc.getElementById('wxRefresh');
+    eq(btn.tagName, 'BUTTON', '天气刷新应为 button');
+    eq(btn.getAttribute('aria-label'), '刷新天气', '天气刷新应有 aria-label');
+});
+
+test('v2.11.0：天气警报/完成提示为 live region，装饰元素对读屏隐藏', () => {
+    eq(doc.getElementById('weatherAlert').getAttribute('role'), 'status', 'weatherAlert 应有 role=status');
+    eq(doc.getElementById('weatherAlert').getAttribute('aria-live'), 'polite', 'weatherAlert 应有 aria-live');
+    eq(doc.getElementById('completeMsg').getAttribute('role'), 'status', 'completeMsg 应有 role=status');
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(html.includes('<div class="check" aria-hidden="true">✓</div>'), '勾选圈应对读屏隐藏');
+    assert(html.includes('<span class="icon" aria-hidden="true">'), '物品图标应对读屏隐藏');
+});
+
+test('v2.11.0：中间件多重解码/点段折叠，数据 API 禁止缓存', () => {
+    const mw = fs.readFileSync(path.join(ROOT, 'functions', '_middleware.js'), 'utf8');
+    assert(/for \(let i = 0; i < 3/.test(mw), '应循环解码到稳定');
+    assert(/seg === '\.\.'/.test(mw), '应折叠 .. 段');
+    const api = fs.readFileSync(path.join(ROOT, 'functions', 'api', 'data.js'), 'utf8');
+    assert(/'Cache-Control': 'no-store'/.test(api), 'data API 应带 no-store');
+});
+
+test('v2.11.0：切换日程方案前有确认，避免误清空勾选', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(/function switchScheme\(idx\) \{[\s\S]*?confirm\(/.test(html), 'switchScheme 应先确认');
 });
 
 // ═══ 总结 ═══

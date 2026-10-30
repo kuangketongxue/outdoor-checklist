@@ -11,6 +11,7 @@
     <meta name="theme-color" content="#0a0a0a">
     <meta name="description" content="高三生出门清单助手 - 每日清单、天气预报，跨设备同步">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <style>
         :root {
@@ -126,7 +127,7 @@
             box-shadow: 0 18px 50px rgba(0,0,0,0.5);
         }
         .header { padding: 6px 0 18px; }
-        .header-row { display: flex; align-items: center; justify-content: space-between; }
+        .header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .header .brand { font-size: 1.05rem; font-weight: 700; color: var(--gold); letter-spacing: 6px; font-family: "Songti SC","STSong","SimSun",Georgia,serif; }
         .header .version-badge {
             display: inline-block; padding: 3px 10px;
@@ -163,7 +164,7 @@
         }
         .announcement-close:hover { color: var(--text-secondary); }
         .day-grid {
-            display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 20px;
+            display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-bottom: 20px;
             padding: 6px; background: rgba(10,10,10,0.42); border-radius: var(--radius-md);
             border: 1px solid var(--border);
         }
@@ -277,7 +278,6 @@
             transition: background .2s var(--ease), transform .2s var(--ease);
         }
         .wx-detail-btn:hover { background: rgba(201,169,97,0.22); transform: translateX(2px); }
-        .wx-detail-btn::after { content: ''; }
         .wx-dtable { width: 100%; border-collapse: collapse; }
         .wx-dtable th {
             position: sticky; top: 0; z-index: 1; background: var(--surface-1);
@@ -317,7 +317,13 @@
         }
         @keyframes stormPulse { 0%,100% { box-shadow: 0 0 12px rgba(239,68,68,0.25); } 50% { box-shadow: 0 0 22px rgba(239,68,68,0.48); } }
         .quota-wrap { display: flex; justify-content: flex-end; margin-top: 8px; }
-        .wx-key-set { font-size: 0.7rem; cursor: pointer; margin-left: 4px; opacity: 0.5; transition: opacity 0.2s, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+        .wx-key-set {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 32px; height: 32px; padding: 0; margin-left: 4px;
+            background: none; border: 0; border-radius: var(--radius-sm);
+            color: inherit; font-family: inherit; font-size: 0.8rem; cursor: pointer;
+            opacity: 0.55; transition: opacity 0.2s, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
         .wx-key-set:hover { opacity: 1; transform: rotate(180deg); }
         .progress-wrap { display: none; margin-bottom: 20px; animation: slideUp 0.3s ease; }
         .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -456,6 +462,10 @@
             body { padding: 10px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
             .container { padding: 20px 16px 32px; border-radius: var(--radius-md); }
             .header { padding: 4px 0 14px; }
+            .header .brand { font-size: 0.92rem; letter-spacing: 3px; white-space: nowrap; }
+            .header .version-badge { font-size: 0.56rem; padding: 3px 8px; letter-spacing: 0; white-space: nowrap; }
+            .header .version-badge .badge-note { display: none; }
+            .header-actions { gap: 6px; flex-shrink: 0; }
             .date-row { padding: 11px 0; }
             .date-text { font-size: 1rem; }
             .day-grid { gap: 3px; margin-bottom: 14px; padding: 5px; }
@@ -480,6 +490,8 @@
         @media (max-width: 360px) {
             .container { padding: 16px 12px; }
             .date-text { font-size: 0.94rem; }
+            .header .brand { font-size: 0.82rem; letter-spacing: 1.5px; }
+            .header .version-badge { font-size: 0.52rem; padding: 2px 6px; }
             .day-btn { padding: 8px 0; font-size: 0.66rem; }
             .day-grid { gap: 2px; }
             .item .label { font-size: 0.76rem; }
@@ -491,6 +503,10 @@
             body { padding: 20px; }
             .container { max-width: 540px; padding: 30px 28px; }
             .header { padding: 8px 0 20px; }
+            .header .brand { font-size: 0.95rem; letter-spacing: 4px; white-space: nowrap; }
+            .header .version-badge { font-size: 0.58rem; letter-spacing: 0; white-space: nowrap; }
+            .header .version-badge .badge-note { display: none; }
+            .header-actions { gap: 6px; flex-shrink: 0; }
             .date-row { padding: 16px 0; }
             .date-text { font-size: 1.2rem; }
             .day-grid { gap: 7px; }
@@ -804,7 +820,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge">v2.10.0 · 周六笔袋标必带</span>
+                    <span class="version-badge" id="versionBadge" aria-label="v2.11.0 · 周二/五平板充电器必带">v2.11.0<span class="badge-note"> · 周二/五平板充电器必带</span></span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -817,7 +833,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()" aria-label="关闭公告">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.10.0 更新</strong>：<strong>周六</strong>（上午健身房 + 下午广州市图书馆）的 <strong>✏️ 笔袋</strong> 标记为<strong>必带</strong>，漏带就要在图书馆现买；其余天的笔袋标记不变。周一牙刷牙杯 / 英语一轮复习书、v2.8.x 天气卡全天详情等改动继续有效。
+                <strong>v2.11.0 更新</strong>：<strong>周二 / 周五</strong>（广州市图书馆）的 <strong>🔌 平板充电器</strong> 标记为<strong>必带</strong>；周六同款保持普通项。另修复 v1.0 电量开关进度分母、云端加载期间切日恢复错清单、隐藏项 aria 不同步、窄屏标题挤压，并补齐天气刷新键盘操作与双编码路径拦截。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -832,10 +848,10 @@
         <div class="dest-card" id="destCard"></div>
         <div class="weather-card" id="weatherCard">
             <div class="weather-error" id="weatherError" role="alert" style="display:none">⚠️ 天气获取失败</div>
-            <div id="weatherAlert" class="wx-alert"></div>
+            <div id="weatherAlert" class="wx-alert" role="status" aria-live="polite"></div>
             <div id="weatherContent" style="display:none"></div>
             <div class="quota-wrap" id="quotaWrap" style="display:none">
-                <span class="wx-key-set" id="wxRefresh" title="刷新天气">🔄</span>
+                <button type="button" class="wx-key-set" id="wxRefresh" title="刷新天气" aria-label="刷新天气">🔄</button>
             </div>
         </div>
         <div class="progress-wrap" id="progressWrap">
@@ -850,7 +866,7 @@
         <div class="checklist" id="homeChecklist"></div>
         <div class="checklist" id="gzLibChecklist"></div>
         <div class="checklist" id="libBookChecklist"></div>
-        <div class="complete-msg" id="completeMsg" style="display:none">
+        <div class="complete-msg" id="completeMsg" role="status" aria-live="polite" style="display:none">
             <div class="stamp"><div class="stamp-inner"><span class="stamp-check">✓</span><span class="stamp-word">放 行</span></div></div>
             <div class="msg">全部搞定，出发吧</div>
             <div class="msg-sub">坚持的每一天，都会算数</div>
@@ -956,7 +972,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.10.0</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.11.0</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
                         </div>
                     </div>
@@ -1002,7 +1018,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.10.0';
+        var ANN_VERSION = '2.11.0';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         // 当天全 24 小时逐小时数据（v2.8.0）：天气卡「全天详情」抽屉的数据源
         var wxDetail = null;
@@ -1148,7 +1164,7 @@
                 else if (t.indexOf('day:') === 0) attr += ' data-day-only="' + t.slice(4) + '"';
                 else if (t === 'important') cls += ' item-important';
             });
-            return '<div class="item' + cls + '"' + attr + ' role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
+            return '<div class="item' + cls + '"' + attr + ' role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check" aria-hidden="true">✓</div><span class="icon" aria-hidden="true">' + icon + '</span><span class="label">' + label + '</span></div>';
         }
         function _bChecklist(els) {
             var h = '';
@@ -1157,13 +1173,13 @@
                 if (t === 'tip') h += '<div class="tip ' + e[1] + '">' + e[2] + '</div>';
                 else if (t === 'power') {
                     h += '<div class="section-title">🔋 设备电量</div>';
-                    h += '<div class="item" data-tabletpower-toggle role="checkbox" tabindex="0" aria-checked="false" onclick="toggleTablePower(this)"><div class="check">✓</div><span class="icon">🔋</span><span class="label">平板充满电？（没充满午回家学）</span></div>';
+                    h += '<div class="item" data-tabletpower-toggle role="checkbox" tabindex="0" aria-checked="false" onclick="toggleTablePower(this)"><div class="check" aria-hidden="true">✓</div><span class="icon" aria-hidden="true">🔋</span><span class="label">平板充满电？（没充满午回家学）</span></div>';
                 } else if (t === 'section') {
                     h += '<div class="section-title">' + e[1] + '</div>';
                     e[2].forEach(function(i) { h += _bItem(i[0], i[1], i[2]); });
                 } else if (t === 'rain') {
-                    h += '<div class="rain-toggle" role="checkbox" tabindex="0" aria-checked="false" data-rain-toggle onclick="toggleRain(this)"><div class="rain-check">✓</div><span class="rain-icon">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
-                    h += '<div class="item hidden rain-item" role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check">✓</div><span class="icon">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
+                    h += '<div class="rain-toggle" role="checkbox" tabindex="0" aria-checked="false" data-rain-toggle onclick="toggleRain(this)"><div class="rain-check" aria-hidden="true">✓</div><span class="rain-icon" aria-hidden="true">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
+                    h += '<div class="item hidden rain-item" role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check" aria-hidden="true">✓</div><span class="icon" aria-hidden="true">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
                 }
             });
             return h;
@@ -1172,7 +1188,7 @@
         var VERSIONS = [
             {
                 ver: '2.0', date: '2026-07-23',
-                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情','10-06(v2.9.0): 周一新增「牙刷牙杯」与「英语一轮复习书」（按天专属，走 data-day-only 显隐机制，不影响周四/日与进度分母）','10-17(v2.10.0): 周六（gymLib）的「笔袋」标记为必带；扫描清掉死 CSS .btn-primary、修正 README/CLAUDE.md 过时描述'],
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情','10-06(v2.9.0): 周一新增「牙刷牙杯」与「英语一轮复习书」（按天专属，走 data-day-only 显隐机制，不影响周四/日与进度分母）','10-17(v2.10.0): 周六（gymLib）的「笔袋」标记为必带；扫描清掉死 CSS .btn-primary、修正 README/CLAUDE.md 过时描述','10-30(v2.11.0): 周二/周五平板充电器标记必带；修复 v1.0 电量开关进度分母、加载期间切日错清单、隐藏项 aria 不同步、窄屏标题挤压、双编码路径回退首页'],
                 schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
@@ -1203,7 +1219,7 @@
                         ['tip','info','📍 占座攻略：北楼6楼，做观光电梯到最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['tip','info','📱 必须带手机'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
+                        ['tip','info','📱 必须带手机'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger important'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
                         ['rain']
                     ],
                     libBook:[
@@ -1384,6 +1400,7 @@
             if (!c) return;
             delete c.dataset.wxFlags;
             delete c.dataset.wxFlagsKey;
+            delete c.dataset.stormBanner;
             if (typeof window.__wxAlert === 'function') window.__wxAlert();
         }
         function renderWeather() {
@@ -1544,6 +1561,7 @@
             if (wxCache.fromCache) html += '<div class="wx-tip" style="color:var(--text-muted);font-size:0.65rem;margin-top:6px;">📡 离线缓存数据</div>';
             html = stormBanner + html;
             content.innerHTML = html;
+            if (stormBanner) content.dataset.stormBanner = '1'; else delete content.dataset.stormBanner;
             content.dataset.wxFlags = JSON.stringify(content_wxFlags);
             // v2.8.1：同时盖上「这份标记属于哪个选中日」的日期戳，读侧据此判断标记是否已过期
             content.dataset.wxFlagsKey = (typeof window.__wxFlagsKey === 'function') ? window.__wxFlagsKey() : '';
@@ -1610,19 +1628,30 @@
             // 勾选状态一律经 _setChecked 写：class 与 aria-checked 必须同步，
             // 否则云端恢复后读屏软件仍会播报「未勾选」（v2.7.2 修）
             function _setChecked(it,on){ it.classList[on?'add':'remove']('checked'); it.setAttribute('aria-checked', on?'true':'false'); }
+            // 洞洞鞋是「下雨」条件项：若恢复出已勾选，则同步把下雨开关打开，
+            // 否则会出现「隐藏但已勾选」——读屏与进度都和界面不一致。
+            function _syncRain(){
+                var ri=el.querySelector('.rain-item'), rt=el.querySelector('.rain-toggle');
+                if(ri && rt && ri.classList.contains('checked')){
+                    rt.classList.add('active'); rt.setAttribute('aria-checked','true');
+                    ri.classList.remove('hidden');
+                }
+            }
             var st=_appState.dayStates[String(day)];
-            if(!st||!Array.isArray(st)) { its.forEach(function(it){_setChecked(it,false);}); return; }
+            if(!st||!Array.isArray(st)) { its.forEach(function(it){_setChecked(it,false);}); _syncRain(); return; }
             // 跨周残留防护：勾选时间戳超过 48h（今晚预勾明天最多跨 ~28h）→ 视同清空
             var stamp=_appState.dsDates && _appState.dsDates[String(day)];
-            if (stamp && (Date.now() - stamp) > _DS_STALE_MS) { its.forEach(function(it){_setChecked(it,false);}); return; }
+            if (stamp && (Date.now() - stamp) > _DS_STALE_MS) { its.forEach(function(it){_setChecked(it,false);}); _syncRain(); return; }
             // 兼容 v2.5.x 的位置数组（boolean）；v2.6.0 起存已勾选物品名，清单改动不再清空
             if (st.length>0 && typeof st[0]==='boolean') {
-                if (st.length!==its.length) { its.forEach(function(it){_setChecked(it,false);}); return; }
+                if (st.length!==its.length) { its.forEach(function(it){_setChecked(it,false);}); _syncRain(); return; }
                 its.forEach(function(it,i){_setChecked(it,!!st[i]);});
+                _syncRain();
                 return;
             }
             var set={}; st.forEach(function(k){ set[k]=1; });
             its.forEach(function(it){ _setChecked(it, !!set[_itemKey(it)]); });
+            _syncRain();
         }
         function _showDestCard(type, day) {
             var isGym = (type==='gym'||type==='gymLib');
@@ -1674,13 +1703,13 @@
             document.querySelectorAll('[data-phone="library"]').forEach(function(it) {
                 var show = (day !== 3 && day !== 6);
                 it.classList.toggle('hidden', !show);
-                if (!show) it.classList.remove('checked');
+                if (!show) { it.classList.remove('checked'); it.setAttribute('aria-checked', 'false'); }
             });
             // 周三/六健身房签到带手机
             document.querySelectorAll('[data-phone="gym"]').forEach(function(it) {
                 var show = (day === 3 || day === 6);
                 it.classList.toggle('hidden', !show);
-                if (!show) it.classList.remove('checked');
+                if (!show) { it.classList.remove('checked'); it.setAttribute('aria-checked', 'false'); }
             });
             // 平板 + 平板充电器：只有周二/周五/周六带（v2.8.0 起，周三改下午回家故不再带；
             // v2.7.1~v2.7.2 为周二/三/五/六，v2.6.2 为仅周二/周三）
@@ -1688,7 +1717,7 @@
             document.querySelectorAll('[data-dev="tablet"],[data-dev="tablet-charger"]').forEach(function(it) {
                 var show = (day === 2 || day === 5 || day === 6);
                 it.classList.toggle('hidden', !show);
-                if (!show) it.classList.remove('checked');
+                if (!show) { it.classList.remove('checked'); it.setAttribute('aria-checked', 'false'); }
             });
             // 按天专属物品（v2.9.0 起）：data-day-only="1"表示只在周1（周一）显示。
             // 与 data-phone / data-dev 同机制：加/去 .hidden + 隐藏时 remove('checked')，
@@ -1697,7 +1726,7 @@
                 var only = (it.getAttribute('data-day-only')||'').split(',');
                 var show = only.indexOf(String(day)) >= 0;
                 it.classList.toggle('hidden', !show);
-                if (!show) it.classList.remove('checked');
+                if (!show) { it.classList.remove('checked'); it.setAttribute('aria-checked', 'false'); }
             });
             _prevDay = day;
             _currentDay = day;
@@ -1731,7 +1760,11 @@
         function toggleRain(t) { if (!_guardEditable()) return; t.classList.toggle('active'); var on=t.classList.contains('active'); t.setAttribute('aria-checked', on?'true':'false'); var ri=t.closest('.checklist').querySelector('.rain-item'); if(on)ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');ri.setAttribute('aria-checked','false');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
-            var all=cur.querySelectorAll('.item:not(.hidden)'),done=cur.querySelectorAll('.item.checked:not(.hidden)');
+            // 可见性要同时看 .hidden（按天显隐）与 inline display:none（v1.0 平板电量开关「没电」时隐藏）
+            var all=Array.prototype.filter.call(cur.querySelectorAll('.item'), function(it){
+                return !it.classList.contains('hidden') && it.style.display !== 'none';
+            });
+            var done=all.filter(function(it){ return it.classList.contains('checked'); });
             var total=all.length,count=done.length,pct=total>0?Math.round((count/total)*100):0;
             document.getElementById('progressFill').style.width=pct+'%';
             document.getElementById('progressPct').textContent=pct+'%';
@@ -1779,6 +1812,7 @@
             document.getElementById('completeMsg').style.display='none';
             document.getElementById('resetBtn').style.display='none';
             document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');i.setAttribute('aria-checked','false');});
+            document.querySelectorAll('.checklist').forEach(function(c){ c.classList.remove('was-complete'); });
             _resetRain();
             if(_prevDay!==null){delete _appState.dayStates[String(_prevDay)];delete _appState.dsDates[String(_prevDay)];delete _appState.dayStates['daystate_'+_prevDay];_debouncedSave();}
             _prevDay=null; cur=null;
@@ -1793,12 +1827,21 @@
             var tablet=list.querySelector('[data-dev="tablet"]'),charger=list.querySelector('[data-dev="tablet-charger"]');
             var activeBtn=document.querySelector('.day-btn.active');
             var selDay=activeBtn?parseInt(activeBtn.dataset.day):new Date().getDay();
-            var isGym=(scheduleMap[selDay]==='gym'||scheduleMap[selDay]==='gymLib');
             var warn=list.querySelector('[data-tabletpower-warn]');
-            if(!warn){warn=document.createElement('div');warn.setAttribute('data-tabletpower-warn','');warn.className='tip warning';el.parentNode.insertBefore(warn,el.nextSibling);}
-            if(powered){warn.style.display='none';if(tablet){tablet.querySelector('.icon').textContent='📱';tablet.querySelector('.label').textContent='平板';tablet.style.display='';}if(charger){charger.querySelector('.label').textContent='平板充电器';charger.style.display='';}}
-            else{warn.style.display='';warn.textContent=isGym?'🚫 平板没电 → 下午回家学！':'💻 平板没电 → 改带电脑！';if(tablet)tablet.style.display='none';if(charger)charger.style.display='none';}
+            if(!warn){warn=document.createElement('div');warn.setAttribute('data-tabletpower-warn','');warn.setAttribute('role','alert');warn.className='tip warning';el.parentNode.insertBefore(warn,el.nextSibling);}
+            if(powered){
+                warn.style.display='none';
+                if(tablet){tablet.querySelector('.icon').textContent='📱';tablet.querySelector('.label').textContent='平板';tablet.style.display='';}
+                if(charger){charger.querySelector('.label').textContent='平板充电器';charger.style.display='';}
+            }else{
+                warn.style.display='';
+                warn.textContent=(scheduleMap[selDay]==='gym')?'🚫 平板没电 → 下午回家学！':'💻 平板没电 → 改带电脑！';
+                [tablet,charger].forEach(function(it){
+                    if(it){ it.style.display='none'; it.classList.remove('checked'); it.setAttribute('aria-checked','false'); }
+                });
+            }
             updateProgress();
+            _savePrevDayState();
         }
 
         // ═══ 设置中心 · 更新日志 · 完成记录（v2.6.0） ═══
@@ -1806,6 +1849,15 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
+            { v: 'v2.11.0', d: '2026-10-30', items: [
+                '周二 / 周五（lib）的 🔌 平板充电器 标记为「必带」；周六（gymLib）同款保持普通项，进度分母与勾选 key 不变',
+                '修复：v1.0 平板电量开关选「没电」后，隐藏的平板/充电器仍被算进进度分母（现在按实际可见项计数）',
+                '修复：云端数据加载完成时总是恢复启动那天的清单，加载期间切日会恢复错日期（现在恢复当前选中日）',
+                '修复：隐藏的手机/平板/按天专属项只移除 checked 不同步 aria-checked，读屏可能仍播报已勾选',
+                '修复：窄屏下品牌与版本徽章挤压换行；天气刷新从 span 改为可键盘聚焦的 button',
+                '无障碍：天气警报/完成提示改为 live region，装饰性勾选与图标对读屏隐藏；补 mobile-web-app-capable',
+                '安全：中间件路径规范化支持多重百分号编码与 . / .. 段，堵住双编码路径回退首页；/api/data 响应加 no-store；SW 不再缓存非 2xx 响应'
+            ]},
             { v: 'v2.10.0', d: '2026-10-17', items: [
                 '周六（gymLib）的 ✏️ 笔袋 标记为「必带」：朱砂左粗条 + 印泥底 + 加粗 + 印章徽章；其余天（周一/四/日的 libBook、周二/五的 lib）的笔袋标记不变',
                 '死代码清理：删除 .btn-primary（v2.10.0 扫描确认全文件无任何 HTML/JS 引用）',
@@ -1846,10 +1898,6 @@
                 '抽屉加键盘焦点陷阱与焦点移交，进出设置可用 Tab / Esc',
                 '进度条加 progressbar 语义，公告、天气错误、倒计时加读屏播报',
                 '清理 v2.6.0 改配色时漏掉的冷蓝残留，统一雨/冷语义色'
-            ]},
-            { v: 'v2.7.1', d: '2026-09-20', items: [
-                '平板 + 平板充电器改为周二 / 周三 / 周五 / 周六带：周五不再隐藏，周六下午广图恢复带平板刷小鹅通 + 请辨文章',
-                '周一 / 周四 / 周日保持不带平板，其余物品、日程、文案不变'
             ]},
         ];
 
@@ -1949,6 +1997,7 @@
         }
         function switchScheme(idx) {
             if (idx === _curScheme) return;
+            if (!confirm('切换到 v' + (idx === 0 ? '2.0' : '1.0') + ' 会清空当前所有勾选（切换前会自动存快照，可在「完成记录」回滚），继续？')) return;
             restoreVersion(idx);
             toast('已切换到 v' + (idx === 0 ? '2.0' : '1.0'), 'success');
         }
@@ -2137,8 +2186,9 @@
         selectDay(_initDay);
         // 先加载云端数据再补 _restoreDayState，否则首屏勾选不还原（跨设备同步）
         _loadFromAPI().then(function() {
-          var _t = scheduleMap[_initDay] || 'lib';
-          if (typeof _restoreDayState === 'function') _restoreDayState(_t, _initDay);
+          // 加载期间用户可能已切到别的星期：恢复当前选中日，而不是启动时的 _initDay
+          var _t = scheduleMap[_currentDay] || 'lib';
+          if (typeof _restoreDayState === 'function') _restoreDayState(_t, _currentDay);
           updateProgress(); _renderStats();
         });
 
@@ -2214,7 +2264,9 @@
   var bar=document.createElement('div'); bar.className='countdown-bar'; bar.setAttribute('role','status'); bar.setAttribute('aria-live','polite'); bar.style.display='none';
   var dr=document.querySelector('.date-row');
   (dr?dr.parentNode:document.body).insertBefore(bar, dr?dr.nextSibling:null);
-  window.__setTestCountdownBar = function(){return bar;};
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '') {
+    window.__setTestCountdownBar = function(){return bar;};
+  }
   function activeDay(){var a=document.querySelector('.day-btn.active');return a?parseInt(a.dataset.day):-1;}
   function tick(){
     var t=new Date().getDay(), wd=(t===3||t===6);
@@ -2245,7 +2297,9 @@
     }
     wxAlert();
   }
-  window.__countdownTick = tick;
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '') {
+    window.__countdownTick = tick;
+  }
   setInterval(tick,15000);tick();
   // 界面天气提醒（不做系统推送，只在天气卡旁显示）
   // v2.8.0：读 renderWeather 写入的结构化标记，不再用正则刮天气 HTML。
@@ -2275,9 +2329,14 @@
       return;
     }
     _wxAlertWarned = null;
-    var show=function(cls,msg){ al.className='wx-alert '+cls; al.style.display='block'; al.textContent=msg; };
-    // 有专属暴雨 banner 时让位，避免顶部重复两条红色提示
-    if(/暴雨预警/.test(wc.textContent||'')) { al.style.display='none'; return; }
+    var show=function(cls,msg){
+      var cn='wx-alert '+cls;
+      if(al.className!==cn) al.className=cn;
+      if(al.style.display!=='block') al.style.display='block';
+      if(al.textContent!==msg) al.textContent=msg;
+    };
+    // 有专属暴雨 banner 时让位，避免顶部重复两条红色提示（v2.11.0：读结构化标记，不再刮渲染文本）
+    if(wc.dataset.stormBanner === '1') { al.style.display='none'; return; }
             if (f.typhoon) show('wx-alert--typhoon','🌪️ 台风警报：建议取消出行，不要出门！');
             else if(f.storm) show('wx-alert--typhoon','⚠️ 暴雨来袭，出门请带伞！');
             else if(f.thunder || f.hourThunder) show('wx-alert--typhoon','⚡ 有雷电，出门注意避险！');

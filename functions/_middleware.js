@@ -26,16 +26,23 @@ const BLOCK_PATTERNS = [
 
 // 规范化：解码百分号编码 → 折叠重复斜杠 → 去掉除根以外的所有尾斜杠
 function normalize(pathname) {
-  let p;
-  try {
-    p = decodeURIComponent(pathname);
-  } catch (e) {
-    // 非法编码（如 %zz）——按原样处理即可，下面的正则仍会拦住已知路径
-    p = pathname;
+  let p = pathname;
+  // 连续解码到稳定：CF 可能已解码一层，攻击者再用 %25 多套一层（v2.11.0）
+  for (let i = 0; i < 3; i++) {
+    let d;
+    try { d = decodeURIComponent(p); } catch (e) { break; }
+    if (d === p) break;
+    p = d;
   }
-  p = p.replace(/\/{2,}/g, '/');
-  if (p.length > 1) p = p.replace(/\/+$/, '');
-  return p || '/';
+  p = p.replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+  // 折叠 . 与 .. 段，避免 /assets/../CLAUDE.md 这类路径绕过前缀匹配
+  const parts = [];
+  for (const seg of p.split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') { parts.pop(); continue; }
+    parts.push(seg);
+  }
+  return '/' + parts.join('/');
 }
 
 export function onRequest(context) {

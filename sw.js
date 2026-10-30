@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checklist-v2.10.0';
+const CACHE_NAME = 'checklist-v2.11.0';
 const ASSETS = [
   '/',
   '/manifest.json',
@@ -38,8 +38,10 @@ function networkFirst(req) {
   if (req.method !== 'GET') return fetch(req);
   return fetch(req)
     .then(r => {
-      const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
-      caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
+      if (r.ok) {
+        const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
+        caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
+      }
       return r;
     })
     .catch(() => caches.match(req).then(c => c || new Response('', { status: 503 })));
@@ -50,8 +52,10 @@ function staleWhileRevalidate(req) {
   return caches.match(req).then(cached => {
     const net = fetch(req)
       .then(r => {
-        const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
-        caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
+        if (r.ok) {
+          const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
+          caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
+        }
         return r;
       })
       .catch(() => new Response('', { status: 503 }));

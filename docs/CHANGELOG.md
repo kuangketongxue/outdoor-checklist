@@ -1,5 +1,41 @@
 # 更新日志
 
+## v2.11.0 · 2026-10-30
+
+周二 / 周五的平板充电器标为必带，另做一次全面扫描（数据恢复 / 进度分母 / 无障碍 / 窄屏 / 路径规范化）。
+
+### 需求变更
+
+| 变更 | 内容 |
+|---|---|
+| **周二/周五平板充电器必带** | v2.0 方案 `lib` 清单（周二/周五共用）的「🔌 平板充电器」加 `important`，渲染朱砂左粗条 + 印泥底 + 加粗 + 「必带」印章徽章。周六 `gymLib` 的同名项保持普通项；进度分母与勾选 key 不变 |
+
+#### 为什么只改一处
+
+`lib` 清单**只有周二/周五用**（`schedule: {2:'lib',5:'lib'}`），周六 `gymLib` 是另一个 DOM 容器。
+所以只给 `lib` 里那一处加 `important`，周六天然不受影响，**不需要 `data-day-only`**。
+加 `important` 只加 class，不改进度分母，也不改物品文案（`dayStates` 的 key 不变）。
+
+### 扫描修复
+
+| 问题 | 根因 | 修复 |
+|---|---|---|
+| v1.0 平板电量开关「没电」后，隐藏的平板/充电器仍被算进进度分母 | `toggleTablePower` 用 inline `display:none` 隐藏，`updateProgress` 只按 `.item:not(.hidden)` 计数 | 可见性同时排除 `.hidden` 与 inline `display:none`；没电时同时清掉隐藏项的 `checked`/`aria-checked`，并保存状态 |
+| 云端数据加载完成时总是恢复「启动那天」的清单 | `_loadFromAPI().then()` 用的是 `_initDay`；加载期间切日会恢复错日期 | 改为恢复 `_currentDay` |
+| 按天隐藏的手机/平板/`data-day-only` 项只移除 `checked`，`aria-checked` 仍是 true | 三处隐藏分支都漏了 aria 同步 | 统一在隐藏时置 `aria-checked="false"`；并补「隐藏项 aria 与 class 一致」回归 |
+| 窄屏（≤768px）品牌与版本徽章换行挤压 | 品牌 letter-spacing 6px、徽章内长更新说明在 310px 内容宽内放不下 | 徽章说明拆进 `.badge-note` 并在 ≤480px 隐藏；品牌/徽章 `nowrap`，≤360px 再降一档字阶；`day-grid` 改用 `minmax(0,1fr)` |
+| 天气刷新控件是 `<span>`，只能鼠标点 | 无 `role`/`tabindex` | 改为 `<button type="button" aria-label="刷新天气">`，并按 32px 触控目标补样式 |
+| 天气警报/完成提示不是 live region；物品前的 ✓ 和 emoji 会被读屏念出来 | 缺少 `role="status" aria-live="polite"`；装饰性节点未 `aria-hidden` | 两处补 live region；`.check`/`.icon`/`.rain-check`/`.rain-icon` 加 `aria-hidden` |
+| `/%252FCLAUDE.md`、`/assets/%252e%252f..%252fCLAUDE.md` 返回 200（CF 回退首页） | 中间件只 `decodeURIComponent` 一次，且不折叠 `.`/`..` 段 | 连续解码最多 3 次到稳定，再折叠点段；线上验证这些路径恢复 404 |
+| 切换日程方案会立即清空勾选，没有确认 | `switchScheme` 直接调 `restoreVersion` | 切换前 `confirm`，文案说明会先存快照、可回滚 |
+| `/api/data` 响应没有缓存指令；SW 会把失败响应也写进缓存 | `json()` 只设 Content-Type / ACAO；`networkFirst` / `staleWhileRevalidate` 无条件 `cache.put` | 统一加 `Cache-Control: no-store`；SW 只在 `r.ok` 时写缓存 |
+
+### 测试
+
+81 → **89 条**（新增 8 条 v2.11.0 回归：周二/五充电器必带且仅一处、v1.0 电量开关分母、隐藏项 aria 同步、
+加载完成恢复当前日、窄屏/刷新按钮、live region、中间件多重解码与 no-store、切换方案确认；改写「必带」契约 1 条）。
+v2.10.0 的「81 → 84 条」是旧文档误写，实际为 77 → 81，本次一并校正。
+
 ## v2.10.0 · 2026-10-17
 
 周六的笔袋标为必带，附带一次全面扫描（死代码 / 版本同步 / 显隐实测 / 线上安全 / 文档校正）。
@@ -43,7 +79,7 @@ v2.10.0 改写为 `必带标记 = 家里钥匙/手机/耳机（v2.10.0 起周六
 
 ### 测试
 
-81 → **84 条**（新增 4 条 v2.10.0 回归：周六笔袋必带且仅周六、图标与文案未变、
+77 → **81 条**（新增 4 条 v2.10.0 回归：周六笔袋必带且仅周六、图标与文案未变、
 必带数 3→4 且分母仍 17、`.btn-primary` 已删除；改写 2 条既有断言）。
 版本同步用例加了「程序内 CHANGELOG 恰好 6 条」的计数断言，防再次漏删最旧条目。
 
