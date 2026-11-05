@@ -231,6 +231,14 @@
             background: linear-gradient(120deg, var(--gold), var(--amber));
             -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
         }
+        /* v2.11.1：不完整日（今天剩余时段 / 预报窗口首尾）的卡片区间取自日预报，加标签避免与逐小时混淆 */
+        .wx-range-all {
+            display: inline-block; vertical-align: middle; margin-left: 8px;
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.5px;
+            color: var(--text-secondary); background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border); padding: 2px 7px; border-radius: var(--radius-pill);
+            -webkit-text-fill-color: currentColor;
+        }
         @keyframes tempIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         .wx-desc { font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); margin-top: 2px; }
         .wx-meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -820,7 +828,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge" aria-label="v2.11.0 · 周二/五平板充电器必带">v2.11.0<span class="badge-note"> · 周二/五平板充电器必带</span></span>
+                    <span class="version-badge" id="versionBadge" aria-label="v2.11.1 · 天气温度口径统一">v2.11.1<span class="badge-note"> · 天气温度口径统一</span></span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -833,7 +841,7 @@
             <button class="announcement-close" onclick="dismissAnnouncement()" aria-label="关闭公告">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.11.0 更新</strong>：<strong>周二 / 周五</strong>（广州市图书馆）的 <strong>🔌 平板充电器</strong> 标记为<strong>必带</strong>；周六同款保持普通项。另修复 v1.0 电量开关进度分母、云端加载期间切日恢复错清单、隐藏项 aria 不同步、窄屏标题挤压，并补齐天气刷新键盘操作与双编码路径拦截。
+                <strong>v2.11.1 更新</strong>：修复<strong>天气温度口径自相矛盾</strong> —— 卡片与「全天详情」表格此前分别取日预报与逐小时预报，长预报期实测能差 6°；现在整日一律用逐小时实算、不完整日标注「全天」。另修复 <strong>23:00 后逐小时错位到次日</strong>。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -972,7 +980,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.11.0</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.11.1</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
                         </div>
                     </div>
@@ -1018,7 +1026,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.11.0';
+        var ANN_VERSION = '2.11.1';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         // 当天全 24 小时逐小时数据（v2.8.0）：天气卡「全天详情」抽屉的数据源
         var wxDetail = null;
@@ -1188,7 +1196,7 @@
         var VERSIONS = [
             {
                 ver: '2.0', date: '2026-07-23',
-                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情','10-06(v2.9.0): 周一新增「牙刷牙杯」与「英语一轮复习书」（按天专属，走 data-day-only 显隐机制，不影响周四/日与进度分母）','10-17(v2.10.0): 周六（gymLib）的「笔袋」标记为必带；扫描清掉死 CSS .btn-primary、修正 README/CLAUDE.md 过时描述','10-30(v2.11.0): 周二/周五平板充电器标记必带；修复 v1.0 电量开关进度分母、加载期间切日错清单、隐藏项 aria 不同步、窄屏标题挤压、双编码路径回退首页'],
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情','10-06(v2.9.0): 周一新增「牙刷牙杯」与「英语一轮复习书」（按天专属，走 data-day-only 显隐机制，不影响周四/日与进度分母）','10-17(v2.10.0): 周六（gymLib）的「笔袋」标记为必带；扫描清掉死 CSS .btn-primary、修正 README/CLAUDE.md 过时描述','10-30(v2.11.0): 周二/周五平板充电器标记必带；修复 v1.0 电量开关进度分母、加载期间切日错清单、隐藏项 aria 不同步、窄屏标题挤压、双编码路径回退首页','11-05(v2.11.1): 天气温度口径统一（卡片/表格/汇总同源）；修复 23:00 后逐小时错位到次日；不完整日卡片标注「全天」'],
                 schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
@@ -1409,9 +1417,67 @@
             var day = wxCache.daily[wxSelectedDayIdx];
             if (!day) { err.textContent = '📋 预报只覆盖未来7天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; wxDetail = null; _wxDropFlags(); return; }
             err.style.display = 'none'; content.style.display = 'block';
-            var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
+
+            // ═══ v2.11.1：逐小时按日期精确分组 ═══
+            // 旧实现用 order[wxSelectedDayIdx] 取「第 N 个出现过的日期」，隐含依赖 168h 窗口首条
+            // 恰好落在今天。23:00 之后窗口从「次日 00:00」开始，order[0] 就成了明天 ⇒
+            // 卡片是今天的日预报、逐小时表却列明天的数据（本次实测已复现）。
+            // 改为按 day.fxDate 精确匹配，不再依赖数组下标。
+            var now = new Date();
+            var selHours = [], selPeriods = [], dayHours = [], groups = {}, order = [];
+            if (wxCache.hourly168 && wxCache.hourly168.length > 0) {
+                for (var k = 0; k < wxCache.hourly168.length; k++) {
+                    var hh = wxCache.hourly168[k];
+                    var dt = new Date(hh.fxTime);
+                    var key = dt.getFullYear() + '-' + (dt.getMonth() < 9 ? '0' : '') + (dt.getMonth()+1)
+                            + '-' + (dt.getDate() < 10 ? '0' : '') + dt.getDate();
+                    if (!groups[key]) { groups[key] = []; order.push(key); }
+                    groups[key].push(hh);
+                }
+                order.sort();
+                // v2.11.1：只有日预报完全缺 fxDate 时才退回下标；一旦 fxDate 存在就认它。
+                // 否则 23:00 后今天已无逐小时，会静默回退到「明天」那一组 —— 卡片是今天、表格是明天。
+                var _dayKey = day.fxDate ? day.fxDate : order[wxSelectedDayIdx];
+                if (_dayKey && groups[_dayKey]) {
+                    dayHours = groups[_dayKey].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
+                }
+                if (wxSelectedDayIdx === 0) {
+                    // 今天：当前整点起未来6小时（跨日连续；不足6个按时间顺序从后续日期补足）
+                    var startHour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours());
+                    selHours = dayHours.filter(function(h){ return new Date(h.fxTime) >= startHour; }).slice(0, 6);
+                    for (var oi = 0; oi < order.length && selHours.length < 6; oi++) {
+                        if (day.fxDate && order[oi] <= day.fxDate) continue;
+                        var _nh = groups[order[oi]].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
+                        for (var ni = 0; ni < _nh.length && selHours.length < 6; ni++) selHours.push(_nh[ni]);
+                    }
+                } else {
+                    // 明天起：三重点时段逐小时（不合并，每段每小时独立显示）
+                    var SEGS = [[6,7,'6~7点'],[12,15,'12~15点'],[20,22,'20~22点']];
+                    SEGS.forEach(function(s2){
+                        var ph = dayHours.filter(function(h){ var hr = new Date(h.fxTime).getHours(); return hr >= s2[0] && hr <= s2[1]; });
+                        if (ph.length) selPeriods.push({ label: s2[2], hours: ph });
+                    });
+                }
+            }
+
+            // ═══ v2.11.1：温度口径统一 ═══
+            // 逐小时与日预报是和风的两套产品，预报期越长差得越多（本次实测 11-08 相差 6°）。
+            // 旧实现：卡片用日预报、抽屉表格用逐小时、汇总行又写回日预报 ⇒ 同一屏三个数互相打脸。
+            // 现在：整日 24 条齐全 ⇒ 卡片 / 表格 / 汇总一律用逐小时实算（单一口径）；
+            //       不完整日（今天剩余时段、预报窗口首尾）⇒ 卡片用日预报并标注「全天」，
+            //       汇总行只描述表格自身区间，不再冒充全天极值。
+            var dayLo = parseInt(day.tempMin), dayHi = parseInt(day.tempMax);
+            var hLo = null, hHi = null;
+            if (dayHours.length) {
+                hLo = dayHours.reduce(function(m,h){ return Math.min(m, parseInt(h.temp)); }, Infinity);
+                hHi = dayHours.reduce(function(m,h){ return Math.max(m, parseInt(h.temp)); }, -Infinity);
+            }
+            var fullDay = dayHours.length >= 24;
+            var lo = fullDay ? hLo : dayLo;
+            var hi = fullDay ? hHi : dayHi;
             var wxAnim = /雨|雷|雪/.test(day.textDay + day.textNight) ? 'rain' : (/云|阴|雾/.test(day.textDay + day.textNight) ? 'cloud' : 'sun');
-            var html = '<div class="wx-overview"><span class="wx-icon-big '+wxAnim+'">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+_esc(day.textDay)+' → '+_esc(day.textNight)+'</div></div></div>';
+            var _rangeTag = fullDay ? '' : '<span class="wx-range-all">全天</span>';
+            var html = '<div class="wx-overview"><span class="wx-icon-big '+wxAnim+'">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+lo+'° ~ '+hi+'°C</b>'+_rangeTag+'</div><div class="wx-desc">'+_esc(day.textDay)+' → '+_esc(day.textNight)+'</div></div></div>';
             html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+_esc(day.windDirDay)+' '+day.windScaleDay+'级</span></div>';
             // v2.8.0：天气警报所需的结构化标记。
             // 旧实现靠 wxAlert() 每 15 秒用正则去刮已渲染的天气 HTML（/暴雨/、/~\s*(\d+)°/），
@@ -1428,40 +1494,6 @@
                 hourThunder: false,
                 hi: hi
             };
-            // 逐小时/三重点时段：今天=当前整点起未来6小时；明天起=三时段(06-09/13-15/21-22)综合
-            var selHours = [], selPeriods = [], dayHours = [];
-            var now = new Date();
-            if (wxCache.hourly168 && wxCache.hourly168.length > 0) {
-                var groups = {}, order = [];
-                for (var k = 0; k < wxCache.hourly168.length; k++) {
-                    var hh = wxCache.hourly168[k];
-                    var dt = new Date(hh.fxTime);
-                    var key = dt.getFullYear() + '-' + (dt.getMonth()+1) + '-' + dt.getDate();
-                    if (!groups[key]) { groups[key] = []; order.push(key); }
-                    groups[key].push(hh);
-                }
-                var dayKey = order[wxSelectedDayIdx];
-                if (dayKey) {
-                    dayHours = groups[dayKey].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
-                    if (wxSelectedDayIdx === 0) {
-                        // 今天：当前整点起未来6小时（当前小时+往后5小时，跨日连续也只取6个）
-                        var startHour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours());
-                        selHours = dayHours.filter(function(h){ return new Date(h.fxTime) >= startHour; }).slice(0, 6);
-                        // 今天剩余不足6小时：从下一天补足（"未来6小时"应跨日连续）
-                        if (selHours.length < 6 && order[wxSelectedDayIdx+1]) {
-                            var nextHours = groups[order[wxSelectedDayIdx+1]].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
-                            for (var ni = 0; ni < nextHours.length && selHours.length < 6; ni++) selHours.push(nextHours[ni]);
-                        }
-                    } else {
-                        // 明天起：三重点时段逐小时（不合并，每段每小时独立显示）
-                        var SEGS = [[6,7,'6~7点'],[12,15,'12~15点'],[20,22,'20~22点']];
-                        SEGS.forEach(function(s){
-                            var ph = dayHours.filter(function(h){ var hr = new Date(h.fxTime).getHours(); return hr >= s[0] && hr <= s[1]; });
-                            if (ph.length) selPeriods.push({ label: s[2], hours: ph });
-                        });
-                    }
-                }
-            }
             // v2.8.0：dayHours 算完后补齐逐小时的雨/雷判定，并把当天全部逐小时缓存给「全天详情」抽屉
             content_wxFlags.hourRain = dayHours.some(function(h){ return /雨|雪/.test(h.text); });
             content_wxFlags.hourThunder = dayHours.some(function(h){ return /雷/.test(h.text); });
@@ -1471,6 +1503,7 @@
             wxDetail = {
                 title: (DAY_NAMES[_currentDay] || '当日') + ' · 全天逐小时',
                 hi: hi, lo: lo,
+                hoursLo: hLo, hoursHi: hHi, partial: !fullDay,
                 hours: dayHours.slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); })
             };
             // 暴雨预警 banner：今天 06:00~09:00 预报暴雨/大暴雨/特大暴雨 → 顶部醒目 banner（已过该时段则不提醒）
@@ -1497,7 +1530,10 @@
                         var localHH = d.getHours();
                         var pop = parseInt(h.pop);
                         var isGymHour = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib') && (localHH === 12 || localHH === 13);
-                        var lbl = (d.getDate() !== now.getDate()) ? '次日'+localHH+'时' : localHH+'时';
+                        var _dd = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate())
+                                  - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+                        var lbl = _dd === 0 ? localHH+'时'
+                                : (_dd === 1 ? '次日'+localHH+'时' : ((d.getMonth()+1) + '/' + d.getDate() + ' ' + localHH + '时'));
                         html += '<div class="wx-hour'+(isGymHour?' gym-hour':'')+'" style="animation-delay:'+(i*0.04)+'s"><div class="wx-hour-time">'+lbl+'</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
                     });
                 } else {
@@ -1578,7 +1614,16 @@
             if (!body) return;
             if (!wxDetail || !wxDetail.hours || !wxDetail.hours.length) {
                 if (titleEl) titleEl.textContent = '全 天 天 气';
-                body.innerHTML = '<div class="empty-hint">暂无逐小时数据 · 下拉刷新或点右下角 🔄 重试</div>';
+                // v2.11.1：今天剩余时段已全部滚出 168h 窗口时，不能说「暂无数据/请重试」——
+                // 那是把接口正常行为说成故障。如实说明并向明天引导。
+                var _todayKey = (_currentDay != null && typeof wxCache !== 'undefined' && wxCache
+                    && wxCache.daily && wxCache.daily[0]) ? wxCache.daily[0].fxDate : '';
+                var _isTodayEmpty = wxSelectedDayIdx === 0 && _todayKey;
+                body.innerHTML = '<div class="empty-hint">'
+                    + (_isTodayEmpty
+                        ? '今天的时段已过 · 逐小时预报从明天 0 点起 · 切到明天可看全天逐小时'
+                        : '暂无逐小时数据 · 下拉刷新或点右下角 🔄 重试')
+                    + '</div>';
                 return;
             }
             if (titleEl) titleEl.textContent = wxDetail.title;
@@ -1603,8 +1648,21 @@
                    + '</tr>';
             });
             h += '</tbody></table>';
-            h += '<div class="wx-detail-note">共 ' + wxDetail.hours.length + ' 个时段 · 最高 ' + wxDetail.hi
-               + '° / 最低 ' + wxDetail.lo + '° · 数据来自和风天气（广州天河），关掉抽屉回到清单</div>';
+            // v2.11.1：汇总行只描述「本表格覆盖的时段」，不再冒充全天极值。
+            // 旧文案「最高 X / 最低 Y」取自日预报，而表格是逐小时 —— 18:30 时表格只剩 6 行（24~25°），
+            // 汇总却写「最高 29 / 最低 22」，同一张卡片自相矛盾。
+            var _dh = wxDetail.hours.slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
+            var _spanTxt = '';
+            if (_dh.length) {
+                var _h0 = new Date(_dh[0].fxTime).getHours();
+                var _h1 = new Date(_dh[_dh.length-1].fxTime).getHours();
+                _spanTxt = ' · ' + (_h0 < 10 ? '0' : '') + _h0 + ':00–' + (_h1 < 10 ? '0' : '') + _h1 + ':00';
+            }
+            var _rangeTxt = (wxDetail.hoursLo != null && isFinite(wxDetail.hoursLo))
+                ? (wxDetail.hoursLo + '°~' + wxDetail.hoursHi + '°') : '—';
+            h += '<div class="wx-detail-note">共 ' + _dh.length + ' 个时段' + _spanTxt + ' · 本表区间 ' + _rangeTxt
+               + (wxDetail.partial ? ('（非整日；全天 ' + wxDetail.lo + '°~' + wxDetail.hi + '°）') : '')
+               + ' · 数据来自和风天气（广州天河），关掉抽屉回到清单</div>';
             body.innerHTML = h;
         }
 
@@ -1849,6 +1907,12 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
+            { v: 'v2.11.1', d: '2026-11-05', items: [
+                '修复（严重）：天气温度口径自相矛盾 —— 卡片大标题与「全天详情」汇总行取的是「7天日预报」，表格取的是「168小时逐小时预报」，同一屏能差 6°（本次实测 11-08 卡片 18~29、表格 24~31）。现在整日 24 条齐全时三处一律用逐小时实算；不完整日（今天剩余时段、预报窗口首尾）卡片改用日预报并标「全天」，汇总行改为描述「本表区间」，不再冒充全天极值',
+                '修复（严重）：23:00 之后 168h 窗口从「次日 00:00」开始，旧实现按数组下标取「第 N 个出现过的日期」，导致选中今天却列出明天的逐小时（卡片今天的日预报 + 表格明天的数据）。改为按日预报的 fxDate 精确匹配，不再依赖数组下标',
+                '改进：逐小时全空时不再说「暂无数据/请重试」（那是把接口正常行为说成故障），改为「今天的时段已过 · 逐小时预报从明天 0 点起」',
+                '改进：「未来6小时」跨日标签按真实日期差判断，跨两天以上不再一律叫「次日」'
+            ]},
             { v: 'v2.11.0', d: '2026-10-30', items: [
                 '周二 / 周五（lib）的 🔌 平板充电器 标记为「必带」；周六（gymLib）同款保持普通项，进度分母与勾选 key 不变',
                 '修复：v1.0 平板电量开关选「没电」后，隐藏的平板/充电器仍被算进进度分母（现在按实际可见项计数）',
@@ -1890,14 +1954,6 @@
                 '修复：导入 JSON 不清洗 dayStates 键（dsDates 清洗了、它漏了），脏数据会被服务端静默过滤',
                 '修复：图书馆目的地卡片残留冷蓝边框，与金色卡片不统一',
                 '清理死代码：三时段综合卡片 CSS、v2.4.x 弹窗 CSS、未用色令牌、3 个已不存在的 DOM 引用、2 个无调用函数'
-            ]},
-            { v: 'v2.7.2', d: '2026-09-29', items: [
-                '修复：清除全部数据时，v1.0 方案的清单被替换成 v2.0 的内容',
-                '修复：切换日期后，昨天的「非今天」灰化样式会残留在别的清单上',
-                '修复：从云端恢复勾选后，读屏软件仍播报「未勾选」',
-                '抽屉加键盘焦点陷阱与焦点移交，进出设置可用 Tab / Esc',
-                '进度条加 progressbar 语义，公告、天气错误、倒计时加读屏播报',
-                '清理 v2.6.0 改配色时漏掉的冷蓝残留，统一雨/冷语义色'
             ]},
         ];
 

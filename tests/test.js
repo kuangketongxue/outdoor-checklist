@@ -628,16 +628,17 @@ test('设置中心：可开可关，含通用/数据/关于三分区', () => {
     assert(!doc.getElementById('settingsSheet').classList.contains('open'), 'sheet should be closed');
 });
 
-test('更新日志面板渲染出 v2.11.0 与最近 6 版', () => {
+test('更新日志面板渲染出 v2.11.1 与最近 6 版', () => {
     window.openSheet('changelog');
     const txt = doc.getElementById('changelogBody').textContent;
-    assert(txt.indexOf('v2.11.0') >= 0, 'changelog should include v2.11.0');
+    assert(txt.indexOf('v2.11.1') >= 0, 'changelog should include v2.11.1');
+    assert(txt.indexOf('温度口径') >= 0, 'changelog 应提到本版「温度口径」修复');
     assert(txt.indexOf('笔袋') >= 0, 'changelog 应提到本周的「笔袋」必带');
     assert(txt.indexOf('牙刷牙杯') >= 0, 'changelog 应提到「牙刷牙杯」');
     assert(txt.indexOf('全天详情') >= 0, 'changelog should mention 全天详情');
     assert(txt.indexOf('下午回家') >= 0, 'changelog should mention 下午回家');
     assert(txt.indexOf('跨设备') >= 0 || txt.indexOf('离线') >= 0 || txt.indexOf('焦点') >= 0, 'changelog 应含历史版本关键词');
-    ['v2.11.0','v2.10.0','v2.9.0','v2.8.1','v2.8.0','v2.7.2'].forEach(v =>
+    ['v2.11.1','v2.11.0','v2.10.0','v2.9.0','v2.8.1','v2.8.0'].forEach(v =>
         assert(txt.indexOf(v) >= 0, 'changelog panel should include ' + v));
     window.closeSheet();
 });
@@ -781,7 +782,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.11.0', 'manifest 版本应为 2.11.0');
+    eq(mf.version, '2.11.1', 'manifest 版本应为 2.11.1');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -794,7 +795,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.11.0'"), 'sw CACHE_NAME 必须升到 v2.11.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.11.1'"), 'sw CACHE_NAME 必须升到 v2.11.1');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -808,20 +809,20 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.11.0', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.11.1', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.11.0'"), 'ANN_VERSION 应为 2.11.0');
-    assert(html.includes('v2.11.0') && html.includes('badge-note') && html.includes('周二/五平板充电器必带'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.11\.0</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.11.0', 'package.json 版本');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.11.0', 'manifest 版本');
+    assert(html.includes("var ANN_VERSION = '2.11.1'"), 'ANN_VERSION 应为 2.11.1');
+    assert(html.includes('v2.11.1') && html.includes('badge-note') && html.includes('天气温度口径统一'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.11\.1</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.11.1', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version, '2.11.1', 'manifest 版本');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("checklist-v2.11.0"), 'sw.js CACHE_NAME 应为 checklist-v2.11.0');
+    assert(sw.includes("checklist-v2.11.1"), 'sw.js CACHE_NAME 应为 checklist-v2.11.1');
     // 程序内 CHANGELOG 只保留最近 6 版
-    ['v2.11.0','v2.10.0','v2.9.0','v2.8.1','v2.8.0','v2.7.2'].forEach(v =>
+    ['v2.11.1','v2.11.0','v2.10.0','v2.9.0','v2.8.1','v2.8.0'].forEach(v =>
         assert(html.includes("v: '" + v + "'"), '程序内 CHANGELOG 应含 ' + v));
-    assert(!html.includes("v: 'v2.7.1'") && !html.includes("v: 'v2.7.0'") && !html.includes("v: 'v2.6.2'"),
-        '程序内 CHANGELOG 只保留最近 6 版（v2.7.1/v2.7.0/v2.6.2 应已删除）');
+    assert(!html.includes("v: 'v2.7.2'") && !html.includes("v: 'v2.7.1'") && !html.includes("v: 'v2.7.0'"),
+        '程序内 CHANGELOG 只保留最近 6 版（v2.7.2/v2.7.1/v2.7.0 应已删除）');
     // 条数必须恰好 6（防误删中段 / 忘删最旧）
     eq((html.match(/\{ v: 'v2\./g) || []).length, 6, '程序内 CHANGELOG 应恰好 6 条');
 });
@@ -1338,7 +1339,7 @@ test('v2.8.1：sw.js 预缓存清单里的文件都真实存在，且安装失�
         'install 应捕获 addAll 的失败并打日志，否则异常被 register().catch(function(){}) 静默吞掉');
     assert((sw.match(/if \(r\.ok\)/g) || []).length >= 2, '网络请求失败/非 2xx 时不应写入缓存');
     // CACHE_NAME 必须随版本升级：改了等于全量重缓存，不改则用户一直拿旧版本
-    assert(/CACHE_NAME\s*=\s*'checklist-v2\.11\.0'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.11.0');
+    assert(/CACHE_NAME\s*=\s*'checklist-v2\.11\.1'/.test(sw), 'CACHE_NAME 应随版本升级到 v2.11.1');
 });
 
 test('v2.8.1 修复：--lib 不再与 --coral 同值，图书馆卡片边框改用令牌', () => {
@@ -1495,6 +1496,126 @@ test('v2.11.0：中间件多重解码/点段折叠，数据 API 禁止缓存', (
 test('v2.11.0：切换日程方案前有确认，避免误清空勾选', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
     assert(/function switchScheme\(idx\) \{[\s\S]*?confirm\(/.test(html), 'switchScheme 应先确认');
+});
+
+
+// ═══ v2.11.1 回归测试（天气温度口径统一 + 跨日分组）═══
+console.log('\n【v2.11.1 · 天气温度口径统一 + 跨日分组】');
+
+function _ymd(d) {
+    return d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1)
+         + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate();
+}
+function _fullDayHours(y, m, d, tempFn) {
+    var list = [];
+    for (var h = 0; h < 24; h++) list.push({ h: h, text: '晴', pop: 0, temp: tempFn(h) });
+    return buildHours(y, m, d, list);
+}
+
+test('v2.11.1：整日 24 条齐全时，卡片区间改用逐小时实算（与详情表格同源）', () => {
+    withFixedHour(8, function () {
+        // 逐小时实算 20~33；日预报故意写成 24~30 —— 必须采信逐小时
+        var hs = _fullDayHours(TY, TM, TD, function (h) { return h < 12 ? 20 : 33; });
+        var cache = {
+            daily: [{ fxDate: _ymd(todayReal), tempMax: '30', tempMin: '24', textDay: '晴', textNight: '晴',
+                      iconDay: '100', humidity: '60', windDirDay: '东', windScaleDay: '2' }],
+            hourly168: hs, fromCache: false, t: Date.now()
+        };
+        window.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
+        var range = doc.querySelector('.wx-temp-range');
+        assert(range, '天气卡应有温度区间');
+        assert(range.textContent.indexOf('20° ~ 33°C') >= 0,
+            '整日应取逐小时实算 20~33，实际: ' + range.textContent);
+        assert(!doc.querySelector('.wx-range-all'), '整日不应出现「全天」标签');
+
+        window.openSheet('weatherDetail');
+        var temps = [];
+        doc.querySelectorAll('#weatherDetailSheet .wx-dtable tbody tr').forEach(function (tr) {
+            var tds = tr.querySelectorAll('td');
+            if (tds.length >= 4) temps.push(parseInt(tds[3].textContent));
+        });
+        eq(Math.min.apply(null, temps), 20, '表格最低温应为 20');
+        eq(Math.max.apply(null, temps), 33, '表格最高温应为 33');
+        var note = doc.querySelector('#weatherDetailSheet .wx-detail-note');
+        assert(note && note.textContent.indexOf('本表区间 20°~33°') >= 0,
+            '汇总行应与表格同口径，实际: ' + (note ? note.textContent : '(无)'));
+        assert(note.textContent.indexOf('非整日') < 0, '整日不应标「非整日」');
+        window.closeSheet();
+    });
+});
+
+test('v2.11.1：不完整日卡片保留日预报区间并标「全天」，汇总行只描述表格自身', () => {
+    withFixedHour(18, function () {
+        var hs = buildHours(TY, TM, TD, [
+            { h: 18, text: '晴', pop: 0, temp: 25 }, { h: 19, text: '晴', pop: 0, temp: 24 },
+            { h: 20, text: '晴', pop: 0, temp: 24 }, { h: 21, text: '晴', pop: 0, temp: 24 }
+        ]);
+        var cache = {
+            daily: [{ fxDate: _ymd(todayReal), tempMax: '29', tempMin: '22', textDay: '晴', textNight: '晴',
+                      iconDay: '100', humidity: '60', windDirDay: '东', windScaleDay: '2' }],
+            hourly168: hs, fromCache: false, t: Date.now()
+        };
+        window.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
+        var range = doc.querySelector('.wx-temp-range');
+        assert(range.textContent.indexOf('22° ~ 29°C') >= 0,
+            '不完整日卡片应取日预报 22~29，实际: ' + range.textContent);
+        assert(doc.querySelector('.wx-range-all'), '不完整日应出现「全天」标签');
+
+        window.openSheet('weatherDetail');
+        var note = doc.querySelector('#weatherDetailSheet .wx-detail-note');
+        assert(note, '详情应有汇总行');
+        assert(note.textContent.indexOf('本表区间 24°~25°') >= 0,
+            '汇总行应写表格自身实算区间，实际: ' + note.textContent);
+        assert(note.textContent.indexOf('最高') < 0 && note.textContent.indexOf('最低') < 0,
+            '汇总行不得再用「最高/最低」冒充全天极值（v2.11.1 前此处与表格打架）');
+        assert(note.textContent.indexOf('非整日') >= 0, '应显式标注非整日');
+        window.closeSheet();
+    });
+});
+
+test('v2.11.1：23:00 后 168h 从次日开始，今天不得显示明天的逐小时', () => {
+    withFixedHour(23, function () {
+        var tmr = new Date(TY, TM, TD + 1);
+        // 168h 窗口已从明天 00:00 开始，今天一条都没有
+        var hs = _fullDayHours(tmr.getFullYear(), tmr.getMonth(), tmr.getDate(), function () { return 26; });
+        var cache = {
+            daily: [
+                { fxDate: _ymd(todayReal), tempMax: '29', tempMin: '22', textDay: '晴', textNight: '晴',
+                  iconDay: '100', humidity: '60', windDirDay: '东', windScaleDay: '2' },
+                { fxDate: _ymd(tmr), tempMax: '28', tempMin: '21', textDay: '晴', textNight: '晴',
+                  iconDay: '100', humidity: '60', windDirDay: '东', windScaleDay: '2' }
+            ],
+            hourly168: hs, fromCache: false, t: Date.now()
+        };
+        window.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
+        var range = doc.querySelector('.wx-temp-range');
+        assert(range.textContent.indexOf('22° ~ 29°C') >= 0,
+            '今天必须显示今天的日预报，实际: ' + range.textContent);
+
+        window.openSheet('weatherDetail');
+        var rows = doc.querySelectorAll('#weatherDetailSheet .wx-dtable tbody tr');
+        eq(rows.length, 0, '今天已无逐小时，详情不应列出明天的 24 行（v2.11.1 前会错列）');
+        var hint = doc.querySelector('#weatherDetailSheet .empty-hint');
+        assert(hint && hint.textContent.indexOf('今天的时段已过') >= 0,
+            '空态应如实说明而非「请重试」，实际: ' + (hint ? hint.textContent : '(无)'));
+        window.closeSheet();
+    });
+});
+
+test('v2.11.1：天气代理不得再硬编码凭据，且缺环境变量时明确报错', () => {
+    const wj = fs.readFileSync(path.join(ROOT, 'functions', 'api', 'weather.js'), 'utf8');
+    assert(!/2a7e3fb132e443ac965e50b001317f5f/.test(wj), '源码里不得再出现写死的 WEATHER_KEY');
+    assert(!/TJGUJ7PC7W/.test(wj), '源码里不得再出现写死的 WEATHER_ID');
+    assert(!/context\.env\.WEATHER_KEY\s*\|\|/.test(wj), '不得保留 || 写死兜底');
+    assert(/context\.env\.WEATHER_KEY/.test(wj) && /context\.env\.WEATHER_ID/.test(wj), '应从环境变量读取凭据');
+    assert(/Weather credentials not configured/.test(wj), '缺凭据时应返回明确错误而非静默降级');
+
+    const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'deploy.yml'), 'utf8');
+    assert(/pages secret bulk/.test(wf), '部署流水线应把凭据同步到 Pages');
+    assert(/缺少 GitHub Secrets/.test(wf), '缺 secret 时应拒绝部署，而不是发出天气全挂的版本');
+    const syncIdx = wf.indexOf('Sync weather secrets');
+    const deployIdx = wf.indexOf('Deploy to Cloudflare Pages');
+    assert(syncIdx > 0 && deployIdx > syncIdx, '同步 secret 必须排在 deploy 之前');
 });
 
 // ═══ 总结 ═══

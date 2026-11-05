@@ -83,6 +83,10 @@ outdoor-checklist/
 
 - **Cloudflare Pages** — 部署 + KV 存储 + Pages Functions
 - **和风天气 API** — `p55xmdkfrf.re.qweatherapi.com`（免费版 5 万次/月），通过 `/api/weather` 代理
+  - 🔴 凭据只从环境变量读（`WEATHER_KEY` / `WEATHER_ID`），**源码里不许再写死**。
+    由 `deploy.yml` 的 `wrangler pages secret bulk` 从 GitHub Secrets 注入；缺 secret 时 CI 直接 `exit 1` 不部署
+  - 和风的 `weather/7d`（日预报）与 `weather/168h`（逐小时）是**两套独立产品**，数值会差几度。
+    任何「取当天温度上下限」的地方只能从其中一套算，**不许混用**（v2.11.1 的严重 bug 就是这么来的）
 - API 失败时 graceful degradation（显示错误提示，不崩溃）
 
 ## 已知陷阱
