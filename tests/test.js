@@ -815,6 +815,7 @@ test('天气坐标锁定珠江新城，且主源与互证源是同一个点', ()
 test('卡片上写明地点，别让人猜是哪个城市', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
     assert(html.includes('📍 珠江新城'), '天气卡应标出「珠江新城」');
+    assert(html.includes('和风天气（珠江新城）'), '设置里的数据源说明也要写珠江新城，不能还写「广州天河」');
 });
 
 // ═══ 总结 ═══
