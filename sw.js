@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checklist-v2.8.0';
+const CACHE_NAME = 'checklist-v2.8.1';
 const ASSETS = [
   '/',
   '/manifest.json',
