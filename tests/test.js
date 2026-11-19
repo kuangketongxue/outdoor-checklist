@@ -685,7 +685,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.8.0', 'manifest 版本应为 2.8.0');
+    eq(mf.version, '2.8.1', 'manifest 版本应为 2.8.0');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -698,7 +698,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.8.0'"), 'sw CACHE_NAME 必须升到 v2.8.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.8.1'"), 'sw CACHE_NAME 必须升到 v2.8.0');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -714,16 +714,16 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
 
 test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.8.0', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.8.0'"), 'ANN_VERSION 应为 2.8.0');
-    assert(html.includes('v2.8.0 · 天气多源互证'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.8\.0</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.8.0', 'package.json 版本');
-    assert(html.includes("v: 'v2.8.0'"), '程序内 CHANGELOG 数组应含 v2.8.0');
+    assert(html.includes("var ANN_VERSION = '2.8.1'"), 'ANN_VERSION 应为 2.8.0');
+    assert(html.includes('v2.8.1 · 位置锁定珠江新城'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.8\.1</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.8.1', 'package.json 版本');
+    assert(html.includes("v: 'v2.8.1'"), '程序内 CHANGELOG 数组应含 v2.8.0');
     assert(!html.includes("v: 'v2.5.6'"), '程序内 CHANGELOG 只保留最近 6 版（v2.5.6 应已删除）');
 });
 
-// ═══ v2.8.0 · 天气多源互证 ═══
-console.log('\n【v2.8.0 · 天气多源互证】');
+// ═══ v2.8.1 · 位置锁定珠江新城 ═══
+console.log('\n【v2.8.1 · 位置锁定珠江新城】');
 
 test('降水分级阈值：<0.5 基本无雨 / <3 零星 / 其余有雨', () => {
     const v = dom.window._wxVerdict;
@@ -792,6 +792,29 @@ test('互证是旁路：主天气不依赖它，接口挂掉只少一块', () =>
     const html = fs.readFileSync(HTML_PATH, 'utf8');
     assert(html.includes("fetch('/api/wx-consensus')"), '应单独请求互证接口');
     assert(!/if \(!wxConsensus\)[^}]*return;/.test(html), '不许因为缺互证就中断天气渲染');
+});
+
+// ═══ v2.8.1 · 位置锁定「天河区珠江新城」 ═══
+console.log('\n【v2.8.1 · 位置】');
+
+test('天气坐标锁定珠江新城，且主源与互证源是同一个点', () => {
+    const w = fs.readFileSync(path.join(ROOT, 'functions/api/weather.js'), 'utf8');
+    const c = fs.readFileSync(path.join(ROOT, 'functions/api/wx-consensus.js'), 'utf8');
+    const mw = w.match(/WEATHER_LOCATION = '([\d.]+),([\d.]+)'/);
+    assert(mw, 'weather.js 里应能取到 WEATHER_LOCATION');
+    const lon = parseFloat(mw[1]), lat = parseFloat(mw[2]);
+    // 珠江新城 bbox（花城广场 ~23.118,113.324）：落到这儿才算对
+    assert(lat > 23.108 && lat < 23.130, `纬度 ${lat} 不在珠江新城范围`);
+    assert(lon > 113.315 && lon < 113.338, `经度 ${lon} 不在珠江新城范围`);
+    const mc = c.match(/const LAT = ([\d.]+), LON = ([\d.]+)/);
+    assert(mc, 'wx-consensus.js 里应能取到 LAT/LON');
+    eq(parseFloat(mc[1]), lat, '互证源的纬度必须与主源一致');
+    eq(parseFloat(mc[2]), lon, '互证源的经度必须与主源一致');
+});
+
+test('卡片上写明地点，别让人猜是哪个城市', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    assert(html.includes('📍 珠江新城'), '天气卡应标出「珠江新城」');
 });
 
 // ═══ 总结 ═══
