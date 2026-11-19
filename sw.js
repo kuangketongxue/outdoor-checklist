@@ -1,4 +1,4 @@
-const CACHE_NAME = 'checklist-v2.11.1';
+const CACHE_NAME = 'checklist-v2.8.0';
 const ASSETS = [
   '/',
   '/manifest.json',
@@ -11,15 +11,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  // v2.8.1 修：addAll 是原子的，任一 URL 非 2xx 就整体 reject，
-  // 之前这个 rejected promise 直接冒到 waitUntil ⇒ SW 安装失败、离线缓存永不建立，
-  // 而 register(...).catch(function(){}) 又把异常吞了，用户看不到任何提示。
-  // 现在捕获并打日志，SW 仍能装上（下次打开再补缓存），故障至少可被定位。
-  e.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(c => c.addAll(ASSETS))
-      .catch(err => console.error('[sw] precache failed', err))
-  );
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
   self.skipWaiting();
 });
 
@@ -38,10 +30,8 @@ function networkFirst(req) {
   if (req.method !== 'GET') return fetch(req);
   return fetch(req)
     .then(r => {
-      if (r.ok) {
-        const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
-        caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
-      }
+      const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
+      caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
       return r;
     })
     .catch(() => caches.match(req).then(c => c || new Response('', { status: 503 })));
@@ -52,10 +42,8 @@ function staleWhileRevalidate(req) {
   return caches.match(req).then(cached => {
     const net = fetch(req)
       .then(r => {
-        if (r.ok) {
-          const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
-          caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
-        }
+        const snap = r.clone(); // 同步先 clone，避免响应体被消费后 clone 抛错被静默吞
+        caches.open(CACHE_NAME).then(c => c.put(req, snap)).catch(() => {});
         return r;
       })
       .catch(() => new Response('', { status: 503 }));
