@@ -8,10 +8,9 @@
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <meta name="theme-color" content="#0a0a0a">
+    <meta name="theme-color" content="#0b0f16">
     <meta name="description" content="高三生出门清单助手 - 每日清单、天气预报，跨设备同步">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <style>
         :root {
@@ -40,15 +39,10 @@
             --amber-glow: rgba(201,169,97,0.12);
             --coral: #b8993e;
             --coral-glow: rgba(184,153,62,0.12);
-            /* 图书馆语义色：冷青灰。v2.8.1 修——原先与 --coral 同为 #b8993e，
-               同色令牌会让语义丢失（CLAUDE.md 已知陷阱第 10 条）。
-               对比度实测：在 --surface-2 #1a1614 上 7.05:1，在 .dest-card.library
-               合成底色 #272824 上 5.82:1，均过 WCAG AA(4.5:1)。 */
-            --lib: #8fa89a;
-            --lib-glow: rgba(143,168,154,0.14);
-            --lib-border: rgba(143,168,154,0.34);
-            /* 冷色功能蓝：仅用于「冷/雨」语义，与品牌古铜金区分，避免与 --coral 同色 */
-            --blue: #7fa8d8;
+            --lib: #b8993e;
+            --lib-glow: rgba(184,153,62,0.14);
+            --indigo: #9a8456;
+            --blue: #b8993e;
 
             /* ④ 签名色：朱砂印泥（勾选 / 进度 / 印章） */
             --cinnabar: #c8443a;
@@ -115,7 +109,7 @@
         .bg-image.visible { opacity: 1; }
         .bg-image::after {
             content: ''; position: absolute; inset: 0;
-            background: linear-gradient(to bottom, rgba(10,10,10,0.42) 0%, rgba(20,17,16,0.70) 50%, rgba(20,17,16,0.92) 100%);
+            background: linear-gradient(to bottom, rgba(11,15,22,0.40) 0%, rgba(18,23,34,0.68) 50%, rgba(18,23,34,0.90) 100%);
         }
         .container {
             max-width: 480px; width: 100%; position: relative; z-index: 1;
@@ -127,7 +121,7 @@
             box-shadow: 0 18px 50px rgba(0,0,0,0.5);
         }
         .header { padding: 6px 0 18px; }
-        .header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .header-row { display: flex; align-items: center; justify-content: space-between; }
         .header .brand { font-size: 1.05rem; font-weight: 700; color: var(--gold); letter-spacing: 6px; font-family: "Songti SC","STSong","SimSun",Georgia,serif; }
         .header .version-badge {
             display: inline-block; padding: 3px 10px;
@@ -164,8 +158,8 @@
         }
         .announcement-close:hover { color: var(--text-secondary); }
         .day-grid {
-            display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-bottom: 20px;
-            padding: 6px; background: rgba(10,10,10,0.42); border-radius: var(--radius-md);
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 20px;
+            padding: 6px; background: rgba(10,13,24,0.4); border-radius: var(--radius-md);
             border: 1px solid var(--border);
         }
         .day-btn {
@@ -196,8 +190,8 @@
             border: 1.5px solid; animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .dest-card.gym, .dest-card.gym-lib { background: var(--coral-glow); border-color: rgba(184,153,62,0.38); color: var(--gold); }
-        .dest-card.library { background: var(--lib-glow); border-color: var(--lib-border); color: var(--lib); }
+        .dest-card.gym, .dest-card.gym-lib { background: var(--coral-glow); border-color: rgba(222,107,74,0.32); color: var(--coral); }
+        .dest-card.library { background: var(--lib-glow); border-color: rgba(91,127,212,0.32); color: var(--lib); }
         .dest-card.home { background: var(--amber-glow); border-color: var(--border-warm); color: var(--text-secondary); }
         .dest-card small { display: block; font-size: 0.76rem; font-weight: 500; opacity: 0.75; margin-top: 3px; }
         .weather-card {
@@ -231,17 +225,18 @@
             background: linear-gradient(120deg, var(--gold), var(--amber));
             -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
         }
-        /* v2.11.1：不完整日（今天剩余时段 / 预报窗口首尾）的卡片区间取自日预报，加标签避免与逐小时混淆 */
-        .wx-range-all {
-            display: inline-block; vertical-align: middle; margin-left: 8px;
-            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.5px;
-            color: var(--text-secondary); background: rgba(255,255,255,0.06);
-            border: 1px solid var(--border); padding: 2px 7px; border-radius: var(--radius-pill);
-            -webkit-text-fill-color: currentColor;
-        }
         @keyframes tempIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         .wx-desc { font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); margin-top: 2px; }
         .wx-meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        /* 多源互证（v2.8.0）：一行说清「几个源、中位数、几票」，分歧时变琥珀色 */
+        .wx-consensus { margin-top: 10px; padding: 8px 10px; border-radius: 10px; font-size: .72rem;
+            line-height: 1.5; background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.20);
+            color: var(--text-secondary); }
+        .wx-consensus.warn { background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.28); }
+        .wx-consensus b { color: var(--text-primary); font-weight: 700; }
+        .wx-consensus-sub { margin-left: 6px; color: var(--text-muted); font-size: .68rem; }
+        .wx-consensus-detail { margin-top: 4px; font-size: .64rem; color: var(--text-muted);
+            word-break: break-all; }
         .wx-meta span {
             font-size: 0.68rem; color: var(--text-secondary); font-weight: 600;
             background: rgba(255,255,255,0.04); border: 1px solid var(--border);
@@ -254,7 +249,7 @@
         .wx-tip.nice { color: var(--gold); }
         .weather-error { color: var(--text-muted); font-size: 0.74rem; font-weight: 500; }
         .wx-alert { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 600; text-align: center; display: none; }
-        .wx-alert--rain { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+        .wx-alert--rain { background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
         .wx-alert--typhoon { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
         .wx-alert--wind { background: rgba(168,85,247,0.18); color: #c4b5fd; border: 1px solid rgba(168,85,247,0.35); }
         .wx-alert--hot { background: rgba(251,146,60,0.20); color: #fdba74; border: 1px solid rgba(251,146,60,0.38); }
@@ -277,43 +272,30 @@
         .wx-hour-icon { font-size: 1.05rem; }
         .wx-hour-temp { font-size: 0.72rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
         .wx-hour-rain { font-size: 0.56rem; font-weight: 700; color: var(--teal); }
-        /* 全天详情：点标题栏右侧按钮打开底部抽屉，逐小时表格 */
-        .wx-detail-btn {
-            margin-left: auto; padding: 3px 10px; flex-shrink: 0;
-            border: 1px solid var(--border-warm); border-radius: var(--radius-pill);
-            background: var(--amber-glow); color: var(--amber);
-            font-size: var(--font-xs); font-weight: 700; font-family: inherit; cursor: pointer;
-            transition: background .2s var(--ease), transform .2s var(--ease);
+        /* 三重点时段（明天起）— 卡片综合展示温度区间/代表天气/降雨概率 */
+        .wx-periods { display: flex; gap: 8px; }
+        .wx-period {
+            flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+            padding: 10px 6px; border-radius: 10px;
+            background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+            transition: transform .25s cubic-bezier(0.4,0,0.2,1), background .25s, border-color .25s;
+            animation: hourIn .4s cubic-bezier(0.4,0,0.2,1) both;
         }
-        .wx-detail-btn:hover { background: rgba(201,169,97,0.22); transform: translateX(2px); }
-        .wx-dtable { width: 100%; border-collapse: collapse; }
-        .wx-dtable th {
-            position: sticky; top: 0; z-index: 1; background: var(--surface-1);
-            text-align: left; font-size: var(--font-xs); font-weight: 700; letter-spacing: 1px;
-            color: var(--text-3); padding: 7px 5px; border-bottom: 1px solid var(--border-warm);
-        }
-        .wx-dtable td {
-            padding: 7px 5px; border-bottom: 1px dashed var(--border);
-            font-size: var(--font-sm); color: var(--text-1); font-variant-numeric: tabular-nums;
-        }
-        .wx-dtable tr:last-child td { border-bottom: none; }
-        .wx-dtable .c-time { color: var(--amber); font-weight: 700; white-space: nowrap; }
-        .wx-dtable .c-icon { font-size: 1rem; text-align: center; white-space: nowrap; }
-        .wx-dtable .c-temp { font-weight: 700; white-space: nowrap; }
-        .wx-dtable .c-pop { font-weight: 700; white-space: nowrap; }
-        .wx-dtable .c-pop.low { color: var(--text-3); font-weight: 500; }
-        .wx-dtable .c-muted { color: var(--text-3); font-size: var(--font-xs); white-space: nowrap; }
-        .wx-dtable tr.rain-row td { color: var(--info); }
-        .wx-dtable tr.rain-row .c-time { color: var(--info); }
-        .wx-dtable tr.now-row td { background: var(--amber-glow); }
-        .wx-detail-note { padding: 10px 2px 2px; font-size: var(--font-xs); color: var(--text-3); line-height: 1.6; }
+        .wx-period:hover { transform: translateY(-3px); background: rgba(255,255,255,0.06); border-color: var(--border-warm); }
+        /* 雨时段用蓝色功能性警示色（非朱砂红签名色） */
+        .wx-period.rain-period { background: rgba(59,130,246,0.10); border-color: rgba(59,130,246,0.28); }
+        .wx-period-label { font-size: 0.62rem; font-weight: 800; color: var(--amber); letter-spacing: 1px; }
+        .wx-period-icon { font-size: 1.35rem; line-height: 1; }
+        .wx-period-temp { font-size: 0.7rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .wx-period-text { font-size: 0.56rem; color: var(--text-secondary); font-weight: 600; text-align: center; line-height: 1.3; }
+        .wx-period-rain { font-size: 0.56rem; font-weight: 700; color: #60a5fa; }
         /* 未来日期：三时段分组，每组逐小时卡片 */
         .wx-period-group { margin-bottom: 12px; }
         .wx-period-group:last-child { margin-bottom: 0; }
         .wx-period-group-label { font-size: 0.66rem; font-weight: 800; color: var(--amber); letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
         .wx-period-group-label::before { content: ''; width: 3px; height: 10px; border-radius: 2px; background: var(--amber); flex-shrink: 0; }
-        .wx-period-group.rain-group .wx-period-group-label { color: var(--info); }
-        .wx-period-group.rain-group .wx-period-group-label::before { background: var(--info); }
+        .wx-period-group.rain-group .wx-period-group-label { color: #60a5fa; }
+        .wx-period-group.rain-group .wx-period-group-label::before { background: #60a5fa; }
         /* 暴雨预警 banner — 红橙警示（非朱砂红签名色），脉冲动画强调 */
         .wx-storm-banner {
             margin-bottom: 12px; padding: 13px 14px; border-radius: 10px;
@@ -325,13 +307,7 @@
         }
         @keyframes stormPulse { 0%,100% { box-shadow: 0 0 12px rgba(239,68,68,0.25); } 50% { box-shadow: 0 0 22px rgba(239,68,68,0.48); } }
         .quota-wrap { display: flex; justify-content: flex-end; margin-top: 8px; }
-        .wx-key-set {
-            display: inline-flex; align-items: center; justify-content: center;
-            min-width: 32px; height: 32px; padding: 0; margin-left: 4px;
-            background: none; border: 0; border-radius: var(--radius-sm);
-            color: inherit; font-family: inherit; font-size: 0.8rem; cursor: pointer;
-            opacity: 0.55; transition: opacity 0.2s, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+        .wx-key-set { font-size: 0.7rem; cursor: pointer; margin-left: 4px; opacity: 0.5; transition: opacity 0.2s, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
         .wx-key-set:hover { opacity: 1; transform: rotate(180deg); }
         .progress-wrap { display: none; margin-bottom: 20px; animation: slideUp 0.3s ease; }
         .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -347,10 +323,14 @@
             letter-spacing: 1.8px; margin: 22px 0 10px 4px;
             display: flex; align-items: center; gap: 8px;
         }
-        /* 序号样式见下方「序号印章化」段（朱砂方框），此处只保留分隔线 */
+        .section-title::before {
+            counter-increment: section;
+            content: "0" counter(section);
+            font-size: 0.62rem; font-weight: 800; color: var(--teal); letter-spacing: 0.5px;
+        }
         .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
         .tip { padding: 13px 16px; margin-bottom: 8px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 500; line-height: 1.6; border-left: 3px solid; animation: slideUp 0.3s ease; }
-        .tip.info { background: var(--info-bg); border-color: var(--info); color: #a9c9f2; }
+        .tip.info { background: rgba(91,144,224,0.08); border-color: var(--blue); color: #8fb8f0; }
         .tip.warning { background: var(--amber-glow); border-color: var(--amber); color: var(--gold); }
         .tip.success { background: var(--cinnabar-glow); border-color: var(--cinnabar); color: #e88a7c; }
         .tip.danger { background: var(--coral-glow); border-color: var(--coral); color: #f58a7a; }
@@ -445,7 +425,7 @@
             cursor: pointer; transition: all 0.2s;
         }
         .reset-btn:hover { background: var(--bg-card-hover); border-color: var(--border-warm); color: var(--text-primary); transform: translateY(-1px); }
-        .reset-btn.danger { margin-top: 8px; border-color: var(--danger-border); color: var(--danger); }
+        .reset-btn.danger { margin-top: 8px; border-color: rgba(222,107,74,0.32); color: #f58a7a; }
         .voucher {
             margin-top: 20px; padding-top: 14px;
             border-top: 1px dashed var(--border);
@@ -465,15 +445,38 @@
             font-variant-numeric: tabular-nums; white-space: nowrap;
         }
         .reset-btn.danger:hover { background: var(--coral-glow); }
+        .modal-input {
+            width: 60px; padding: 10px; border: 1.5px solid var(--border); border-radius: 8px;
+            background: var(--bg-item); color: var(--text-primary); font-size: 1.1rem;
+            font-weight: 700; text-align: center; font-family: inherit; outline: none;
+        }
+        .modal-btn {
+            flex: 1; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px;
+            background: var(--bg-item); color: var(--text-secondary); font-size: 0.84rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+        }
+        .modal-btn-primary {
+            flex: 1; padding: 12px; border: 1.5px solid var(--border-warm); border-radius: 8px;
+            background: var(--amber-glow); color: var(--amber); font-size: 0.84rem;
+            font-weight: 600; font-family: inherit; cursor: pointer;
+        }
+        .time-preset {
+            padding: 14px; border: 1.5px solid var(--border); border-radius: 10px;
+            background: var(--bg-item); color: var(--text-primary); font-size: 0.95rem;
+            font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s;
+        }
+        .time-preset:hover { border-color: var(--amber); background: var(--amber-glow); transform: translateY(-1px); }
+        .time-preset:active { transform: scale(0.97); }
+        .time-custom-toggle {
+            font-size: 0.76rem; color: var(--text-muted); background: none; border: none;
+            cursor: pointer; font-family: inherit; padding: 4px; transition: color 0.2s;
+        }
+        .time-custom-toggle:hover { color: var(--amber); }
         /* ═══ 手机适配 (≤480px) ═══ */
         @media (max-width: 480px) {
             body { padding: 10px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
             .container { padding: 20px 16px 32px; border-radius: var(--radius-md); }
             .header { padding: 4px 0 14px; }
-            .header .brand { font-size: 0.92rem; letter-spacing: 3px; white-space: nowrap; }
-            .header .version-badge { font-size: 0.56rem; padding: 3px 8px; letter-spacing: 0; white-space: nowrap; }
-            .header .version-badge .badge-note { display: none; }
-            .header-actions { gap: 6px; flex-shrink: 0; }
             .date-row { padding: 11px 0; }
             .date-text { font-size: 1rem; }
             .day-grid { gap: 3px; margin-bottom: 14px; padding: 5px; }
@@ -498,8 +501,6 @@
         @media (max-width: 360px) {
             .container { padding: 16px 12px; }
             .date-text { font-size: 0.94rem; }
-            .header .brand { font-size: 0.82rem; letter-spacing: 1.5px; }
-            .header .version-badge { font-size: 0.52rem; padding: 2px 6px; }
             .day-btn { padding: 8px 0; font-size: 0.66rem; }
             .day-grid { gap: 2px; }
             .item .label { font-size: 0.76rem; }
@@ -511,10 +512,6 @@
             body { padding: 20px; }
             .container { max-width: 540px; padding: 30px 28px; }
             .header { padding: 8px 0 20px; }
-            .header .brand { font-size: 0.95rem; letter-spacing: 4px; white-space: nowrap; }
-            .header .version-badge { font-size: 0.58rem; letter-spacing: 0; white-space: nowrap; }
-            .header .version-badge .badge-note { display: none; }
-            .header-actions { gap: 6px; flex-shrink: 0; }
             .date-row { padding: 16px 0; }
             .date-text { font-size: 1.2rem; }
             .day-grid { gap: 7px; }
@@ -682,18 +679,9 @@
             border: 1px solid var(--border-warm); border-bottom: none;
             border-radius: var(--radius-lg) var(--radius-lg) 0 0;
             box-shadow: var(--shadow-3);
-            /* v2.8.1：关闭态加 visibility: hidden。
-               原来只靠 transform 移出视口，抽屉里的按钮仍留在 Tab 序里
-               （全关时共 15 个控件，含「清除全部数据」），违反 WCAG 4.1.2 + 2.4.3。
-               visibility 可过渡，所以关闭时延迟到动画结束再隐藏，避免闪烁。*/
-            visibility: hidden;
-            transition: transform .32s var(--ease), visibility 0s linear .32s;
+            transition: transform .32s var(--ease);
         }
-        .sheet.open {
-            transform: translate(-50%, 0);
-            visibility: visible;
-            transition: transform .32s var(--ease), visibility 0s linear 0s;
-        }
+        .sheet.open { transform: translate(-50%, 0); }
         .sheet-header {
             display: flex; align-items: center; justify-content: space-between;
             padding: var(--space-4) 18px var(--space-3);
@@ -746,12 +734,13 @@
         }
         .btn:hover { background: var(--surface-item-hover); color: var(--text-1); border-color: var(--border-warm); }
         .btn:active { transform: scale(0.97); }
-        .btn-danger { border-color: var(--danger-border); color: var(--danger); }
+        .btn-primary { background: var(--amber-glow); border-color: var(--border-warm); color: var(--amber); }
+        .btn-danger { border-color: rgba(222,107,74,0.36); color: #f58a7a; }
         .btn-danger:hover { background: var(--coral-glow); color: #ffb4a4; }
         .btn-sm { padding: 6px 10px; font-size: var(--font-xs); }
 
         /* 分段控件（日程方案切换） */
-        .seg { display: inline-flex; padding: 2px; background: rgba(10,10,10,0.5); border: 1px solid var(--border); border-radius: var(--radius-md); }
+        .seg { display: inline-flex; padding: 2px; background: rgba(10,13,24,0.5); border: 1px solid var(--border); border-radius: var(--radius-md); }
         .seg button {
             padding: 6px 12px; border: none; background: transparent; color: var(--text-2);
             font-size: var(--font-sm); font-weight: 700; font-family: inherit;
@@ -828,7 +817,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge" aria-label="v2.11.1 · 天气温度口径统一">v2.11.1<span class="badge-note"> · 天气温度口径统一</span></span>
+                    <span class="version-badge" id="versionBadge">v2.8.0 · 天气多源互证</span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -837,29 +826,29 @@
                 <span class="date-text" id="dateText">—</span>
             </div>
         </div>
-        <div class="announcement" id="announcement" role="status" aria-live="polite">
-            <button class="announcement-close" onclick="dismissAnnouncement()" aria-label="关闭公告">✕</button>
+        <div class="announcement" id="announcement">
+            <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
             <div class="announcement-title">📢 公告</div>
             <div class="announcement-body">
-                <strong>v2.11.1 更新</strong>：修复<strong>天气温度口径自相矛盾</strong> —— 卡片与「全天详情」表格此前分别取日预报与逐小时预报，长预报期实测能差 6°；现在整日一律用逐小时实算、不完整日标注「全天」。另修复 <strong>23:00 后逐小时错位到次日</strong>。
+                <strong>v2.8.0 更新</strong>：天气加了<strong>多源核验</strong> —— 除和风外再拉中国气象局 / ECMWF / ICON / GFS / 挪威 met.no 五家数值预报的当日降水量，卡片下方给出「几源 · 中位几毫米 · 几源报有雨」；和风与多数源判断不一致时，标题直接按多数改写，原来的说法留在括号里（例：<em>基本无雨（和风报小雨）</em>）。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
-            <button class="day-btn" data-day="1" onclick="selectDay(1)" aria-pressed="false"><span>周一</span></button>
-            <button class="day-btn" data-day="2" onclick="selectDay(2)" aria-pressed="false"><span>周二</span></button>
-            <button class="day-btn" data-day="3" onclick="selectDay(3)" aria-pressed="false"><span>周三<span class="badge">💪</span></span></button>
-            <button class="day-btn" data-day="4" onclick="selectDay(4)" aria-pressed="false"><span>周四</span></button>
-            <button class="day-btn" data-day="5" onclick="selectDay(5)" aria-pressed="false"><span>周五</span></button>
-            <button class="day-btn" data-day="6" onclick="selectDay(6)" aria-pressed="false"><span>周六<span class="badge">💪</span></span></button>
-            <button class="day-btn" data-day="0" onclick="selectDay(0)" aria-pressed="false"><span>周日</span></button>
+            <button class="day-btn" data-day="1" onclick="selectDay(1)"><span>周一</span></button>
+            <button class="day-btn" data-day="2" onclick="selectDay(2)"><span>周二</span></button>
+            <button class="day-btn" data-day="3" onclick="selectDay(3)"><span>周三<span class="badge">💪</span></span></button>
+            <button class="day-btn" data-day="4" onclick="selectDay(4)"><span>周四</span></button>
+            <button class="day-btn" data-day="5" onclick="selectDay(5)"><span>周五</span></button>
+            <button class="day-btn" data-day="6" onclick="selectDay(6)"><span>周六<span class="badge">💪</span></span></button>
+            <button class="day-btn" data-day="0" onclick="selectDay(0)"><span>周日</span></button>
         </div>
         <div class="dest-card" id="destCard"></div>
         <div class="weather-card" id="weatherCard">
-            <div class="weather-error" id="weatherError" role="alert" style="display:none">⚠️ 天气获取失败</div>
-            <div id="weatherAlert" class="wx-alert" role="status" aria-live="polite"></div>
+            <div class="weather-error" id="weatherError" style="display:none">⚠️ 天气获取失败</div>
+            <div id="weatherAlert" class="wx-alert"></div>
             <div id="weatherContent" style="display:none"></div>
             <div class="quota-wrap" id="quotaWrap" style="display:none">
-                <button type="button" class="wx-key-set" id="wxRefresh" title="刷新天气" aria-label="刷新天气">🔄</button>
+                <span class="wx-key-set" id="wxRefresh" title="刷新天气">🔄</span>
             </div>
         </div>
         <div class="progress-wrap" id="progressWrap">
@@ -867,14 +856,14 @@
                 <span class="progress-label" id="progressLabel">进度</span>
                 <span class="progress-pct" id="progressPct">0%</span>
             </div>
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack" aria-labelledby="progressLabel"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
         </div>
         <div class="checklist" id="gymChecklist"></div>
         <div class="checklist" id="gymLibChecklist"></div>
         <div class="checklist" id="homeChecklist"></div>
         <div class="checklist" id="gzLibChecklist"></div>
         <div class="checklist" id="libBookChecklist"></div>
-        <div class="complete-msg" id="completeMsg" role="status" aria-live="polite" style="display:none">
+        <div class="complete-msg" id="completeMsg" style="display:none">
             <div class="stamp"><div class="stamp-inner"><span class="stamp-check">✓</span><span class="stamp-word">放 行</span></div></div>
             <div class="msg">全部搞定，出发吧</div>
             <div class="msg-sub">坚持的每一天，都会算数</div>
@@ -980,7 +969,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.11.1</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.8.0</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（广州天河）</div>
                         </div>
                     </div>
@@ -1013,23 +1002,14 @@
         <div class="sheet-body" id="historyBody"></div>
     </div>
 
-    <div class="sheet" id="weatherDetailSheet" role="dialog" aria-modal="true" aria-label="全天天气详情" aria-hidden="true">
-        <div class="sheet-header">
-            <span class="sheet-title" id="wxDetailTitle">全 天 天 气</span>
-            <button class="sheet-close" onclick="closeSheet()" aria-label="关闭">✕</button>
-        </div>
-        <div class="sheet-body" id="wxDetailBody"></div>
-    </div>
-
     <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.11.1';
+        var ANN_VERSION = '2.8.0';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
-        // 当天全 24 小时逐小时数据（v2.8.0）：天气卡「全天详情」抽屉的数据源
-        var wxDetail = null;
+        var wxConsensus = null;   // v2.8.0：多源互证结果（/api/wx-consensus），取不到就不显示这一块
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist', libBook:'libBookChecklist' };
@@ -1105,22 +1085,6 @@
             }
             return out;
         }
-        // 清洗 dayStates：键必须是 '0'-'6'，值必须是「已勾选物品名」的字符串数组。
-        // 与 /api/data 的白名单保持一致，也用于导入外部 JSON 时兜底。
-        function _cleanDayStates(o) {
-            var out = {};
-            if (o && typeof o === 'object' && !Array.isArray(o)) {
-                Object.keys(o).forEach(function(k) {
-                    if (!/^[0-6]$/.test(k)) return;
-                    var v = o[k];
-                    if (!Array.isArray(v)) return;
-                    var arr = v.filter(function(x){ return typeof x === 'string' && x.trim(); })
-                               .map(function(x){ return x.trim(); });
-                    if (arr.length) out[k] = arr;
-                });
-            }
-            return out;
-        }
         async function _loadFromAPI() {
             try {
                 var r = await fetch('/api/data', { headers: { 'X-User-Id': _getUserId() } });
@@ -1169,10 +1133,9 @@
                 if (t === 'dev:tablet') attr += ' data-dev="tablet"';
                 else if (t === 'dev:tablet-charger') attr += ' data-dev="tablet-charger"';
                 else if (t.indexOf('phone:') === 0) attr += ' data-phone="' + t.slice(6) + '"';
-                else if (t.indexOf('day:') === 0) attr += ' data-day-only="' + t.slice(4) + '"';
                 else if (t === 'important') cls += ' item-important';
             });
-            return '<div class="item' + cls + '"' + attr + ' role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check" aria-hidden="true">✓</div><span class="icon" aria-hidden="true">' + icon + '</span><span class="label">' + label + '</span></div>';
+            return '<div class="item' + cls + '"' + attr + ' role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check">✓</div><span class="icon">' + icon + '</span><span class="label">' + label + '</span></div>';
         }
         function _bChecklist(els) {
             var h = '';
@@ -1181,13 +1144,13 @@
                 if (t === 'tip') h += '<div class="tip ' + e[1] + '">' + e[2] + '</div>';
                 else if (t === 'power') {
                     h += '<div class="section-title">🔋 设备电量</div>';
-                    h += '<div class="item" data-tabletpower-toggle role="checkbox" tabindex="0" aria-checked="false" onclick="toggleTablePower(this)"><div class="check" aria-hidden="true">✓</div><span class="icon" aria-hidden="true">🔋</span><span class="label">平板充满电？（没充满午回家学）</span></div>';
+                    h += '<div class="item" data-tabletpower-toggle onclick="toggleTablePower(this)"><div class="check">✓</div><span class="icon">🔋</span><span class="label">平板充满电？（没充满午回家学）</span></div>';
                 } else if (t === 'section') {
                     h += '<div class="section-title">' + e[1] + '</div>';
                     e[2].forEach(function(i) { h += _bItem(i[0], i[1], i[2]); });
                 } else if (t === 'rain') {
-                    h += '<div class="rain-toggle" role="checkbox" tabindex="0" aria-checked="false" data-rain-toggle onclick="toggleRain(this)"><div class="rain-check" aria-hidden="true">✓</div><span class="rain-icon" aria-hidden="true">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
-                    h += '<div class="item hidden rain-item" role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check" aria-hidden="true">✓</div><span class="icon" aria-hidden="true">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
+                    h += '<div class="rain-toggle" onclick="toggleRain(this)"><div class="rain-check">✓</div><span class="rain-icon">🌧️</span><span class="rain-label">今天下雨？下雨必须穿洞洞鞋</span></div>';
+                    h += '<div class="item hidden rain-item" role="checkbox" tabindex="0" aria-checked="false" onclick="toggle(this)"><div class="check">✓</div><span class="icon">🩴</span><span class="label">洞洞鞋（下雨必穿，保护唯一的黑鞋！）</span></div>';
                 }
             });
             return h;
@@ -1196,11 +1159,11 @@
         var VERSIONS = [
             {
                 ver: '2.0', date: '2026-07-23',
-                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）','10-02(v2.8.0): 周三改为下午回家，清单只留健身房装备（不再带平板/笔袋/水杯/纸巾/雨伞）；平板改为周二/五/六带；天气卡可点开全天逐小时详情','10-06(v2.9.0): 周一新增「牙刷牙杯」与「英语一轮复习书」（按天专属，走 data-day-only 显隐机制，不影响周四/日与进度分母）','10-17(v2.10.0): 周六（gymLib）的「笔袋」标记为必带；扫描清掉死 CSS .btn-primary、修正 README/CLAUDE.md 过时描述','10-30(v2.11.0): 周二/周五平板充电器标记必带；修复 v1.0 电量开关进度分母、加载期间切日错清单、隐藏项 aria 不同步、窄屏标题挤压、双编码路径回退首页','11-05(v2.11.1): 天气温度口径统一（卡片/表格/汇总同源）；修复 23:00 后逐小时错位到次日；不完整日卡片标注「全天」'],
+                changes: ['周二/周五改为全天广州市图书馆','物品清单更新：电脑替代平板','删除平板充电开关','周六流程更新（全民健身中心9:00直接进入）','09-12: 非周三周六都带手机+必带物品加粗标记','09-13: 手机文案按日区分（周二/五抢票、其余连广图网络）+必带精简为钥匙/手机','09-15: 设置中心/更新日志/完成记录、勾选按物品名保存、修复跨设备同步为空、周三六不再带英语一轮复习书','09-16: 所有日期新增耳机（必带）','09-19: 平板+平板充电器改为只在周二/周三带（周二新增、周六移除）','09-19(v2.7.0): 勾选带时间戳超48h失效（防跨周残留）、日程方案持久化、离线天气提示修复','09-20(v2.7.1): 平板+平板充电器改为周二/周三/周五/周六带（周六恢复、周五不再隐藏）'],
                 schedule: {1:'libBook',2:'lib',3:'gym',4:'libBook',5:'lib',6:'gymLib',0:'libBook'},
                 badges: {'3':'💪','6':'💪'},
                 dests: {
-                    gym:{cls:'gym-lib',text:'💪 上午健身房 + 🏠 下午回家',sub:'上午练完直接回家 · 只带健身房装备'},
+                    gym:{cls:'gym-lib',text:'💪 上午健身房 + 📚 下午东山口图书馆',sub:'中午早点去物色好位置 · 带平板看小鹅通+请辨文章'},
                     gymLib:{cls:'gym-lib',text:'💪 上午健身房 + 📚 下午广州市图书馆',sub:'中午早点去物色好位置，一边看书一边等座位'},
                     lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''},
                     home:{cls:'home',text:'🏠 {day} · 在家学习',sub:'抢明天健身房免费票 · 早上跑5公里'}
@@ -1208,8 +1171,9 @@
                 lists:{
                     gym:[
                         ['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],
-                        ['tip','info','🏠 下午回家休息或补作业，只带健身房的东西就行'],
+                        ['tip','success','📚 下午去东山口图书馆！中午早点去物色好位置，带平板看小鹅通+请辨文章'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym important']]],
+                        ['section','📚 下午东山口图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important']]],
                         ['rain']
                     ],
@@ -1218,7 +1182,7 @@
                         ['tip','warning','⚠️ 广州市图书馆网络不好！记得提前下载好所有要用的东西！'],
                         ['tip','success','🎯 午饭后早点去图书馆！中午没位置没关系，先逛一圈物色好目标位置（大长腿巨乳高颜值美女旁边），一边用平板刷小鹅通+请辨文章一边等，有人走了立刻坐过去'],
                         ['section','💪 上午健身房',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['🩲','换洗衣服'],['⌚','手表'],['👓','眼镜盒'],['🩴','洞洞鞋'],['📲','手机（签到）','phone:gym important']]],
-                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋','important'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
+                        ['section','📚 下午图书馆',[['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['✏️','笔袋'],['🧣','水杯'],['🧻','纸巾'],['☂️','雨伞']]],
                         ['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important']]],
                         ['rain']
                     ],
@@ -1227,7 +1191,7 @@
                         ['tip','info','📍 占座攻略：北楼6楼，做观光电梯到最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['tip','info','📱 必须带手机'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger important'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
+                        ['tip','info','📱 必须带手机'],['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['📱','手机（辅助电脑登录微信抢免费健身房票）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
                         ['rain']
                     ],
                     libBook:[
@@ -1235,7 +1199,7 @@
                         ['tip','info','📍 占座攻略：北楼6楼，做观光电梯到最左边的位置最好'],
                         ['tip','success','💻 电脑一般等几十分钟就能用，可以先看飞书资料或草稿纸推演'],
                         ['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],
-                        ['section','📦 出门必带物品',[['🪥','牙刷牙杯','day:1'],['📖','英语一轮复习书','day:1'],['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑连上广州市图书馆网络）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
+                        ['section','📦 出门必带物品',[['💻','电脑'],['🔌','电脑充电线'],['🖱','鼠标'],['🧹','鼠标垫'],['🔋','鼠标备用电池'],['📱','手机（辅助电脑连上广州市图书馆网络）','phone:library important'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['☂️','雨伞'],['⌚','手表'],['✏️','笔袋'],['📄','草稿纸'],['🧣','水杯'],['🧻','纸巾'],['💼','电脑背包']]],
                         ['rain']
                     ],
                     home:[
@@ -1256,7 +1220,7 @@
                     lib:{cls:'library',text:'📚 {day} · 广州市图书馆',sub:''}
                 },
                 lists:{
-                    gym:[['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['tip','info','🏠 下午回家，只带健身房的东西'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['🧻','纸巾']]]],
+                    gym:[['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 东山口图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['🧻','纸巾']]]],
                     gymLib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['tip','info','📱 <strong class="time-highlight">8:50</strong>去全民健身中心附近健身房的麦当劳连网签到截图，截图二维码给工作人员扫，不用柜子直接放椅子上！'],['power'],['section','💪 健身房专用',[['🎒','运动袋'],['🧶','大毛巾'],['👕','紧身衣'],['📲','手机（签到）'],['🩴','洞洞鞋'],['🩲','换洗内裤'],['👓','眼镜盒']]],['section','📚 广州市图书馆（下午）',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger']]],['section','🎒 通用必备',[['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important'],['🧻','纸巾']]]],
                     lib:[['tip','warning','⚠️ 广州市图书馆网络不好！'],['tip','warning','⚠️ 电脑尽量不要关机，防止连不上网络！'],['power'],['section','📦 出门必带物品',[['💼','电脑背包'],['🧣','水杯'],['☂️','雨伞'],['✏️','笔袋'],['📄','草稿纸'],['🧻','纸巾'],['📱','平板','dev:tablet'],['🔌','平板充电器','dev:tablet-charger'],['🚌','羊城通'],['🔑','家里钥匙','important'],['🎧','耳机','important']]],['rain'],['section','📚 学习资料准备',[['⚛️','物理卷子一张 + 答案'],['📲','数学卷子一张 + 答案'],['🧪','化学卷子一张 + 答案']]],['tip','success','📱 所有资料直接用平板打开飞书查看']],
                     home:[['tip','success','🎯 今天在家学习，明天的健身房免费票就靠今天抢！'],['tip','warning','🏃 早上跑 5 公里！'],['tip','info','🏠 在家学习不用准备任何东西'],['section','✅ 今日任务',[['🎧','耳机','important'],['🏃','早上跑 5 公里'],['🎫','抢明天健身房免费票'],['📱','飞书资料提前下载'],['🧻','纸巾']]]]
@@ -1267,22 +1231,15 @@
         function _elId(type) { return _EL_IDS[type] || 'gzLibChecklist'; }
         function _resetRain() {
             // rain-toggle/rain-item 在每个 checklist 里都有，逐一重置（不能用 getElementById，会只命中 DOM 第一个=gym 的）
-            document.querySelectorAll('.rain-toggle').forEach(function(rt) { rt.style.display='none'; rt.classList.remove('active'); rt.setAttribute('aria-checked','false'); });
-            document.querySelectorAll('.rain-item').forEach(function(ri) { ri.classList.add('hidden'); ri.classList.remove('checked'); ri.setAttribute('aria-checked','false'); });
+            document.querySelectorAll('.rain-toggle').forEach(function(rt) { rt.style.display='none'; rt.classList.remove('active'); });
+            document.querySelectorAll('.rain-item').forEach(function(ri) { ri.classList.add('hidden'); ri.classList.remove('checked'); });
         }
-        // 渲染某套方案的全部清单。idx 缺省用当前方案 _curScheme。
-        // v2.7.2 修复：原来只渲染 VERSIONS[0]，clearAllData() 调它重建 DOM 时会把
-        // v1.0 用户的清单偷换成 v2.0 的（实测：v1.0 的 home「早上跑5公里/抢票」
-        // 被替换成 v2.0 的「羊城通/钥匙/耳机/纸巾/手机」），且勾选会按新物品名对不上。
-        function _initChecklists(idx) {
-            var vi = (idx === undefined || idx === null) ? (_curScheme || 0) : idx;
-            var v = VERSIONS[vi];
-            if (!v) v = VERSIONS[0];
-            Object.keys(v.lists).forEach(function(k) {
+        function _initChecklists() {
+            Object.keys(VERSIONS[0].lists).forEach(function(k) {
                 var el = document.getElementById(_elId(k));
                 if (!el) return;
-                var list = v.lists[k];
-                if (typeof list === 'string') list = v.lists[list];
+                var list = VERSIONS[0].lists[k];
+                if (typeof list === 'string') list = VERSIONS[0].lists[list];
                 el.innerHTML = _bChecklist(list);
             });
         }
@@ -1357,7 +1314,84 @@
             return ' <button class="manual-entry-btn" onclick="_wxTestConnection(function(ok){alert(ok?\'代理连接正常\':\'代理连接失败，请检查网络\')})" style="font-size:0.65rem;">诊断</button>';
         }
         function _wxCacheAge(t) {
-            return t ? (Date.now() - t) / 3600000 : 0;
+            return t ? (Date.now() - parseInt(t)) / 3600000 : 0;
+        }
+        /* ═══ 多源互证（v2.8.0）═══
+           为什么要它：2026-11-19 用户报「今天出太阳、多云，根本没有下雨」，而和风的日文案写「小雨」。
+           取证：和风 precip=1.0mm，而 Open-Meteo 的中国气象局/ECMWF/ICON/GFS 四家当日全是 0.00mm。
+           单一源把「模式里某小时的零星降水」写成全天小雨，页面又直接拿日文案当结论 —— 于是报错。
+           现在的做法：**不动主源**，只在下面多显示一行「几家数值预报怎么看、票数多少」，
+           和风与多数源不一致时显式标出来（不静默覆盖，用户自己看得见分歧）。 */
+        function _wxVerdict(mm) {
+            if (mm === null || mm === undefined || mm === '' || isNaN(Number(mm))) return 'unknown';
+            var v = Number(mm);
+            if (v < 0.5) return 'dry';
+            if (v < 3) return 'drizzle';
+            return 'rain';
+        }
+        var WX_VERDICT_CN = { dry: '基本无雨', drizzle: '零星小雨', rain: '有雨', unknown: '无数据' };
+        function _wxFetchConsensus() {
+            fetch('/api/wx-consensus').then(function(r) { return r.ok ? r.json() : null; })
+                .then(function(d) {
+                    if (d && d.ok && d.days && d.days.length) { wxConsensus = d; renderWeather(); }
+                })
+                .catch(function() { /* 互证接口挂了不影响主天气，静默跳过 */ });
+        }
+        function _wxFind(day) {
+            if (!wxConsensus || !wxConsensus.days || !day || !day.fxDate) return null;
+            for (var i = 0; i < wxConsensus.days.length; i++) {
+                if (wxConsensus.days[i].date === day.fxDate) return wxConsensus.days[i];
+            }
+            return null;
+        }
+        var WX_LEVEL = { unknown: -1, dry: 0, drizzle: 1, rain: 2 };
+        /* 和风这一天的「雨/不雨」按什么判：取**降水量分级**和**文案**里更重的那个。
+           为什么不能只看 precip：2026-11-19 和风 `precip=1.0` 但 `textDay=小雨`，
+           按毫米只算「零星」（一档），按文案就是「有雨」（两档）—— 而用户在页面上看到、
+           也正是被误报的，就是那句「小雨」。拿毫米去比会把这天的分歧判成「轻微」，不改标题，
+           等于没修好。 */
+        function _wxDayVerdict(day) {
+            if (!day) return 'unknown';
+            var v = _wxVerdict(day.precip);
+            var t = String(day.textDay || '') + String(day.textNight || '');
+            if (/暴雨|大雨|中雨|小雨|阵雨|雷|雪|冰雹/.test(t)) {
+                if (WX_LEVEL[v] < 2) v = 'rain';
+            } else if (/晴|多云|阴|雾|霾|浮尘/.test(t)) {
+                if (WX_LEVEL[v] > 0 && WX_LEVEL[v] >= 0 && v === 'unknown') v = 'dry';
+            }
+            return v;
+        }
+        /* 标题要不要按多数源改写（v2.8.0 的核心，也是用户报错的正解）：
+           用户报的是「明明出太阳，页面写小雨」——只加一行备注是不够的，第一眼还是「小雨」。
+           所以：**只有当分歧跨档且票数够多时才改标题**，其余一律保留和风原判：
+             · 参与投票 ≥4 源（少于 4 家不足以压过主源）
+             · 跨度 ≥2 档（dry ↔ rain 才改；dry ↔ drizzle 只加备注，那是「零星」的差别）
+           改法不隐藏原判：新标题写成「基本无雨（和风报小雨）」，把和风的话原样留在括号里。 */
+        function _wxHeadline(day) {
+            var c = _wxFind(day);
+            var orig = day.textDay + ' → ' + day.textNight;
+            if (!c || c.total < 4) return { text: orig, fixed: false, c: c };
+            var qv = _wxDayVerdict(day), gap = Math.abs(WX_LEVEL[qv] - WX_LEVEL[c.verdict]);
+            if (qv !== c.verdict && gap >= 2) {
+                return { text: c.text + '（和风报' + day.textDay + '）', fixed: true, c: c };
+            }
+            return { text: orig, fixed: false, c: c };
+        }
+        function _wxConsensusHtml(day) {
+            var c = _wxFind(day);
+            if (!c) return '';
+            var qwMm = (day.precip !== null && day.precip !== undefined && day.precip !== '') ? Number(day.precip) : null;
+            var qv = _wxDayVerdict(day);
+            var diff = qv !== 'unknown' && qv !== c.verdict;
+            var detail = [];
+            for (var k in c.bySrc) {
+                if (Object.prototype.hasOwnProperty.call(c.bySrc, k)) detail.push(k + ' ' + c.bySrc[k] + 'mm');
+            }
+            return '<div class="wx-consensus' + (diff ? ' warn' : '') + '">' +
+                (diff ? '⚠️ 和风与多数源不一致' : '🌐 多源核验') + '：<b>' + c.text + '</b>' +
+                '<span class="wx-consensus-sub">' + c.total + ' 源 · 中位 ' + c.median + 'mm · ' +
+                c.wet + ' 源报有雨</span>' +
+                '<div class="wx-consensus-detail">' + _esc(detail.join(' · ')) + '</div></div>';
         }
         function fetchWeather() {
             var card = $.weatherCard, err = $.weatherError, content = $.weatherContent;
@@ -1371,6 +1405,7 @@
                     _wxFailCount = 0;
                     _wxScheduleNext();
                     renderWeather();
+                    _wxFetchConsensus();      // v2.8.0：主天气出来之后再补一行互证，不阻塞渲染
                 })
                 .catch(function(e) {
                     _wxFailCount++; _wxScheduleNext();
@@ -1397,115 +1432,63 @@
                 });
         }
         function _esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
-        // 当天告警的结构化标记（由 renderWeather 计算并写入 weatherContent.dataset.wxFlags）
-        var content_wxFlags = null;
-        // v2.8.1 修P0 根因：原来只在渲染成功时覆写 wxFlags，renderWeather 早退
-        // （无缓存 / 预报没覆盖该日）时**不写**，dataset 里留着上一个日期的标记。
-        // wxAlert 每 15 秒重新读它⇒ 天气卡已经显示「暂无数据」，警报却还亮着上一个日期的内容。
-        // 现在早退路径一律撤掉标记与日期戳，并立刻刷新一次警报。
-        function _wxDropFlags() {
-            var c = $.weatherContent;
-            if (!c) return;
-            delete c.dataset.wxFlags;
-            delete c.dataset.wxFlagsKey;
-            delete c.dataset.stormBanner;
-            if (typeof window.__wxAlert === 'function') window.__wxAlert();
+        // 综合一个时段内各小时：温度区间 + 代表天气(取降水概率最高的，平手取靠前) + 最大降水概率 + 是否有雨
+        function _summarizePeriod(hours) {
+            if (!hours || !hours.length) return null;
+            var temps = hours.map(function(h){ return parseInt(h.temp); });
+            var minT = Math.min.apply(null, temps), maxT = Math.max.apply(null, temps);
+            var rep = hours.slice().sort(function(a,b){ return (parseInt(b.pop)||0) - (parseInt(a.pop)||0); })[0];
+            var maxPop = Math.max.apply(null, hours.map(function(h){ return parseInt(h.pop)||0; }));
+            var hasRain = hours.some(function(h){ return /雨|雪|雷/.test(h.text); });
+            return { minT: minT, maxT: maxT, icon: rep.icon, text: rep.text, pop: maxPop, hasRain: hasRain };
         }
         function renderWeather() {
             var err = $.weatherError, content = $.weatherContent;
-            if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; wxDetail = null; _wxDropFlags(); return; }
+            if (!wxCache) { err.style.display = 'block'; content.style.display = 'none'; return; }
             var day = wxCache.daily[wxSelectedDayIdx];
-            if (!day) { err.textContent = '📋 预报只覆盖未来7天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; wxDetail = null; _wxDropFlags(); return; }
+            if (!day) { err.textContent = '📋 预报只覆盖未来7天，暂无数据'; err.style.display = 'block'; content.style.display = 'none'; return; }
             err.style.display = 'none'; content.style.display = 'block';
-
-            // ═══ v2.11.1：逐小时按日期精确分组 ═══
-            // 旧实现用 order[wxSelectedDayIdx] 取「第 N 个出现过的日期」，隐含依赖 168h 窗口首条
-            // 恰好落在今天。23:00 之后窗口从「次日 00:00」开始，order[0] 就成了明天 ⇒
-            // 卡片是今天的日预报、逐小时表却列明天的数据（本次实测已复现）。
-            // 改为按 day.fxDate 精确匹配，不再依赖数组下标。
+            var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
+            var _hl = _wxHeadline(day);
+            var wxAnim = _hl.fixed ? 'cloud'
+                : (/雨|雷|雪/.test(day.textDay + day.textNight) ? 'rain' : (/云|阴|雾/.test(day.textDay + day.textNight) ? 'cloud' : 'sun'));
+            var html = '<div class="wx-overview"><span class="wx-icon-big '+wxAnim+'">'+(_hl.fixed ? '⛅' : wxIcon(day.iconDay))+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+_esc(_hl.text)+'</div></div></div>';
+            html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+_esc(day.windDirDay)+' '+day.windScaleDay+'级</span></div>';
+            html += _wxConsensusHtml(day);   // v2.8.0 多源互证
+            // 逐小时/三重点时段：今天=当前整点起未来6小时；明天起=三时段(06-09/13-15/21-22)综合
+            var selHours = [], selPeriods = [], dayHours = [];
             var now = new Date();
-            var selHours = [], selPeriods = [], dayHours = [], groups = {}, order = [];
             if (wxCache.hourly168 && wxCache.hourly168.length > 0) {
+                var groups = {}, order = [];
                 for (var k = 0; k < wxCache.hourly168.length; k++) {
                     var hh = wxCache.hourly168[k];
                     var dt = new Date(hh.fxTime);
-                    var key = dt.getFullYear() + '-' + (dt.getMonth() < 9 ? '0' : '') + (dt.getMonth()+1)
-                            + '-' + (dt.getDate() < 10 ? '0' : '') + dt.getDate();
+                    var key = dt.getFullYear() + '-' + (dt.getMonth()+1) + '-' + dt.getDate();
                     if (!groups[key]) { groups[key] = []; order.push(key); }
                     groups[key].push(hh);
                 }
-                order.sort();
-                // v2.11.1：只有日预报完全缺 fxDate 时才退回下标；一旦 fxDate 存在就认它。
-                // 否则 23:00 后今天已无逐小时，会静默回退到「明天」那一组 —— 卡片是今天、表格是明天。
-                var _dayKey = day.fxDate ? day.fxDate : order[wxSelectedDayIdx];
-                if (_dayKey && groups[_dayKey]) {
-                    dayHours = groups[_dayKey].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
-                }
-                if (wxSelectedDayIdx === 0) {
-                    // 今天：当前整点起未来6小时（跨日连续；不足6个按时间顺序从后续日期补足）
-                    var startHour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours());
-                    selHours = dayHours.filter(function(h){ return new Date(h.fxTime) >= startHour; }).slice(0, 6);
-                    for (var oi = 0; oi < order.length && selHours.length < 6; oi++) {
-                        if (day.fxDate && order[oi] <= day.fxDate) continue;
-                        var _nh = groups[order[oi]].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
-                        for (var ni = 0; ni < _nh.length && selHours.length < 6; ni++) selHours.push(_nh[ni]);
+                var dayKey = order[wxSelectedDayIdx];
+                if (dayKey) {
+                    dayHours = groups[dayKey].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
+                    if (wxSelectedDayIdx === 0) {
+                        // 今天：当前整点起未来6小时（当前小时+往后5小时，跨日连续也只取6个）
+                        var startHour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours());
+                        selHours = dayHours.filter(function(h){ return new Date(h.fxTime) >= startHour; }).slice(0, 6);
+                        // 今天剩余不足6小时：从下一天补足（"未来6小时"应跨日连续）
+                        if (selHours.length < 6 && order[wxSelectedDayIdx+1]) {
+                            var nextHours = groups[order[wxSelectedDayIdx+1]].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
+                            for (var ni = 0; ni < nextHours.length && selHours.length < 6; ni++) selHours.push(nextHours[ni]);
+                        }
+                    } else {
+                        // 明天起：三重点时段逐小时（不合并，每段每小时独立显示）
+                        var SEGS = [[6,7,'6~7点'],[12,15,'12~15点'],[20,22,'20~22点']];
+                        SEGS.forEach(function(s){
+                            var ph = dayHours.filter(function(h){ var hr = new Date(h.fxTime).getHours(); return hr >= s[0] && hr <= s[1]; });
+                            if (ph.length) selPeriods.push({ label: s[2], hours: ph });
+                        });
                     }
-                } else {
-                    // 明天起：三重点时段逐小时（不合并，每段每小时独立显示）
-                    var SEGS = [[6,7,'6~7点'],[12,15,'12~15点'],[20,22,'20~22点']];
-                    SEGS.forEach(function(s2){
-                        var ph = dayHours.filter(function(h){ var hr = new Date(h.fxTime).getHours(); return hr >= s2[0] && hr <= s2[1]; });
-                        if (ph.length) selPeriods.push({ label: s2[2], hours: ph });
-                    });
                 }
             }
-
-            // ═══ v2.11.1：温度口径统一 ═══
-            // 逐小时与日预报是和风的两套产品，预报期越长差得越多（本次实测 11-08 相差 6°）。
-            // 旧实现：卡片用日预报、抽屉表格用逐小时、汇总行又写回日预报 ⇒ 同一屏三个数互相打脸。
-            // 现在：整日 24 条齐全 ⇒ 卡片 / 表格 / 汇总一律用逐小时实算（单一口径）；
-            //       不完整日（今天剩余时段、预报窗口首尾）⇒ 卡片用日预报并标注「全天」，
-            //       汇总行只描述表格自身区间，不再冒充全天极值。
-            var dayLo = parseInt(day.tempMin), dayHi = parseInt(day.tempMax);
-            var hLo = null, hHi = null;
-            if (dayHours.length) {
-                hLo = dayHours.reduce(function(m,h){ return Math.min(m, parseInt(h.temp)); }, Infinity);
-                hHi = dayHours.reduce(function(m,h){ return Math.max(m, parseInt(h.temp)); }, -Infinity);
-            }
-            var fullDay = dayHours.length >= 24;
-            var lo = fullDay ? hLo : dayLo;
-            var hi = fullDay ? hHi : dayHi;
-            var wxAnim = /雨|雷|雪/.test(day.textDay + day.textNight) ? 'rain' : (/云|阴|雾/.test(day.textDay + day.textNight) ? 'cloud' : 'sun');
-            var _rangeTag = fullDay ? '' : '<span class="wx-range-all">全天</span>';
-            var html = '<div class="wx-overview"><span class="wx-icon-big '+wxAnim+'">'+wxIcon(day.iconDay)+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+lo+'° ~ '+hi+'°C</b>'+_rangeTag+'</div><div class="wx-desc">'+_esc(day.textDay)+' → '+_esc(day.textNight)+'</div></div></div>';
-            html += '<div class="wx-meta"><span>💧 '+day.humidity+'%</span><span>💨 '+_esc(day.windDirDay)+' '+day.windScaleDay+'级</span></div>';
-            // v2.8.0：天气警报所需的结构化标记。
-            // 旧实现靠 wxAlert() 每 15 秒用正则去刮已渲染的天气 HTML（/暴雨/、/~\s*(\d+)°/），
-            // 天气文案一改就误判（v2.8.0 修）。这里一次算清写进 dataset，读侧只读结构化值。
-            // 注意：逐小时的 rain/thunder 判定放在下面 dayHours 算完之后补齐。
-            var _wxTextAll = (day.textDay || '') + ' ' + (day.textNight || '');
-            content_wxFlags = {
-                storm: /暴雨/.test(_wxTextAll),
-                typhoon: /台风|飓风/.test(_wxTextAll),
-                thunder: /雷阵雨|雷暴|雷电/.test(_wxTextAll),
-                wind: /大风/.test(_wxTextAll),
-                rain: /雨|雪/.test(_wxTextAll),
-                hourRain: false,
-                hourThunder: false,
-                hi: hi
-            };
-            // v2.8.0：dayHours 算完后补齐逐小时的雨/雷判定，并把当天全部逐小时缓存给「全天详情」抽屉
-            content_wxFlags.hourRain = dayHours.some(function(h){ return /雨|雪/.test(h.text); });
-            content_wxFlags.hourThunder = dayHours.some(function(h){ return /雷/.test(h.text); });
-            content_wxFlags.storm = content_wxFlags.storm || dayHours.some(function(h){ return /暴雨/.test(h.text); });
-            content_wxFlags.thunder = content_wxFlags.thunder || content_wxFlags.hourThunder;
-            content_wxFlags.rain = content_wxFlags.rain || content_wxFlags.hourRain;
-            wxDetail = {
-                title: (DAY_NAMES[_currentDay] || '当日') + ' · 全天逐小时',
-                hi: hi, lo: lo,
-                hoursLo: hLo, hoursHi: hHi, partial: !fullDay,
-                hours: dayHours.slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); })
-            };
             // 暴雨预警 banner：今天 06:00~09:00 预报暴雨/大暴雨/特大暴雨 → 顶部醒目 banner（已过该时段则不提醒）
             var stormBanner = '';
             if (wxSelectedDayIdx === 0 && now.getHours() <= 9 && dayHours.length > 0) {
@@ -1521,7 +1504,7 @@
                 if (stormLevel) stormBanner = '<div class="wx-storm-banner">⚠️ '+stormLevel+'预警：今天 06:00~09:00 预报'+stormLevel+'，出门务必带伞穿洞洞鞋！</div>';
             }
             var hourlyTitle = wxSelectedDayIdx === 0 ? '今日 · 未来6小时' : (DAY_NAMES[_currentDay] || '当日') + ' · 重点时段';
-            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · ' + (wxSelectedDayIdx === 0 ? '左右滑动' : '三时段逐小时') + '<button class="wx-detail-btn" onclick="openSheet(\'weatherDetail\')">全天详情 ›</button></div>';
+            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · ' + (wxSelectedDayIdx === 0 ? '左右滑动' : '三时段逐小时') + '</div>';
             if (wxSelectedDayIdx === 0) {
                 html += '<div class="wx-hours">';
                 if (selHours.length > 0) {
@@ -1530,10 +1513,7 @@
                         var localHH = d.getHours();
                         var pop = parseInt(h.pop);
                         var isGymHour = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib') && (localHH === 12 || localHH === 13);
-                        var _dd = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate())
-                                  - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-                        var lbl = _dd === 0 ? localHH+'时'
-                                : (_dd === 1 ? '次日'+localHH+'时' : ((d.getMonth()+1) + '/' + d.getDate() + ' ' + localHH + '时'));
+                        var lbl = (d.getDate() !== now.getDate()) ? '次日'+localHH+'时' : localHH+'时';
                         html += '<div class="wx-hour'+(isGymHour?' gym-hour':'')+'" style="animation-delay:'+(i*0.04)+'s"><div class="wx-hour-time">'+lbl+'</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
                     });
                 } else {
@@ -1583,7 +1563,10 @@
                 // 明天起：用三时段逐小时判断
                 selPeriods.forEach(function(p){ var r = p.hours.some(function(h){ return /雨|雪|雷/.test(h.text); }); if (r) rainPeriods.push(p.label); });
             }
-            if (rainPeriods.length === 0 && (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight))) {
+            /* v2.8.0：标题已被多源改写（_hl.fixed）时不许再补「全天雨」——
+               否则上面刚写「基本无雨」、下面写着「全天小雨要穿洞洞鞋」，同一张卡两个结论。 */
+            if (rainPeriods.length === 0 && !_hl.fixed &&
+                (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight))) {
                 rainPeriods.push('全天');
             }
             if (rainPeriods.length > 0) {
@@ -1597,73 +1580,7 @@
             if (wxCache.fromCache) html += '<div class="wx-tip" style="color:var(--text-muted);font-size:0.65rem;margin-top:6px;">📡 离线缓存数据</div>';
             html = stormBanner + html;
             content.innerHTML = html;
-            if (stormBanner) content.dataset.stormBanner = '1'; else delete content.dataset.stormBanner;
-            content.dataset.wxFlags = JSON.stringify(content_wxFlags);
-            // v2.8.1：同时盖上「这份标记属于哪个选中日」的日期戳，读侧据此判断标记是否已过期
-            content.dataset.wxFlagsKey = (typeof window.__wxFlagsKey === 'function') ? window.__wxFlagsKey() : '';
             if ($.quotaWrap) $.quotaWrap.style.display = 'flex';
-            if (typeof _renderWxDetail === 'function') _renderWxDetail();
-            // wxAlert 定义在文件末尾的倒计时 IIFE 里，本 IIFE 作用域内不可见，
-            // 必须走 window 钩子调用（v2.8.0 修：之前这里写 typeof wxAlert 恒为 undefined，警报不刷新）
-            if (typeof window.__wxAlert === 'function') window.__wxAlert();
-        }
-        // ═══ 天气 · 全天详情抽屉 ═══
-        function _renderWxDetail() {
-            var body = document.getElementById('wxDetailBody');
-            var titleEl = document.getElementById('wxDetailTitle');
-            if (!body) return;
-            if (!wxDetail || !wxDetail.hours || !wxDetail.hours.length) {
-                if (titleEl) titleEl.textContent = '全 天 天 气';
-                // v2.11.1：今天剩余时段已全部滚出 168h 窗口时，不能说「暂无数据/请重试」——
-                // 那是把接口正常行为说成故障。如实说明并向明天引导。
-                var _todayKey = (_currentDay != null && typeof wxCache !== 'undefined' && wxCache
-                    && wxCache.daily && wxCache.daily[0]) ? wxCache.daily[0].fxDate : '';
-                var _isTodayEmpty = wxSelectedDayIdx === 0 && _todayKey;
-                body.innerHTML = '<div class="empty-hint">'
-                    + (_isTodayEmpty
-                        ? '今天的时段已过 · 逐小时预报从明天 0 点起 · 切到明天可看全天逐小时'
-                        : '暂无逐小时数据 · 下拉刷新或点右下角 🔄 重试')
-                    + '</div>';
-                return;
-            }
-            if (titleEl) titleEl.textContent = wxDetail.title;
-            var nowH = new Date().getHours();
-            var h = '<table class="wx-dtable"><thead><tr>'
-                  + '<th>时</th><th>天气</th><th>温度</th><th>降水概率</th><th>风</th><th>湿度</th>'
-                  + '</tr></thead><tbody>';
-            wxDetail.hours.forEach(function(x) {
-                var d = new Date(x.fxTime);
-                var hr = d.getHours();
-                var pop = parseInt(x.pop) || 0;
-                var isRain = /雨|雪|雷/.test(x.text);
-                var rowCls = (isRain ? 'rain-row' : '') + (wxSelectedDayIdx === 0 && hr === nowH ? ' now-row' : '');
-                h += '<tr' + (rowCls ? ' class="' + rowCls + '"' : '') + '>'
-                   + '<td class="c-time">' + (hr < 10 ? '0' : '') + hr + ':00</td>'
-                   + '<td class="c-icon">' + wxIcon(x.icon) + '</td>'
-                   + '<td>' + _esc(x.text) + '</td>'
-                   + '<td class="c-temp">' + _esc(x.temp) + '°</td>'
-                   + '<td class="c-pop' + (pop >= 30 ? '' : ' low') + '">' + (pop > 0 ? pop + '%' : '—') + '</td>'
-                   + '<td class="c-muted">' + _esc(x.windDir || '—') + ' ' + _esc(x.windScale || '') + '</td>'
-                   + '<td class="c-muted">' + _esc(x.humidity != null ? x.humidity + '%' : '—') + '</td>'
-                   + '</tr>';
-            });
-            h += '</tbody></table>';
-            // v2.11.1：汇总行只描述「本表格覆盖的时段」，不再冒充全天极值。
-            // 旧文案「最高 X / 最低 Y」取自日预报，而表格是逐小时 —— 18:30 时表格只剩 6 行（24~25°），
-            // 汇总却写「最高 29 / 最低 22」，同一张卡片自相矛盾。
-            var _dh = wxDetail.hours.slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
-            var _spanTxt = '';
-            if (_dh.length) {
-                var _h0 = new Date(_dh[0].fxTime).getHours();
-                var _h1 = new Date(_dh[_dh.length-1].fxTime).getHours();
-                _spanTxt = ' · ' + (_h0 < 10 ? '0' : '') + _h0 + ':00–' + (_h1 < 10 ? '0' : '') + _h1 + ':00';
-            }
-            var _rangeTxt = (wxDetail.hoursLo != null && isFinite(wxDetail.hoursLo))
-                ? (wxDetail.hoursLo + '°~' + wxDetail.hoursHi + '°') : '—';
-            h += '<div class="wx-detail-note">共 ' + _dh.length + ' 个时段' + _spanTxt + ' · 本表区间 ' + _rangeTxt
-               + (wxDetail.partial ? ('（非整日；全天 ' + wxDetail.lo + '°~' + wxDetail.hi + '°）') : '')
-               + ' · 数据来自和风天气（广州天河），关掉抽屉回到清单</div>';
-            body.innerHTML = h;
         }
 
         // ═══ 核心交互 ═══
@@ -1683,33 +1600,19 @@
             var el=document.getElementById(_EL_IDS[type]);
             if(!el) return;
             var its=el.querySelectorAll('.item');
-            // 勾选状态一律经 _setChecked 写：class 与 aria-checked 必须同步，
-            // 否则云端恢复后读屏软件仍会播报「未勾选」（v2.7.2 修）
-            function _setChecked(it,on){ it.classList[on?'add':'remove']('checked'); it.setAttribute('aria-checked', on?'true':'false'); }
-            // 洞洞鞋是「下雨」条件项：若恢复出已勾选，则同步把下雨开关打开，
-            // 否则会出现「隐藏但已勾选」——读屏与进度都和界面不一致。
-            function _syncRain(){
-                var ri=el.querySelector('.rain-item'), rt=el.querySelector('.rain-toggle');
-                if(ri && rt && ri.classList.contains('checked')){
-                    rt.classList.add('active'); rt.setAttribute('aria-checked','true');
-                    ri.classList.remove('hidden');
-                }
-            }
             var st=_appState.dayStates[String(day)];
-            if(!st||!Array.isArray(st)) { its.forEach(function(it){_setChecked(it,false);}); _syncRain(); return; }
+            if(!st||!Array.isArray(st)) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             // 跨周残留防护：勾选时间戳超过 48h（今晚预勾明天最多跨 ~28h）→ 视同清空
             var stamp=_appState.dsDates && _appState.dsDates[String(day)];
-            if (stamp && (Date.now() - stamp) > _DS_STALE_MS) { its.forEach(function(it){_setChecked(it,false);}); _syncRain(); return; }
+            if (stamp && (Date.now() - stamp) > _DS_STALE_MS) { its.forEach(function(it){it.classList.remove('checked');}); return; }
             // 兼容 v2.5.x 的位置数组（boolean）；v2.6.0 起存已勾选物品名，清单改动不再清空
             if (st.length>0 && typeof st[0]==='boolean') {
-                if (st.length!==its.length) { its.forEach(function(it){_setChecked(it,false);}); _syncRain(); return; }
-                its.forEach(function(it,i){_setChecked(it,!!st[i]);});
-                _syncRain();
+                if (st.length!==its.length) { its.forEach(function(it){it.classList.remove('checked');}); return; }
+                its.forEach(function(it,i){if(st[i])it.classList.add('checked');else it.classList.remove('checked');});
                 return;
             }
             var set={}; st.forEach(function(k){ set[k]=1; });
-            its.forEach(function(it){ _setChecked(it, !!set[_itemKey(it)]); });
-            _syncRain();
+            its.forEach(function(it){ if(set[_itemKey(it)])it.classList.add('checked');else it.classList.remove('checked'); });
         }
         function _showDestCard(type, day) {
             var isGym = (type==='gym'||type==='gymLib');
@@ -1724,9 +1627,8 @@
         }
         function selectDay(day) {
             _renderDate(day);
-            document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active'); b.setAttribute('aria-pressed','false');});
-            var _activeBtn = document.querySelector('[data-day="'+day+'"]');
-            if(_activeBtn){ _activeBtn.classList.add('active'); _activeBtn.setAttribute('aria-pressed','true'); }
+            document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active');});
+            document.querySelector('[data-day="'+day+'"]').classList.add('active');
             document.querySelectorAll('.checklist').forEach(function(el){el.classList.remove('visible');el.style.display='none';});
             _resetRain();
             var type = scheduleMap[day]||'lib';
@@ -1742,56 +1644,38 @@
             document.getElementById('progressWrap').style.display='block';
             document.getElementById('resetBtn').style.display='block';
             document.getElementById('completeMsg').style.display='none';
-            // 全部容器先复位，再只给当前容器打标 —— 否则切走后旧容器会留着
-            // is-not-today/is-tomorrow，灰化样式与「不可勾选」提示会残留在别的日期上。
-            (function(){
+            if(cur){
                 var _td=_todayOverride!==null&&_todayOverride!==undefined?_todayOverride:new Date().getDay();
-                var _tm=_tomorrowOf(_td);
-                document.querySelectorAll('.checklist').forEach(function(c){
-                    c.classList.remove('is-not-today','is-tomorrow');
-                });
-                if(cur){
-                    cur.classList.toggle('is-not-today', day!==_td && day!==_tm);
-                    cur.classList.toggle('is-tomorrow', day===_tm);
-                }
-            })();
+                cur.classList.toggle('is-not-today', day!==_td && day!==_tomorrowOf(_td));
+                cur.classList.toggle('is-tomorrow', day===_tomorrowOf(_td));
+            }
             _savePrevDayState();
             _restoreDayState(type, day);
             // 手机项：非周三周六都带手机（图书馆日抢票+登录），周三/六健身房签到带手机
             document.querySelectorAll('[data-phone="library"]').forEach(function(it) {
                 var show = (day !== 3 && day !== 6);
                 it.classList.toggle('hidden', !show);
-                if (!show) { it.classList.remove('checked'); it.setAttribute('aria-checked', 'false'); }
+                if (!show) it.classList.remove('checked');
             });
             // 周三/六健身房签到带手机
             document.querySelectorAll('[data-phone="gym"]').forEach(function(it) {
                 var show = (day === 3 || day === 6);
                 it.classList.toggle('hidden', !show);
-                if (!show) { it.classList.remove('checked'); it.setAttribute('aria-checked', 'false'); }
+                if (!show) it.classList.remove('checked');
             });
-            // 平板 + 平板充电器：只有周二/周五/周六带（v2.8.0 起，周三改下午回家故不再带；
-            // v2.7.1~v2.7.2 为周二/三/五/六，v2.6.2 为仅周二/周三）
+            // 平板 + 平板充电器：只有周二/周三/周五/周六带（v2.7.1 起；v2.6.2 曾为仅周二/周三）
             // 周二与周五共用 lib 清单、周六 gymLib 清单内含平板项，其余天靠 .hidden 隐藏（updateProgress 不计）
             document.querySelectorAll('[data-dev="tablet"],[data-dev="tablet-charger"]').forEach(function(it) {
-                var show = (day === 2 || day === 5 || day === 6);
+                var show = (day === 2 || day === 3 || day === 5 || day === 6);
                 it.classList.toggle('hidden', !show);
-                if (!show) { it.classList.remove('checked'); it.setAttribute('aria-checked', 'false'); }
-            });
-            // 按天专属物品（v2.9.0 起）：data-day-only="1"表示只在周1（周一）显示。
-            // 与 data-phone / data-dev 同机制：加/去 .hidden + 隐藏时 remove('checked')，
-            // 插在 _restoreDayState 之后（否则恢复逻辑会把隐藏项重新勾上）。
-            document.querySelectorAll('[data-day-only]').forEach(function(it) {
-                var only = (it.getAttribute('data-day-only')||'').split(',');
-                var show = only.indexOf(String(day)) >= 0;
-                it.classList.toggle('hidden', !show);
-                if (!show) { it.classList.remove('checked'); it.setAttribute('aria-checked', 'false'); }
+                if (!show) it.classList.remove('checked');
             });
             _prevDay = day;
             _currentDay = day;
             wxSelectedDayIdx = off;
             renderWeather(); updateProgress();
         }
-        var _todayOverride;
+        var _todayOverride; function _isToday(d){ return d === ((_todayOverride!==null&&_todayOverride!==undefined)?_todayOverride:new Date().getDay()); }
         // 可勾选日 = 今天或明天（前一天晚上给明天的东西打勾）
         function _isEditableDay(d){ var td=(_todayOverride!==null&&_todayOverride!==undefined)?_todayOverride:new Date().getDay(); return d===td||d===(td+1)%7; }
         function _tomorrowOf(td){ return (td+1)%7; }
@@ -1815,19 +1699,14 @@
             updateProgress();
             _savePrevDayState();
         }
-        function toggleRain(t) { if (!_guardEditable()) return; t.classList.toggle('active'); var on=t.classList.contains('active'); t.setAttribute('aria-checked', on?'true':'false'); var ri=t.closest('.checklist').querySelector('.rain-item'); if(on)ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');ri.setAttribute('aria-checked','false');} updateProgress(); _savePrevDayState(); }
+        function toggleRain(t) { if (!_guardEditable()) return; t.classList.toggle('active'); var ri=t.closest('.checklist').querySelector('.rain-item'); if(t.classList.contains('active'))ri.classList.remove('hidden');else{ri.classList.add('hidden');ri.classList.remove('checked');} updateProgress(); _savePrevDayState(); }
         function updateProgress() {
             if (!cur) return;
-            // 可见性要同时看 .hidden（按天显隐）与 inline display:none（v1.0 平板电量开关「没电」时隐藏）
-            var all=Array.prototype.filter.call(cur.querySelectorAll('.item'), function(it){
-                return !it.classList.contains('hidden') && it.style.display !== 'none';
-            });
-            var done=all.filter(function(it){ return it.classList.contains('checked'); });
+            var all=cur.querySelectorAll('.item:not(.hidden)'),done=cur.querySelectorAll('.item.checked:not(.hidden)');
             var total=all.length,count=done.length,pct=total>0?Math.round((count/total)*100):0;
             document.getElementById('progressFill').style.width=pct+'%';
             document.getElementById('progressPct').textContent=pct+'%';
             document.getElementById('progressLabel').textContent=count+' / '+total;
-            var _pt=document.getElementById('progressTrack'); if(_pt) _pt.setAttribute('aria-valuenow', String(pct));
             var cm=document.getElementById('completeMsg');
             if(pct===100&&total>0){
                 cm.style.display='block';
@@ -1848,19 +1727,10 @@
             if (typeof toast === 'function') toast('已清除 · 快照已存，可回滚', 'danger', 4000);
             if (typeof _renderStats === 'function') _renderStats();
             _prevDay=null; cur=null;
-            document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');i.setAttribute('aria-checked','false');});
-            // 清掉「已完成过」标记，否则历史被清空后再勾满也不会重新计入完成次数（v2.8.0 修）
-            document.querySelectorAll('.checklist').forEach(function(c){ c.classList.remove('was-complete'); });
+            document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
             _resetRain();
-            // 重建当前方案的清单（v2.7.2：_initChecklists 现在认 _curScheme，
-            // 不会再把 v1.0 用户的清单偷换成 v2.0）
             _initChecklists();
-            // 保留用户当前正在看的星期，不要硬跳回真实今天（v2.8.0 修）：
-            // 原写 selectDay(new Date().getDay())，若正看着「明天」却被拽回今天，
-            // 重建出来的还是明天清单、但 _isEditableDay 只放行今天/明天，
-            // 于是「非今明·不可勾选」灰化态与「明天·可预勾选」标记同时出现，自相矛盾。
-            var _curBtn = document.querySelector('.day-btn.active');
-            selectDay(_curBtn ? parseInt(_curBtn.dataset.day) : new Date().getDay());
+            selectDay(new Date().getDay());
         }
         function resetAll() {
             document.querySelectorAll('.day-btn').forEach(function(b){b.classList.remove('active');});
@@ -1869,8 +1739,7 @@
             document.getElementById('progressWrap').style.display='none';
             document.getElementById('completeMsg').style.display='none';
             document.getElementById('resetBtn').style.display='none';
-            document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');i.setAttribute('aria-checked','false');});
-            document.querySelectorAll('.checklist').forEach(function(c){ c.classList.remove('was-complete'); });
+            document.querySelectorAll('.item').forEach(function(i){i.classList.remove('checked');});
             _resetRain();
             if(_prevDay!==null){delete _appState.dayStates[String(_prevDay)];delete _appState.dsDates[String(_prevDay)];delete _appState.dayStates['daystate_'+_prevDay];_debouncedSave();}
             _prevDay=null; cur=null;
@@ -1878,28 +1747,17 @@
         function toggleTablePower(el) {
             if (!_guardEditable()) return;
             el.classList.toggle('checked');
-            var powered=el.classList.contains('checked');
-            el.setAttribute('aria-checked', powered?'true':'false');
-            var list=el.closest('.checklist');
+            var powered=el.classList.contains('checked'),list=el.closest('.checklist');
             if(!list)return;
             var tablet=list.querySelector('[data-dev="tablet"]'),charger=list.querySelector('[data-dev="tablet-charger"]');
             var activeBtn=document.querySelector('.day-btn.active');
             var selDay=activeBtn?parseInt(activeBtn.dataset.day):new Date().getDay();
+            var isGym=(scheduleMap[selDay]==='gym'||scheduleMap[selDay]==='gymLib');
             var warn=list.querySelector('[data-tabletpower-warn]');
-            if(!warn){warn=document.createElement('div');warn.setAttribute('data-tabletpower-warn','');warn.setAttribute('role','alert');warn.className='tip warning';el.parentNode.insertBefore(warn,el.nextSibling);}
-            if(powered){
-                warn.style.display='none';
-                if(tablet){tablet.querySelector('.icon').textContent='📱';tablet.querySelector('.label').textContent='平板';tablet.style.display='';}
-                if(charger){charger.querySelector('.label').textContent='平板充电器';charger.style.display='';}
-            }else{
-                warn.style.display='';
-                warn.textContent=(scheduleMap[selDay]==='gym')?'🚫 平板没电 → 下午回家学！':'💻 平板没电 → 改带电脑！';
-                [tablet,charger].forEach(function(it){
-                    if(it){ it.style.display='none'; it.classList.remove('checked'); it.setAttribute('aria-checked','false'); }
-                });
-            }
+            if(!warn){warn=document.createElement('div');warn.setAttribute('data-tabletpower-warn','');warn.className='tip warning';el.parentNode.insertBefore(warn,el.nextSibling);}
+            if(powered){warn.style.display='none';if(tablet){tablet.querySelector('.icon').textContent='📱';tablet.querySelector('.label').textContent='平板';tablet.style.display='';}if(charger){charger.querySelector('.label').textContent='平板充电器';charger.style.display='';}}
+            else{warn.style.display='';warn.textContent=isGym?'🚫 平板没电 → 下午回家学！':'💻 平板没电 → 改带电脑！';if(tablet)tablet.style.display='none';if(charger)charger.style.display='none';}
             updateProgress();
-            _savePrevDayState();
         }
 
         // ═══ 设置中心 · 更新日志 · 完成记录（v2.6.0） ═══
@@ -1907,54 +1765,42 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
-            { v: 'v2.11.1', d: '2026-11-05', items: [
-                '修复（严重）：天气温度口径自相矛盾 —— 卡片大标题与「全天详情」汇总行取的是「7天日预报」，表格取的是「168小时逐小时预报」，同一屏能差 6°（本次实测 11-08 卡片 18~29、表格 24~31）。现在整日 24 条齐全时三处一律用逐小时实算；不完整日（今天剩余时段、预报窗口首尾）卡片改用日预报并标「全天」，汇总行改为描述「本表区间」，不再冒充全天极值',
-                '修复（严重）：23:00 之后 168h 窗口从「次日 00:00」开始，旧实现按数组下标取「第 N 个出现过的日期」，导致选中今天却列出明天的逐小时（卡片今天的日预报 + 表格明天的数据）。改为按日预报的 fxDate 精确匹配，不再依赖数组下标',
-                '改进：逐小时全空时不再说「暂无数据/请重试」（那是把接口正常行为说成故障），改为「今天的时段已过 · 逐小时预报从明天 0 点起」',
-                '改进：「未来6小时」跨日标签按真实日期差判断，跨两天以上不再一律叫「次日」'
+            { v: 'v2.8.0', d: '2026-11-19', items: [
+                '天气多源互证：和风的日文案之外，另拉中国气象局 GRAPES / ECMWF / 德国 ICON / 美国 GFS / 挪威 met.no 共 5 家数值预报的当日累计降水，给中位数与票数',
+                '和风与多数源判断不一致时，卡片下方显式标「⚠️ 和风与多数源不一致」，不再让单一口径说了算（2026-11-19 实测：和风报小雨 1.0mm，其余四家全 0mm，当天实际没下雨）',
+                '分歧跨两档且参与源 ≥4 家时，标题直接按多数源改写：写成「基本无雨（和风报小雨）」，原判留在括号里，不隐藏',
+                '主天气链路：接口挂了或取不到互证，天气照常显示，只是少这一块'
+            ] },
+            { v: 'v2.7.1', d: '2026-09-20', items: [
+                '平板 + 平板充电器改为周二 / 周三 / 周五 / 周六带：周五不再隐藏，周六下午广图恢复带平板刷小鹅通 + 请辨文章',
+                '周一 / 周四 / 周日保持不带平板，其余物品、日程、文案不变'
             ]},
-            { v: 'v2.11.0', d: '2026-10-30', items: [
-                '周二 / 周五（lib）的 🔌 平板充电器 标记为「必带」；周六（gymLib）同款保持普通项，进度分母与勾选 key 不变',
-                '修复：v1.0 平板电量开关选「没电」后，隐藏的平板/充电器仍被算进进度分母（现在按实际可见项计数）',
-                '修复：云端数据加载完成时总是恢复启动那天的清单，加载期间切日会恢复错日期（现在恢复当前选中日）',
-                '修复：隐藏的手机/平板/按天专属项只移除 checked 不同步 aria-checked，读屏可能仍播报已勾选',
-                '修复：窄屏下品牌与版本徽章挤压换行；天气刷新从 span 改为可键盘聚焦的 button',
-                '无障碍：天气警报/完成提示改为 live region，装饰性勾选与图标对读屏隐藏；补 mobile-web-app-capable',
-                '安全：中间件路径规范化支持多重百分号编码与 . / .. 段，堵住双编码路径回退首页；/api/data 响应加 no-store；SW 不再缓存非 2xx 响应'
+            { v: 'v2.7.0', d: '2026-09-19', items: [
+                '勾选数据带时间戳，超 48 小时自动失效 —— 修复上周勾选跨周残留、打开即误记「完成」',
+                '日程方案（v2.0/v1.0）选择持久化，刷新不再跳回默认；切换方案仍会先存快照',
+                '离线天气时恢复显示「离线模式 · 上次更新」提示与诊断按钮；超 48 小时的天气缓存不再使用',
+                '下雨开关 / 平板电量开关同样限制只能操作今天或明天；跨午夜后「今/明」标记自动刷新',
+                '背景图压缩（约 3.8MB → 0.3MB）；补齐 PWA 512 与 maskable 图标；仓库内部文件（docs/tests/配置）不再对外暴露'
             ]},
-            { v: 'v2.10.0', d: '2026-10-17', items: [
-                '周六（gymLib）的 ✏️ 笔袋 标记为「必带」：朱砂左粗条 + 印泥底 + 加粗 + 印章徽章；其余天（周一/四/日的 libBook、周二/五的 lib）的笔袋标记不变',
-                '死代码清理：删除 .btn-primary（v2.10.0 扫描确认全文件无任何 HTML/JS 引用）',
-                '文档校正：README 测试数 66 → 77、CLAUDE.md 周三/六清单描述与平板带带日对齐 v2.8.0 事实',
-                '全面扫描实测：jsdom 冻结时间逐天跑 v2.0/v1.0 共 14 个组合，显隐、进度分母、容器 class 复位、aria-checked 一致性全部正常；线上 11 条敏感路径全部 404'
+            { v: 'v2.6.2', d: '2026-09-19', items: [
+                '平板 + 平板充电器改为只有周二/周三带（周二新增、周六移除）',
+                '周二与周五共用图书馆清单，平板项周五自动隐藏、不参与进度计数'
             ]},
-            { v: 'v2.9.0', d: '2026-10-06', items: [
-                '周一（libBook）新增两件：🪥 牙刷牙杯、📖 英语一轮复习书',
-                '新增 data-day-only="N" 显隐机制：与 data-phone / data-dev 同源（加/去 .hidden + 隐藏时 remove checked），插在 _restoreDayState 之后',
-                '进度分母自动跟上：updateProgress 仍按 .item:not(.hidden) 计数，周四/日分母不受影响',
-                '测试 74 → 77 条：新增「周一专属物品」「周四/日不含」「勾选不跨天残留」三条，并把 v2.6.0「英语一轮复习书全周都不带」改成「仅周一带」'
+            { v: 'v2.6.1', d: '2026-09-16', items: [
+                '所有日期的清单新增「耳机」，并标记为必带',
+                'v2.0 / v1.0 两套方案同步生效，其余不变'
             ]},
-            { v: 'v2.8.1', d: '2026-10-04', items: [
-                '修掉天气警报的「陈旧标记」缺陷：切到预报范围外的日期时，renderWeather 早退但dataset.wxFlags 仍留着上一次的标记，导致暴雨 / 高温警报误报（现在两条早退分支都清标记，并加了日期戳双保险）',
-                '修掉「平板充满电？」开关键盘操作只翻状态、不执行副作用（委托 keydown 改为按 data-* 意图分派）',
-                '修掉「今天下雨？」开关键盘完全无反应 —— 它可被 Tab 聚焦却不可操作（补data-rain-toggle 标记 + 委托分派）',
-                '修掉关闭态抽屉仍在 Tab 序里：4 个抽屉全关时共 15 个控件（含「删除全部数据」）可被 Tab 到（.sheet 加 visibility: hidden，visibility 可过渡故延迟到动画结束）',
-                '焦点陷阱修复：_sheetFocusables 原用 offsetParent 判可见性，关闭态恒为 null 导致过滤掉全部元素、focus() 从不执行（改用 _isTreeVisible）',
-                'sw.js 预缓存清单移除仓库中不存在的 /favicon.png —— addAll 是原子的，一项404 就会让整个 Service Worker 静默安装失败；install 补 .catch() 上报',
-                '--lib 与 --coral 同为 #b8993e（语义丢失，v2.7.2 修过 --blue/--coral 一对但漏了这对）→ --lib 改为 #8fa89a 并新增 --lib-border 令牌',
-                '测试 66 → 74 条，新增 8 条覆盖上述回归'
+            { v: 'v2.6.0', d: '2026-09-15', items: [
+                '新增设置中心：日程方案切换、数据导出/导入、更新日志、完成记录',
+                '勾选状态改为按物品名保存，清单增删项不再清空历史勾选',
+                '修复跨设备同步一直为空（键名与 API 白名单不匹配）',
+                '周三/周六不再带英语一轮复习书',
+                '设计令牌重写：语义色、4px 栅格、圆角统一、焦点可见与键盘勾选'
             ]},
-            { v: 'v2.8.0', d: '2026-10-02', items: [
-                '周三改为「上午健身房 + 下午回家」，清单只留健身房装备：不再带平板、平板充电器、笔袋、水杯、纸巾、雨伞',
-                '平板 + 平板充电器恢复为周二 / 周五 / 周六带（周三不再带）',
-                '天气卡新增「全天详情」：点开看当天 0~23 点逐小时的天气、温度、降水概率、风向风力、湿度',
-                '修复：PWA 启动色仍是旧冷蓝（manifest 未跟着 v2.6.0 改），开 app 会闪一下冷色',
-                '修复：天气警报原先靠正则刮渲染后的天气 HTML 判断，改文案就误判；改为读结构化标记',
-                '修复：清除全部数据后没清「已完成过」标记，重新勾满不再计入完成次数',
-                '修复：导入 JSON 不清洗 dayStates 键（dsDates 清洗了、它漏了），脏数据会被服务端静默过滤',
-                '修复：图书馆目的地卡片残留冷蓝边框，与金色卡片不统一',
-                '清理死代码：三时段综合卡片 CSS、v2.4.x 弹窗 CSS、未用色令牌、3 个已不存在的 DOM 引用、2 个无调用函数'
-            ]},
+            { v: 'v2.5.8', d: '2026-09-13', items: [
+                '手机文案按日区分（周二/五抢票、其余连广图网络）',
+                '必带标记精简为「家里钥匙 / 手机」'
+            ]}
         ];
 
         function _fmtTime(ts) {
@@ -1976,52 +1822,27 @@
                 setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
             }, ms || 2200);
         }
-        var _lastFocus = null;
-        // v2.8.1：逐级向上查 visibility/display。
-        // 原filter 用 offsetParent !== null，但 visibility:hidden 不会让 offsetParent 变null
-        // （.sheet 自身是 position:fixed，offsetParent 恒为那个 fixed 祖先），
-        // 所以关闭态抽屉的控件照样会被当成「可聚焦」交出去，焦点陷阱形同虚设。
-        function _isTreeVisible(el) {
-            var n = el;
-            while (n && n.nodeType === 1) {
-                var cs = n.ownerDocument.defaultView.getComputedStyle(n);
-                if (cs.visibility === 'hidden' || cs.display === 'none') return false;
-                n = n.parentElement;
-            }
-            return true;
-        }
-        function _sheetFocusables(root) {
-            return [].slice.call(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-                .filter(function(e){ return !e.disabled && _isTreeVisible(e); });
-        }
         function openSheet(id) {
             closeSheet();
-            var map = { settings: 'settingsSheet', changelog: 'changelogSheet', history: 'historySheet', weatherDetail: 'weatherDetailSheet' };
+            var map = { settings: 'settingsSheet', changelog: 'changelogSheet', history: 'historySheet' };
             var el = document.getElementById(map[id]);
             var mask = document.getElementById('sheetMask');
             if (!el || !mask) return;
             if (id === 'settings') { _renderStats(); _renderSchemeSeg(); }
             if (id === 'changelog') _renderChangelog();
             if (id === 'history') _renderHistory();
-            if (id === 'weatherDetail') _renderWxDetail();
-            _lastFocus = document.activeElement;
             el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
             mask.classList.add('open');
             document.body.style.overflow = 'hidden';
-            // 焦点移入抽屉，键盘用户不会还停在背景页
-            var f = _sheetFocusables(el);
-            if (f.length) f[0].focus();
         }
         function closeSheet() {
-            ['settingsSheet', 'changelogSheet', 'historySheet', 'weatherDetailSheet'].forEach(function(id) {
+            ['settingsSheet', 'changelogSheet', 'historySheet'].forEach(function(id) {
                 var e = document.getElementById(id);
                 if (e) { e.classList.remove('open'); e.setAttribute('aria-hidden', 'true'); }
             });
             var mask = document.getElementById('sheetMask');
             if (mask) mask.classList.remove('open');
             document.body.style.overflow = '';
-            if (_lastFocus && document.body.contains(_lastFocus)) { try { _lastFocus.focus(); } catch(e) {} }
-            _lastFocus = null;
         }
         function _loadSettings() {
             try {
@@ -2053,7 +1874,6 @@
         }
         function switchScheme(idx) {
             if (idx === _curScheme) return;
-            if (!confirm('切换到 v' + (idx === 0 ? '2.0' : '1.0') + ' 会清空当前所有勾选（切换前会自动存快照，可在「完成记录」回滚），继续？')) return;
             restoreVersion(idx);
             toast('已切换到 v' + (idx === 0 ? '2.0' : '1.0'), 'success');
         }
@@ -2159,9 +1979,7 @@
                     var d = (p && p.data) ? p.data : p;
                     if (!d || typeof d !== 'object' || !d.dayStates) throw new Error('文件格式不对（需要含 dayStates）');
                     _snapshot('导入前自动备份');
-                    // dayStates 也要清洗：键必须是 '0'-'6'、值必须是物品名数组，
-                    // 否则导入一个脏文件会往云端写非法键（服务端会静默过滤 → 同步看起来没坏但数据永远对不上）。v2.8.0 修
-                    _appState = { dayStates: _cleanDayStates(d.dayStates), dsDates: _cleanDsDates(d.dsDates), history: Array.isArray(d.history) ? d.history.slice(0, 20) : [] };
+                    _appState = { dayStates: d.dayStates || {}, dsDates: _cleanDsDates(d.dsDates), history: Array.isArray(d.history) ? d.history.slice(0, 20) : [] };
                     _saveToAPI();
                     var t = scheduleMap[_currentDay] || 'lib';
                     _restoreDayState(t, _currentDay);
@@ -2173,33 +1991,12 @@
             r.readAsText(f);
         }
 
-        // 键盘：空格/回车勾选清单项，Esc 关闭抽屉，Tab 在抽屉内循环
+        // 键盘：空格/回车勾选清单项，Esc 关闭抽屉
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') { closeSheet(); return; }
-            var openSheetEl = document.querySelector('.sheet.open');
-            if (e.key === 'Tab' && openSheetEl) {
-                // 焦点陷阱：抽屉开着时 Tab 不许跑到背景内容上
-                var f = _sheetFocusables(openSheetEl);
-                if (!f.length) return;
-                var first = f[0], last = f[f.length - 1];
-                if (e.shiftKey && (document.activeElement === first || !openSheetEl.contains(document.activeElement))) {
-                    e.preventDefault(); last.focus();
-                } else if (!e.shiftKey && (document.activeElement === last || !openSheetEl.contains(document.activeElement))) {
-                    e.preventDefault(); first.focus();
-                }
-                return;
-            }
             if (e.key !== ' ' && e.key !== 'Enter') return;
             var t = e.target;
-            if (!t) return;
-            // v2.8.1：按 data-* 意图分派，不能只看 .item 这个 class。
-            // 平板电量开关的 class 里带 item，历史上被误路由到通用 toggle()：
-            // 只翻 checked/aria，「警告条 + 隐藏平板」这些副作用一个都不执行。
-            // 下雨开关 .rain-toggle 不带 item，判定不成立，空格与回车完全无反应
-            // ——但它有 tabindex="0"，能被 Tab 聚焦却不可操作（WCAG 2.1.1 最糟的组合）。
-            if (t.hasAttribute && t.hasAttribute('data-tabletpower-toggle')) { e.preventDefault(); toggleTablePower(t); return; }
-            if (t.hasAttribute && t.hasAttribute('data-rain-toggle')) { e.preventDefault(); toggleRain(t); return; }
-            if (t.classList && t.classList.contains('item')) { e.preventDefault(); toggle(t); }
+            if (t && t.classList && t.classList.contains('item')) { e.preventDefault(); toggle(t); }
         });
 
         // ═══ 初始化 ═══
@@ -2226,7 +2023,10 @@
             libBookChecklist: document.getElementById('libBookChecklist'),
             completeMsg: document.getElementById('completeMsg'),
             resetBtn: document.getElementById('resetBtn'),
-            voucherNo: document.getElementById('voucherNo')
+            clearDataBtn: document.getElementById('clearDataBtn'),
+            voucherNo: document.getElementById('voucherNo'),
+            rainToggle: document.getElementById('rainToggle'),
+            rainItem: document.getElementById('rainItem')
         };
         _initChecklists();
         // 恢复上次选择的日程方案（v2.7.0 起持久化；只应用清单，不动用户数据）
@@ -2242,9 +2042,8 @@
         selectDay(_initDay);
         // 先加载云端数据再补 _restoreDayState，否则首屏勾选不还原（跨设备同步）
         _loadFromAPI().then(function() {
-          // 加载期间用户可能已切到别的星期：恢复当前选中日，而不是启动时的 _initDay
-          var _t = scheduleMap[_currentDay] || 'lib';
-          if (typeof _restoreDayState === 'function') _restoreDayState(_t, _currentDay);
+          var _t = scheduleMap[_initDay] || 'lib';
+          if (typeof _restoreDayState === 'function') _restoreDayState(_t, _initDay);
           updateProgress(); _renderStats();
         });
 
@@ -2260,6 +2059,12 @@
 
         window.selectDay = selectDay;
         window.fetchWeather = fetchWeather;
+        /* v2.8.0：互证的纯函数也暴露出来，测试才能不靠联网验判定边界 */
+        window._wxVerdict = _wxVerdict;
+        window._wxConsensusHtml = _wxConsensusHtml;
+        window._wxHeadline = _wxHeadline;
+        window._wxDayVerdict = _wxDayVerdict;
+        window._wxSetConsensus = function(d) { wxConsensus = d; };
         window.openSheet = openSheet;
         window.closeSheet = closeSheet;
         window.switchScheme = switchScheme;
@@ -2285,14 +2090,6 @@
         window.toggle = toggle;
         window.toggleRain = toggleRain;
         window.toggleTablePower = toggleTablePower;
-        // v2.8.1：给文件末尾倒计时 IIFE 里的 wxAlert 判定「这份标记是不是当前选中日的」。
-        // 必须挂在守卫**外面** —— 放进 localhost 测试钩子那块会在线上失效，
-        // 那样 wxAlert 拿到的 curKey 恒为 ''，天气警报会被全部静默掉（v2.8.0 已修好的功能倒退）。
-        // 带日期前缀是为了跨午夜自愈：过了零点同一个 wxSelectedDayIdx 已指向别的日期，戳必须对不上。
-        window.__wxFlagsKey = function(){
-            var n = new Date();
-            return n.getFullYear() + '-' + (n.getMonth()+1) + '-' + n.getDate() + '#' + wxSelectedDayIdx;
-        };
         window.resetAll = resetAll;
         window.clearAllData = clearAllData;
         window.restoreVersion = restoreVersion;
@@ -2317,12 +2114,10 @@
 // ===== 出门倒计时 + 超点隐藏 + 界面天气提醒 =====
 // 非周三/周六:6:00出门最晚6:30,7:30后隐藏;周三/周六:8:00出门最迟10:00,10:00后隐藏 =====
 (function(){
-  var bar=document.createElement('div'); bar.className='countdown-bar'; bar.setAttribute('role','status'); bar.setAttribute('aria-live','polite'); bar.style.display='none';
+  var bar=document.createElement('div'); bar.className='countdown-bar'; bar.style.display='none';
   var dr=document.querySelector('.date-row');
   (dr?dr.parentNode:document.body).insertBefore(bar, dr?dr.nextSibling:null);
-  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '') {
-    window.__setTestCountdownBar = function(){return bar;};
-  }
+  window.__setTestCountdownBar = function(){return bar;};
   function activeDay(){var a=document.querySelector('.day-btn.active');return a?parseInt(a.dataset.day):-1;}
   function tick(){
     var t=new Date().getDay(), wd=(t===3||t===6);
@@ -2353,53 +2148,34 @@
     }
     wxAlert();
   }
-  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '') {
-    window.__countdownTick = tick;
-  }
+  window.__countdownTick = tick;
   setInterval(tick,15000);tick();
   // 界面天气提醒（不做系统推送，只在天气卡旁显示）
-  // v2.8.0：读 renderWeather 写入的结构化标记，不再用正则刮天气 HTML。
-  // 旧实现从渲染文本里 match(/~\s*(\d+)°/) 取最高温、用 /暴雨|台风|大风/ 扫全文，
-  // 既会被「全天详情」里的文案干扰，也会因天气文案改写而误判/漏判。
-  // v2.8.1：警报跟着「当前选中日期」走（用户拍板）。
-  // 产品决策：选中非今天时，警报必须基于选中日期的天气数据；
-  // 该日期无数据则**静默不弹**，绝不用今天的天气冒充别的日期。
-  // 静默不是无声失败：控制台留一句 warn（同一原因只打一次，避免 15 秒一次刷屏）便于用户报障。
-  var _wxAlertWarned = null;
-  function _wxWarnOnce(reason){
-    if (_wxAlertWarned === reason) return;
-    _wxAlertWarned = reason;
-    console.warn('[wx] 天气警报已静默：' + reason);
-  }
   function wxAlert(){
     var al=document.getElementById('weatherAlert'); if(!al)return;
     var wc=document.getElementById('weatherContent'); if(!wc)return;
-    var f=null;
-    try{ f=JSON.parse(wc.dataset.wxFlags||'null'); }catch(e){ f=null; }
-    // 日期戳对不上 ⇒ 这份标记属于别的日期（陈旧），宁可静默也不冒名顶替
-    var stamp = wc.dataset.wxFlagsKey || '';
-    var curKey = (typeof window.__wxFlagsKey === 'function') ? window.__wxFlagsKey() : '';
-    if(!f || !stamp || stamp !== curKey) {
-      al.style.display='none';
-      _wxWarnOnce(!f ? '当前选中日期没有天气数据' : '天气标记属于别的日期，已丢弃');
-      return;
-    }
-    _wxAlertWarned = null;
-    var show=function(cls,msg){
-      var cn='wx-alert '+cls;
-      if(al.className!==cn) al.className=cn;
-      if(al.style.display!=='block') al.style.display='block';
-      if(al.textContent!==msg) al.textContent=msg;
-    };
-    // 有专属暴雨 banner 时让位，避免顶部重复两条红色提示（v2.11.0：读结构化标记，不再刮渲染文本）
-    if(wc.dataset.stormBanner === '1') { al.style.display='none'; return; }
-            if (f.typhoon) show('wx-alert--typhoon','🌪️ 台风警报：建议取消出行，不要出门！');
-            else if(f.storm) show('wx-alert--typhoon','⚠️ 暴雨来袭，出门请带伞！');
-            else if(f.thunder || f.hourThunder) show('wx-alert--typhoon','⚡ 有雷电，出门注意避险！');
-            else if(f.wind) show('wx-alert--wind','💨 大风天气，注意防风，保管好随身物品！');
-            else if(f.hi>=38) show('wx-alert--hot','🌡️ 高温预警，多带水！');
-            else if(f.rain || f.hourRain) show('wx-alert--rain','🌧️ 有雨，记得带伞！');
-            else al.style.display='none';
+    var tx=wc.textContent||''; var hiNum=0; var mm=tx.match(/~\s*(\d+)°/); if(mm){hiNum=parseInt(mm[1]);}
+    // 有专属暴雨 banner 时让位，避免顶部重复两条红色提示
+    if (/暴雨预警/.test(tx)) { al.style.display='none'; return; }
+    if(/台风|飓风/.test(tx)){
+      al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
+      al.textContent='🌪️ 台风警报：建议取消出行，不要出门！';
+    } else if(/暴雨/.test(tx)){
+      al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
+      al.textContent='⚠️ 暴雨来袭，出门请带伞！';
+    } else if(/雷暴|雷阵雨/.test(tx)){
+      al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
+      al.textContent='⚡ 有雷电，出门注意避险！';
+    } else if(/大风|大风蓝色|大风黄色/.test(tx)){
+      al.className='wx-alert wx-alert--wind'; al.style.display='block';
+      al.textContent='💨 大风天气，注意防风，保管好随身物品！';
+    } else if(hiNum>=38){
+      al.className='wx-alert wx-alert--hot'; al.style.display='block';
+      al.textContent='🌡️ 高温预警，多带水！';
+    } else if(/中雨|大雨|阵雨/.test(tx)){
+      al.className='wx-alert wx-alert--rain'; al.style.display='block';
+      al.textContent='🌧️ 有雨，记得带伞！';
+    } else { al.style.display='none'; }
   }
   window.__wxAlert = wxAlert;
 })();
