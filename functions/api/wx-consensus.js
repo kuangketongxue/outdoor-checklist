@@ -19,7 +19,12 @@
 //
 // 缓存：10 分钟（与 /api/weather 一致）。同一坐标全站共享一份，不按用户区分。
 
-const LAT = 23.13, LON = 113.32;
+/* 与 functions/api/weather.js 的 WEATHER_LOCATION 必须是**同一个点**（113.3245,23.1186），
+   否则「主源和对照源在比两个地方」，互证就成了假的。tests/test.js 有一条断言钉住两边一致。
+   精度限制要说清：和风能到区（天河区），met.no 是点位，Open-Meteo 四家数值模式的网格是
+   0.25°（约 25km）—— 模式本身给不出「珠江新城这一条街」的分辨率，所以它们只用来判
+   「今天到底会不会有雨」这个量级，不用于判「楼下有没有雨」。 */
+const LAT = 23.1186, LON = 113.3245;
 const TZ = 'Asia/Shanghai';
 const QW_BASE = 'https://p55xmdkfrf.re.qweatherapi.com';
 const QW_BACKUP = 'https://devapi.qweather.com';
