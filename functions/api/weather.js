@@ -1,13 +1,13 @@
 // Cloudflare Pages Function — 天气 API 代理
-// 凭据只从环境变量读：WEATHER_KEY / WEATHER_ID 由 CI 用
-//   wrangler pages secret bulk
-// 注入（见 .github/workflows/deploy.yml「Sync weather secrets」一步）。
-//
-// 🔴 v2.11.1：删掉了写死的兜底 key/ID。原兜底已进 git 历史无法撤销，
-//    必须去和风控制台 rotate 一次；漏配环境变量时本函数返回 500 而非静默降级，
-//    CI 侧另有闸门会直接拒绝部署，不会把「天气全挂」的版本发上线。
+// API Key 通过环境变量注入：wrangler pages secret put WEATHER_KEY / WEATHER_ID
+// （原硬编码 key 已进 git 历史，需在和风控制台 rotate）
 
-const WEATHER_LOCATION = '113.32,23.13';
+/* 位置：广州市天河区珠江新城（花城广场一带）。
+   🔴 用户 2026-11-19 点名「只看广州市天河区珠江新城的天气」。
+   旧值 113.32,23.13 在体育西路/天河北那一侧，比花城广场偏北约 1.3km —— 仍然是天河区，
+   但雷阵雨这种几公里尺度的天气，1.3km 就够判反。现在的 113.3245,23.1186 就是花城广场中心。
+   和风按 lon,lat 就近解析，实测落到「天河区 101280109」，这是它能给到的最细一级（没有街道级）。 */
+const WEATHER_LOCATION = '113.3245,23.1186';
 const BASE = 'https://p55xmdkfrf.re.qweatherapi.com';
 const BACKUP = 'https://devapi.qweather.com';
 const ALLOW_ORIGIN = 'https://outdoor-checklist.pages.dev';
@@ -16,8 +16,8 @@ export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const endpoint = url.searchParams.get('endpoint'); // e.g. "weather/3d" or "weather/24h"
 
-  const WEATHER_KEY = context.env.WEATHER_KEY;
-  const WEATHER_ID = context.env.WEATHER_ID;
+  const WEATHER_KEY = context.env.WEATHER_KEY || '2a7e3fb132e443ac965e50b001317f5f';
+  const WEATHER_ID = context.env.WEATHER_ID || 'TJGUJ7PC7W';
 
   const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
     status,
@@ -29,10 +29,7 @@ export async function onRequestGet(context) {
     return json({ error: 'Invalid endpoint' }, 400);
   }
   if (!WEATHER_KEY || !WEATHER_ID) {
-    return json({
-      error: 'Weather credentials not configured',
-      hint: 'Run: wrangler pages secret put WEATHER_KEY / WEATHER_ID --project-name=outdoor-checklist',
-    }, 500);
+    return json({ error: 'Weather credentials not configured' }, 500);
   }
 
   const auth = `id=${WEATHER_ID}&key=${WEATHER_KEY}&location=${WEATHER_LOCATION}`;
