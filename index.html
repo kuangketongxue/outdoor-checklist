@@ -121,14 +121,18 @@
             box-shadow: 0 18px 50px rgba(0,0,0,0.5);
         }
         .header { padding: 6px 0 18px; }
-        .header-row { display: flex; align-items: center; justify-content: space-between; }
-        .header .brand { font-size: 1.05rem; font-weight: 700; color: var(--gold); letter-spacing: 6px; font-family: "Songti SC","STSong","SimSun",Georgia,serif; }
+        .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        /* 「出 门 清 单 助 手」靠空格做字距，一旦允许换行就会变成竖排（实测桌面端也裂成两行），固定单行 */
+        .header .brand { font-size: 1.05rem; font-weight: 700; color: var(--gold); letter-spacing: 4px; white-space: nowrap; flex-shrink: 0; font-family: "Songti SC","STSong","SimSun",Georgia,serif; }
         .header .version-badge {
             display: inline-block; padding: 3px 10px;
             background: var(--amber-glow); border: 1px solid var(--border-warm);
             border-radius: var(--radius-pill); font-size: 0.6rem; font-weight: 700; color: var(--amber);
-            letter-spacing: 0.4px;
+            letter-spacing: 0.4px; white-space: nowrap; min-width: 0;
+            overflow: hidden; text-overflow: ellipsis;
         }
+        /* 窄屏放不下「v2.8.1 · 位置锁定珠江新城」，只留版本号，位置信息在公告与卡片里都有 */
+        @media (max-width: 440px) { .version-badge .vb-loc { display: none; } }
         .date-row {
             margin-top: 14px; padding: 13px 0; text-align: center;
             border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border);
@@ -237,6 +241,9 @@
         .wx-consensus-sub { margin-left: 6px; color: var(--text-muted); font-size: .68rem; }
         .wx-consensus-detail { margin-top: 4px; font-size: .64rem; color: var(--text-muted);
             word-break: break-all; }
+        .wx-src-row { display:inline-block; margin:0 8px 3px 0; white-space:nowrap; }
+        .wx-consensus-warn { margin-top:5px; color:#f59e0b; font-size:.66rem; }
+
         .wx-meta span {
             font-size: 0.68rem; color: var(--text-secondary); font-weight: 600;
             background: rgba(255,255,255,0.04); border: 1px solid var(--border);
@@ -256,7 +263,36 @@
         .wx-hourly { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
         .wx-hourly-title { font-size: 0.7rem; font-weight: 700; color: var(--amber); letter-spacing: 1px; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
         .wx-hourly-title::before { content: ''; width: 3px; height: 12px; border-radius: 2px; background: var(--amber); }
-        .wx-hours { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+        .wx-hours { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+            scrollbar-width: thin; scrollbar-color: rgba(224,178,106,.38) transparent; }
+        /* 2026-11-21：窄屏上原来是系统默认的白色滚动条，横在两张卡中间很扎眼 */
+        .wx-hours::-webkit-scrollbar { height: 6px; }
+        .wx-hours::-webkit-scrollbar-track { background: transparent; }
+        .wx-hours::-webkit-scrollbar-thumb { background: rgba(224,178,106,.32); border-radius: 3px; }
+        .wx-hours::-webkit-scrollbar-thumb:hover { background: rgba(224,178,106,.5); }
+        /* 逐小时多源明细（v2.9.1）：默认收起，点开才占高度 */
+        .wx-hms { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 7px; }
+        .wx-hms > summary { cursor: pointer; font-size: .64rem; color: var(--text-muted);
+            letter-spacing: .02em; list-style: none; display: flex; align-items: center; gap: 5px; }
+        .wx-hms > summary::-webkit-details-marker { display: none; }
+        .wx-hms > summary::after { content: '▾'; margin-left: auto; opacity: .55; transition: transform .2s; }
+        .wx-hms[open] > summary::after { transform: rotate(180deg); }
+        .wx-hms > summary:hover { color: var(--amber); }
+        .wx-hms-body { margin-top: 6px; max-height: 260px; overflow-y: auto;
+            scrollbar-width: thin; scrollbar-color: rgba(224,178,106,.38) transparent; }
+        .wx-hms-body::-webkit-scrollbar { width: 6px; }
+        .wx-hms-body::-webkit-scrollbar-track { background: transparent; }
+        .wx-hms-body::-webkit-scrollbar-thumb { background: rgba(224,178,106,.32); border-radius: 3px; }
+        .wx-hms-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
+            padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: .62rem; }
+        .wx-hms-row:last-child { border-bottom: 0; }
+        .wx-hms-row > b { min-width: 34px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        .wx-hms-med { font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .wx-hms-wet { color: var(--teal); font-size: .58rem; }
+        .wx-hms-dry { color: var(--text-muted); font-size: .58rem; }
+        .wx-hms-srcs { flex: 1 1 100%; color: var(--text-muted); font-size: .58rem; line-height: 1.7; }
+        .wx-hms-pop { color: var(--text-muted); font-size: .58rem; opacity: .8; }
+        .wx-hours .wx-hour-rain.chip-warn { color: #f59e0b; }
         .wx-hour {
             display: flex; flex-direction: column; align-items: center; gap: 3px;
             min-width: 46px; padding: 8px 4px; border-radius: 10px;
@@ -651,7 +687,7 @@
         .item { scroll-margin-top: 12px; }
 
         /* 顶部操作区（设置入口） */
-        .header-actions { display: flex; align-items: center; gap: var(--space-2); }
+        .header-actions { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
         .icon-btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 4px;
             min-width: 32px; height: 32px; padding: 0 var(--space-2);
@@ -807,6 +843,20 @@
             .set-row { padding: 12px; }
             .toast-wrap { bottom: 20px; }
         }
+
+        /* ===== 2026-11-22 视觉精修：公告收起 + 纸面质感 ===== */
+        .announcement{border:1px solid var(--border);border-left:2px solid var(--amber);
+            background:rgba(24,20,16,.55);border-radius:2px;padding:10px 14px}
+        .announcement-title{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;
+            padding:0;font-size:.74rem;font-weight:700;color:var(--amber);letter-spacing:.05em;
+            text-align:left;cursor:pointer;font-family:inherit;margin:0}
+        .ann-caret{margin-left:auto;opacity:.55;font-size:.7rem;transition:transform .25s var(--ease)}
+        .announcement.is-open .ann-caret{transform:rotate(180deg)}
+        .announcement-body{margin-top:10px;font-size:.72rem;line-height:1.75;color:var(--text-muted);
+            letter-spacing:.01em;font-weight:500}
+        .weather-card,.dest-card,.day-grid,.item{box-shadow:inset 0 1px 0 rgba(233,211,160,.055)}
+        .header .brand{letter-spacing:5px;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+        .date-text{letter-spacing:2px}
 </style>
 </head>
 <body>
@@ -817,7 +867,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge">v2.8.1 · 位置锁定珠江新城</span>
+                    <span class="version-badge" id="versionBadge">v2.8.1<span class="vb-loc"> · 位置锁定珠江新城</span></span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -828,8 +878,8 @@
         </div>
         <div class="announcement" id="announcement">
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
-            <div class="announcement-title">📢 公告</div>
-            <div class="announcement-body">
+            <button class="announcement-title" type="button" aria-expanded="false" aria-controls="annBody" onclick="toggleAnnouncement(this)">📢 公告 · v2.8.1 更新<span class="ann-caret" aria-hidden="true">▾</span></button>
+            <div class="announcement-body" id="annBody" hidden>
                 <strong>v2.8.1 更新</strong>：位置锁定<strong>广州市天河区珠江新城</strong>（花城广场一带，113.3245/23.1186）——原来那串坐标偏北约 1.3 公里，还在天河但不是珠江新城；卡片上也标了「📍 珠江新城」。天气本身仍是<strong>多源核验</strong> —— 除和风外再拉中国气象局 / ECMWF / ICON / GFS / 挪威 met.no 五家数值预报的当日降水量，卡片下方给出「几源 · 中位几毫米 · 几源报有雨」；和风与多数源判断不一致时，标题直接按多数改写，原来的说法留在括号里（例：<em>基本无雨（和风报小雨）</em>）。
             </div>
         </div>
@@ -1337,6 +1387,114 @@
                 })
                 .catch(function() { /* 互证接口挂了不影响主天气，静默跳过 */ });
         }
+        /* ── 逐小时互证（v2.9.1）──────────────────────────────────────────
+           为什么需要：用户 2026-11-21 报「明明基本无雨，为什么天气 emoji 还显示下雨」。
+           取证：日级 6 源全是 0mm（页面也写了「基本无雨」），而逐小时的雨滴图标与
+           64%/70% 概率全部来自和风单源 —— **逐小时那一层根本没走互证**。
+           现在的口径：某小时有 ≥2 家源的数据时，按票数判：
+             · 0 家报雨 ⇒ 不摆雨滴图标、不显示和风概率，改标「0/N 源报雨」
+             · 少数（<一半）报雨 ⇒ 图标降级成云/月，标「N/M 源」用琥珀色
+             · 过半报雨 ⇒ 保留和风图标与概率（这时候单源和多数源一致，没什么可争的）
+           温度一律取各源中位，不再拿和风一家的数当唯一读数。 */
+        function _dk(dt) {
+            return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+        }
+        function _wxHourly(dateKey, hour) {
+            if (!wxConsensus || !wxConsensus.hourly) return null;
+            var arr = wxConsensus.hourly[dateKey];
+            if (!arr) return null;
+            for (var i = 0; i < arr.length; i++) if (arr[i].h === hour) return arr[i];
+            return null;
+        }
+        function _wxSkyIcon(hourOfDay) {
+            var night = (hourOfDay < 6 || hourOfDay >= 19);
+            return night ? '151' : '101';
+        }
+        /* 单小时的互证结论：温度 / 图标 / 角标 / 悬停说明，一次算完给渲染用 */
+        function _wxHourRain(h) {
+            var dt = new Date(h.fxTime), hh = dt.getHours();
+            var cH = _wxHourly(_dk(dt), hh);
+            var pop = parseInt(h.pop) || 0;
+            var temp = h.temp, icon = h.icon;
+            var badge = pop > 0 ? pop + '%' : '', warn = false;
+            var isRainIcon = /^[34]/.test(String(icon));
+            if (cH && cH.n >= 2) {
+                var n = cH.n, wet = cH.wet || 0, half = Math.ceil(n / 2);
+                if (cH.tm != null) temp = cH.tm;
+                if (wet === 0) {
+                    if (isRainIcon) icon = _wxSkyIcon(hh);
+                    badge = '';
+                } else if (wet < half) {
+                    if (isRainIcon) icon = _wxSkyIcon(hh);
+                    badge = wet + '/' + n + '源';
+                    warn = true;
+                } else if (!pop) {
+                    badge = wet + '/' + n + '源';
+                }
+            }
+            var title = hh + '时 ' + temp + '°';
+            if (cH) {
+                var srcs = (wxConsensus && wxConsensus.hourlySrc) || [];
+                var parts = [];
+                for (var i = 0; i < srcs.length; i++) {
+                    var tv = cH.tt[i], pv = cH.pp[i];
+                    parts.push(srcs[i] + ' ' + (tv == null ? '—' : tv + '°') + '/' + (pv == null ? '—' : pv + 'mm'));
+                }
+                title += ' · 温度中位 · ' + (cH.wet === 0 ? '0/' + cH.n + ' 源报雨' : cH.wet + '/' + cH.n + ' 源报雨') +
+                    (parts.length ? ' · ' + parts.join(' · ') : '');
+            } else {
+                title += ' · 和风 ' + (pop > 0 ? pop + '%' : '无概率');
+            }
+            return { temp: temp, icon: icon, badge: badge, warn: warn, title: title };
+        }
+        /* 展开式逐小时明细：每小时的各家原值，一行一小时 */
+        function _wxHourlyMsHtml(dayHours) {
+            if (!wxConsensus || !wxConsensus.hourly || !dayHours || !dayHours.length) return '';
+            var srcs = wxConsensus.hourlySrc || [];
+            if (srcs.length < 2) return '';
+            var rows = [], maxSpread = 0, any = false, wetHours = 0;
+            for (var q = 0; q < dayHours.length; q++) {
+                var dt = new Date(dayHours[q].fxTime);
+                var c = _wxHourly(_dk(dt), dt.getHours());
+                if (!c) continue;
+                any = true;
+                if (c.spread > maxSpread) maxSpread = c.spread;
+                if (c.wet > 0) wetHours++;
+                var cells = [];
+                for (var i = 0; i < srcs.length; i++) {
+                    var t = c.tt[i], p = c.pp[i];
+                    cells.push('<span class="wx-src-row">' + _esc(srcs[i]) + ' ' +
+                        (t == null ? '—' : t + '°') +
+                        (p == null ? '' : (p >= 0.1 ? ' <i>' + p + 'mm</i>' : '')) + '</span>');
+                }
+                /* 和风的降水概率是单源证据：即使 6 源都说 0mm，也要把它摆出来 ——
+                   不许因为「多数源不支持」就把一家的话藏掉（v2.8.0 的反向教训）。 */
+                var popNote = (c.qp != null) ? '<span class="wx-hms-pop">和风概率 ' + c.qp + '%</span>' : '';
+                rows.push('<div class="wx-hms-row"><b>' + c.h + '时</b>' +
+                    '<span class="wx-hms-med">' + (c.tm == null ? '—' : c.tm + '°') + '</span>' +
+                    (c.wet > 0 ? '<span class="wx-hms-wet">' + c.wet + '/' + c.n + ' 源报雨</span>'
+                               : '<span class="wx-hms-dry">0/' + c.n + ' 源报雨</span>') + popNote +
+                    '<div class="wx-hms-srcs">' + cells.join('') + '</div></div>');
+            }
+            if (!any) return '';
+            var head = '🌐 逐小时多源核验 · ' + srcs.length + ' 源 · 温度取中位 · ' +
+                (wetHours ? wetHours + ' 个小时有源报雨' : '全天没有源报雨') +
+                (maxSpread > 0 ? ' · 最大分歧 ±' + maxSpread + '°' : '');
+            return '<details class="wx-hms"><summary>' + head + '</summary><div class="wx-hms-body">' +
+                rows.join('') + '</div></details>';
+        }
+        /* 某个小时到底会不会下雨：多源票数优先，没有互证数据才退回和风文案 */
+        function _wxHourWet(h) {
+            var dt = new Date(h.fxTime);
+            var c = _wxHourly(_dk(dt), dt.getHours());
+            if (c && c.n >= 2) {
+                var half = Math.ceil(c.n / 2);
+                if (c.wet >= half) return 'yes';
+                if (c.wet > 0) return 'maybe';
+                return 'no';
+            }
+            return /雨|雪|雷/.test(h.text) ? 'yes' : 'no';
+        }
         function _wxFind(day) {
             if (!wxConsensus || !wxConsensus.days || !day || !day.fxDate) return null;
             for (var i = 0; i < wxConsensus.days.length; i++) {
@@ -1380,18 +1538,48 @@
         function _wxConsensusHtml(day) {
             var c = _wxFind(day);
             if (!c) return '';
-            var qwMm = (day.precip !== null && day.precip !== undefined && day.precip !== '') ? Number(day.precip) : null;
             var qv = _wxDayVerdict(day);
             var diff = qv !== 'unknown' && qv !== c.verdict;
-            var detail = [];
-            for (var k in c.bySrc) {
-                if (Object.prototype.hasOwnProperty.call(c.bySrc, k)) detail.push(k + ' ' + c.bySrc[k] + 'mm');
+            // v2.9.0：每家源都给「降水 / 最高温 / 最低温 / 天气」，不再只比降水
+            var rows = [];
+            var srcs = {};
+            Object.keys(c.bySrc || {}).forEach(function(k){ srcs[k] = 1; });
+            Object.keys(c.temp || {}).forEach(function(k){ srcs[k] = 1; });
+            var bothTemp = 0, totalT = 0, tmaxMax = null, tminMin = null;
+            for (var k in srcs) {
+                if (!Object.prototype.hasOwnProperty.call(srcs, k)) continue;
+                var mm = (c.bySrc && c.bySrc[k] !== undefined) ? c.bySrc[k] : null;
+                var tp = c.temp && c.temp[k];
+                var wx = c.wx && c.wx[k];
+                var parts = [];
+                parts.push(mm === null ? '—' : mm + 'mm');
+                if (tp && tp.max !== null && tp.min !== null) {
+                    parts.push(tp.max + '°/' + tp.min + '°');
+                    bothTemp++; totalT++;
+                    if (tmaxMax === null || tp.max > tmaxMax) tmaxMax = tp.max;
+                    if (tminMin === null || tp.min < tminMin) tminMin = tp.min;
+                } else if (tp && (tp.max !== null || tp.min !== null)) {
+                    parts.push((tp.max === null ? '?' : tp.max) + '°/' + (tp.min === null ? '?' : tp.min) + '°');
+                    totalT++;
+                }
+                if (wx) parts.push(wx);
+                rows.push('<span class="wx-src-row">' + _esc(k) + ' ' + _esc(parts.join(' ')) + '</span>');
             }
-            return '<div class="wx-consensus' + (diff ? ' warn' : '') + '">' +
+            var head = '<div class="wx-consensus' + (diff ? ' warn' : '') + '">' +
                 (diff ? '⚠️ 和风与多数源不一致' : '🌐 多源核验') + '：<b>' + c.text + '</b>' +
                 '<span class="wx-consensus-sub">' + c.total + ' 源 · 中位 ' + c.median + 'mm · ' +
-                c.wet + ' 源报有雨</span>' +
-                '<div class="wx-consensus-detail">' + _esc(detail.join(' · ')) + '</div></div>';
+                c.wet + ' 源报有雨</span>';
+            // 温度分歧提示：各家最高温差 ≥3°C 时提醒
+            var spreadTip = '';
+            if (tmaxMax !== null && tminMin !== null) {
+                var maxes = [], mins = [];
+                for (var k2 in (c.temp || {})) { if (c.temp[k2].max !== null) maxes.push(c.temp[k2].max); if (c.temp[k2].min !== null) mins.push(c.temp[k2].min); }
+                if (maxes.length > 1) {
+                    var spread = Math.max.apply(null, maxes) - Math.min.apply(null, maxes);
+                    if (spread >= 3) spreadTip = '<div class="wx-consensus-warn">⚠️ 各家最高温差 ' + Math.round(spread) + '°C，穿衣按最低的备</div>';
+                }
+            }
+            return head + '<div class="wx-consensus-detail">' + rows.join('') + '</div>' + spreadTip + '</div>';
         }
         function fetchWeather() {
             var card = $.weatherCard, err = $.weatherError, content = $.weatherContent;
@@ -1463,11 +1651,21 @@
                 for (var k = 0; k < wxCache.hourly168.length; k++) {
                     var hh = wxCache.hourly168[k];
                     var dt = new Date(hh.fxTime);
-                    var key = dt.getFullYear() + '-' + (dt.getMonth()+1) + '-' + dt.getDate();
+                    /* v2.9.1：日期键补零（'2026-11-22'），才能和 7d 的 fxDate 直接比 ——
+                       不补零时 ('2026-11-2') 与 fxDate ('2026-11-02') 永远对不上。 */
+                    var key = _dk(dt);
                     if (!groups[key]) { groups[key] = []; order.push(key); }
                     groups[key].push(hh);
                 }
-                var dayKey = order[wxSelectedDayIdx];
+                /* 🔴 v2.9.1 修一处每晚 23:00–24:00 必现的错位：
+                   原来按位置取天（order[wxSelectedDayIdx]），而日预报读的是
+                   wxCache.daily[wxSelectedDayIdx]。两个数组的起点不一定是同一天 ——
+                   和风 168h 在深夜会先把「今天」整段丢掉（23:40 实测首项是次日 00:00），
+                   7d 却始终从今天起。于是用户 11-21 23:31 的截图里「周日」那一栏显示的是
+                   周一的小时：14 时 23°，而当天日最高温只有 21°。
+                   现在以 daily 的 fxDate 为准，去逐小时里找**同一天**；找不到才退回按位置取。 */
+                var _fxSel = (wxCache.daily[wxSelectedDayIdx] || {}).fxDate || '';
+                var dayKey = groups[_fxSel] ? _fxSel : order[wxSelectedDayIdx];
                 if (dayKey) {
                     dayHours = groups[dayKey].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
                     if (wxSelectedDayIdx === 0) {
@@ -1480,12 +1678,9 @@
                             for (var ni = 0; ni < nextHours.length && selHours.length < 6; ni++) selHours.push(nextHours[ni]);
                         }
                     } else {
-                        // 明天起：三重点时段逐小时（不合并，每段每小时独立显示）
-                        var SEGS = [[6,7,'6~7点'],[12,15,'12~15点'],[20,22,'20~22点']];
-                        SEGS.forEach(function(s){
-                            var ph = dayHours.filter(function(h){ var hr = new Date(h.fxTime).getHours(); return hr >= s[0] && hr <= s[1]; });
-                            if (ph.length) selPeriods.push({ label: s[2], hours: ph });
-                        });
+                        // 明天起：全天逐小时（2026-11-21 用户报「为什么没有逐小时」——原来是只给 3 个重点时段，
+                        // 168h 接口本来就返回每天 24 条，全部展示即可，横向滑动看）
+                        selPeriods = [{ label: '全天 0~23 点', hours: dayHours }];
                     }
                 }
             }
@@ -1503,8 +1698,8 @@
                 }
                 if (stormLevel) stormBanner = '<div class="wx-storm-banner">⚠️ '+stormLevel+'预警：今天 06:00~09:00 预报'+stormLevel+'，出门务必带伞穿洞洞鞋！</div>';
             }
-            var hourlyTitle = wxSelectedDayIdx === 0 ? '今日 · 未来6小时' : (DAY_NAMES[_currentDay] || '当日') + ' · 重点时段';
-            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · ' + (wxSelectedDayIdx === 0 ? '左右滑动' : '三时段逐小时') + '</div>';
+            var hourlyTitle = wxSelectedDayIdx === 0 ? '今日 · 未来6小时' : (DAY_NAMES[_currentDay] || '当日') + ' · 全天逐小时';
+            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · ' + (wxSelectedDayIdx === 0 ? '左右滑动' : '0~23点 · 左右滑动') + '</div>';
             if (wxSelectedDayIdx === 0) {
                 html += '<div class="wx-hours">';
                 if (selHours.length > 0) {
@@ -1514,7 +1709,9 @@
                         var pop = parseInt(h.pop);
                         var isGymHour = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib') && (localHH === 12 || localHH === 13);
                         var lbl = (d.getDate() !== now.getDate()) ? '次日'+localHH+'时' : localHH+'时';
-                        html += '<div class="wx-hour'+(isGymHour?' gym-hour':'')+'" style="animation-delay:'+(i*0.04)+'s"><div class="wx-hour-time">'+lbl+'</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop>0?'<div class="wx-hour-rain">'+pop+'%</div>':'')+'</div>';
+                        // v2.9.1：温度/图标/角标一律走多源互证（不再单信和风）
+                        var rc1 = _wxHourRain(h);
+                        html += '<div class="wx-hour'+(isGymHour?' gym-hour':'')+'" style="animation-delay:'+(i*0.04)+'s" title="'+_esc(rc1.title)+'"><div class="wx-hour-time">'+lbl+'</div><div class="wx-hour-icon">'+wxIcon(rc1.icon)+'</div><div class="wx-hour-temp">'+rc1.temp+'°</div>'+(rc1.badge?'<div class="wx-hour-rain'+(rc1.warn?' chip-warn':'')+'">'+rc1.badge+'</div>':'')+'</div>';
                     });
                 } else {
                     html += '<div class="wx-hour" style="opacity:0.6"><div class="wx-hour-time">—</div><div class="wx-hour-icon">❓</div><div class="wx-hour-temp">—</div></div>';
@@ -1530,7 +1727,8 @@
                             var d2 = new Date(h.fxTime);
                             var localHH2 = d2.getHours();
                             var pop2 = parseInt(h.pop);
-                            html += '<div class="wx-hour" style="animation-delay:'+(j*0.04)+'s"><div class="wx-hour-time">'+localHH2+'时</div><div class="wx-hour-icon">'+wxIcon(h.icon)+'</div><div class="wx-hour-temp">'+h.temp+'°</div>'+(pop2>0?'<div class="wx-hour-rain">'+pop2+'%</div>':'')+'</div>';
+                            var rc2 = _wxHourRain(h);
+                            html += '<div class="wx-hour" style="animation-delay:'+(j*0.04)+'s" title="'+_esc(rc2.title)+'"><div class="wx-hour-time">'+localHH2+'时</div><div class="wx-hour-icon">'+wxIcon(rc2.icon)+'</div><div class="wx-hour-temp">'+rc2.temp+'°</div>'+(rc2.badge?'<div class="wx-hour-rain'+(rc2.warn?' chip-warn':'')+'">'+rc2.badge+'</div>':'')+'</div>';
                         });
                         html += '</div></div>';
                     });
@@ -1538,6 +1736,7 @@
                     html += '<div class="wx-period-group"><div class="wx-period-group-label">—</div><div class="wx-hours"><div class="wx-hour" style="opacity:0.6"><div class="wx-hour-time">—</div><div class="wx-hour-icon">❓</div><div class="wx-hour-temp">—</div></div></div></div>';
                 }
             }
+            html += _wxHourlyMsHtml(dayHours);   // v2.9.1 逐小时多源明细（默认收起）
             html += '</div>';
             var dayName = DAY_NAMES[_currentDay] || '今天';
             var tips = [];
@@ -1546,31 +1745,52 @@
             if (lo<=8) tips.push('<div class="wx-tip cold">🥶 '+dayName+'最低 '+lo+'°C，加件外套</div>');
             var isGymDay = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib');
             var rainPeriods = [];
+            /* v2.9.1：「可能有雨」（少数源报）与「确定有雨」（过半源报）分开说 ——
+               混成一句就等于把 1/6 源的分歧说成定论，正是用户这次投诉的那类谎。 */
+            var maybePeriods = [];
             if (wxSelectedDayIdx === 0 && selHours.length > 0) {
                 // 今天：用未来6小时判断雨（出门时/回家时；不在6小时内则降级用日预报）
                 var hasMorningRain = false, hasNightRain = false;
+                var hasMorningMaybe = false, hasNightMaybe = false;   /* v2.9.1：少数源报雨 */
                 for (var i = 0; i < selHours.length; i++) {
                     var h = selHours[i];
                     var hTime = new Date(h.fxTime);
                     var hhr = hTime.getHours();
-                    var isRain = /雨|雪|雷/.test(h.text);
-                    if (isRain && hhr >= 6 && hhr < 9) hasMorningRain = true;
-                    if (isRain && hhr >= 21 && hhr <= 22) hasNightRain = true;
+                    var wv = _wxHourWet(h);          // v2.9.1：多源票数优先，不再只看和风文案
+                    if (wv === 'yes' && hhr >= 6 && hhr < 9) hasMorningRain = true;
+                    if (wv === 'yes' && hhr >= 21 && hhr <= 22) hasNightRain = true;
+                    if (wv === 'maybe') { if (hhr >= 6 && hhr < 9) hasMorningMaybe = true; if (hhr >= 21 && hhr <= 22) hasNightMaybe = true; }
                 }
                 if (hasMorningRain) rainPeriods.push('出门时');
                 if (hasNightRain) rainPeriods.push('回家时');
-            } else if (selPeriods.length > 0) {
-                // 明天起：用三时段逐小时判断
-                selPeriods.forEach(function(p){ var r = p.hours.some(function(h){ return /雨|雪|雷/.test(h.text); }); if (r) rainPeriods.push(p.label); });
+                if (hasMorningMaybe) maybePeriods.push('出门时');
+                if (hasNightMaybe) maybePeriods.push('回家时');
+            } else if (dayHours.length > 0) {
+                // 明天起：全天逐小时里判「出门时(6~9点)/回家时(21~22点)」有没有雨
+                var _mR = false, _nR = false;
+                dayHours.forEach(function(h){
+                    var _hr = new Date(h.fxTime).getHours();
+                    var _wv = _wxHourWet(h);         // v2.9.1：多源票数优先
+                    if (_wv === 'yes') { if (_hr >= 6 && _hr < 9) _mR = true; if (_hr >= 21 && _hr <= 22) _nR = true; }
+                    if (_wv === 'maybe') { if (_hr >= 6 && _hr < 9) hasMorningMaybe = true; if (_hr >= 21 && _hr <= 22) hasNightMaybe = true; }
+                });
+                if (_mR) rainPeriods.push('出门时');
+                if (_nR) rainPeriods.push('回家时');
+                if (hasMorningMaybe) maybePeriods.push('出门时');
+                if (hasNightMaybe) maybePeriods.push('回家时');
             }
             /* v2.8.0：标题已被多源改写（_hl.fixed）时不许再补「全天雨」——
                否则上面刚写「基本无雨」、下面写着「全天小雨要穿洞洞鞋」，同一张卡两个结论。 */
-            if (rainPeriods.length === 0 && !_hl.fixed &&
+            /* v2.9.1：逐小时已经有「少数源报雨」的判断时，不再拿和风日文案补一句「全天」——
+               否则同一张卡上既有「全天小雨」又有「少数源报雨」，等于自相矛盾。 */
+            if (rainPeriods.length === 0 && maybePeriods.length === 0 && !_hl.fixed &&
                 (/雨|雪|雷/.test(day.textDay)||/雨|雪|雷/.test(day.textNight))) {
                 rainPeriods.push('全天');
             }
             if (rainPeriods.length > 0) {
                 tips.push('<div class="wx-tip rain">🩴 '+dayName+rainPeriods.join('和')+'下雨要穿洞洞鞋！带伞</div>');
+            } else if (maybePeriods.length > 0) {
+                tips.push('<div class="wx-tip">🌂 '+dayName+maybePeriods.join('和')+'少数源报雨，伞带上以防万一</div>');
             }
             if (isGymDay) {
                 tips.push('<div class="wx-tip info">💪 '+dayName+'健身房要带洞洞鞋</div>');
@@ -2099,6 +2319,16 @@
         window.clearAllData = clearAllData;
         window.restoreVersion = restoreVersion;
         window._wxTestConnection = _wxTestConnection;
+        // 公告默认收起：首屏要让给「今天的清单」，更新说明想看再点开
+        window.toggleAnnouncement = function (btn) {
+            var el = document.getElementById('annBody');
+            if (!el) return;
+            var open = el.hidden;
+            el.hidden = !open;
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            var box = document.getElementById('announcement');
+            if (box) box.classList.toggle('is-open', open);
+        };
         window.dismissAnnouncement = function() {
             var el = document.getElementById('announcement');
             if (el) { el.classList.remove('show'); try { localStorage.setItem('announcement_dismissed', ANN_VERSION); } catch(e) {} }
