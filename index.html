@@ -1383,7 +1383,18 @@
         function _wxFetchConsensus() {
             fetch('/api/wx-consensus').then(function(r) { return r.ok ? r.json() : null; })
                 .then(function(d) {
-                    if (d && d.ok && d.days && d.days.length) { wxConsensus = d; renderWeather(); }
+                    if (d && d.ok && d.days && d.days.length) {
+                        wxConsensus = d;
+                        /* v2.9.2：互证结果随 wx_cache 一起落盘。共识接口临时失败/离线时
+                           还能复用上次结论，不至于整张卡退回和风单源的「雷阵雨」。缓存带 t，
+                           和 wx_cache 一样受 48h 过期约束（见 fetchWeather 的 catch）。 */
+                        if (wxCache) {
+                            wxCache.consensus = d;
+                            wxCache.consensus.t = Date.now();
+                            try { localStorage.setItem('wx_cache', JSON.stringify(wxCache)); } catch(e) {}
+                        }
+                        renderWeather();
+                    }
                 })
                 .catch(function() { /* 互证接口挂了不影响主天气，静默跳过 */ });
         }
@@ -1533,7 +1544,34 @@
             if (qv !== c.verdict && gap >= 2) {
                 return { text: c.text + '（和风报' + day.textDay + '）', fixed: true, c: c };
             }
+            /* v2.9.2：上面注释承诺「dry ↔ drizzle 只加备注」，但旧代码 gap=1 时原样返回，
+               用户看到的就是一句裸的「雷阵雨 → 雷阵雨」，和逐小时「0/N 源报雨」直接打架。
+               现在补上多源备注：不改和风原判（守住「跨两档才改标题」口径），只把分歧摆出来。 */
+            if (qv !== c.verdict && gap === 1 && (c.wet || 0) < Math.ceil(c.total / 2)) {
+                return { text: orig + '（多源：' + c.text + '）', fixed: false, c: c };
+            }
             return { text: orig, fixed: false, c: c };
+        }
+        /* v2.9.2：日级大图标也必须走多源互证（根因修复）。
+           原来只有 _wxHeadline 把标题改成「基本无雨」时才顺带把 ⛈️ 换成 ⛅；
+           分歧只跨 1 档（dry↔drizzle）或标题未改时，大图标仍直接取和风单源的
+           iconDay（302/303/304 → ⛈️），与逐小时「0/N 源报雨不摆雨图标」自相矛盾 ——
+           用户报的「大部分小时无雨、却显示雷阵雨」即出于此。
+           口径同逐小时：≥4 源参与才判；过半源报雨才认原图标；0 源不摆雨图标；
+           少数源报雨降级成小雨图标（具体票数在下方多源核验行显示）。 */
+        function _wxDaySky(day, hl) {
+            var tx = String(day.textDay || '') + String(day.textNight || '');
+            var anim = /雨|雷|雪/.test(tx) ? 'rain' : (/云|阴|雾/.test(tx) ? 'cloud' : 'sun');
+            var icon = wxIcon(day.iconDay);
+            if (hl.fixed) return { anim: 'cloud', icon: '⛅' };
+            var c = _wxFind(day);
+            var rainy = /^[34]/.test(String(day.iconDay)) || /雨|雷|雪/.test(tx);
+            if (c && c.total >= 4 && rainy) {
+                var wet = c.wet || 0, half = Math.ceil(c.total / 2);
+                if (wet === 0) { icon = '⛅'; anim = 'cloud'; }
+                else if (wet < half) { icon = '🌦️'; anim = 'cloud'; }
+            }
+            return { anim: anim, icon: icon };
         }
         function _wxConsensusHtml(day) {
             var c = _wxFind(day);
@@ -1601,6 +1639,8 @@
                     if (!wxCache) {
                         try { var cached = localStorage.getItem('wx_cache'); if (cached) { var cc = JSON.parse(cached); if (cc && cc.t && (Date.now() - parseInt(cc.t)) < 48 * 3600 * 1000) wxCache = cc; } } catch(e2) {}
                     }
+                    /* v2.9.2：离线/共识接口失败时复用缓存里的互证结论，标题与图标不退回和风单源 */
+                    if (wxCache && wxCache.consensus && !wxConsensus) wxConsensus = wxCache.consensus;
                     if (wxCache) {
                         wxCache.fromCache = true;
                         var ageH = _wxCacheAge(wxCache.t);
@@ -1638,9 +1678,8 @@
             err.style.display = 'none'; content.style.display = 'block';
             var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
             var _hl = _wxHeadline(day);
-            var wxAnim = _hl.fixed ? 'cloud'
-                : (/雨|雷|雪/.test(day.textDay + day.textNight) ? 'rain' : (/云|阴|雾/.test(day.textDay + day.textNight) ? 'cloud' : 'sun'));
-            var html = '<div class="wx-overview"><span class="wx-icon-big '+wxAnim+'">'+(_hl.fixed ? '⛅' : wxIcon(day.iconDay))+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+_esc(_hl.text)+'</div></div></div>';
+            var _sky = _wxDaySky(day, _hl);   // v2.9.2：日级图标按多源票数降级，不再单信和风 iconDay
+            var html = '<div class="wx-overview"><span class="wx-icon-big '+_sky.anim+'">'+_sky.icon+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+_esc(_hl.text)+'</div></div></div>';
             html += '<div class="wx-meta"><span>📍 珠江新城</span><span>💧 '+day.humidity+'%</span><span>💨 '+_esc(day.windDirDay)+' '+day.windScaleDay+'级</span></div>';
             html += _wxConsensusHtml(day);   // v2.8.0 多源互证
             // 逐小时/三重点时段：今天=当前整点起未来6小时；明天起=三时段(06-09/13-15/21-22)综合
