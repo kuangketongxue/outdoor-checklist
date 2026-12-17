@@ -428,8 +428,9 @@ test('今天06-09点无暴雨时不显示预警banner', () => {
     });
 });
 
-test('今天显示未来6小时逐小时天气（6个小时点）', () => {
+test('今天只显示四时段内未过的小时（7-9/12-15/16-18/21-22）', () => {
     withFixedHour(8, function() {
+        // 8 点时：7 点已过跳过；8(7-9)、12、13 在窗口内 → 3 个小时点
         var hours = buildHours(TY, TM, TD, [
             {h:6, text:'阴', pop:0, temp:24}, {h:7, text:'多云', pop:0, temp:24},
             {h:8, text:'晴', pop:0, temp:25}, {h:9, text:'晴', pop:0, temp:26},
@@ -442,11 +443,11 @@ test('今天显示未来6小时逐小时天气（6个小时点）', () => {
         };
         window.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
         var hourEls = doc.querySelectorAll('.wx-hour');
-        eq(hourEls.length, 6, 'today should render 6 hour points (current+next5), got ' + hourEls.length);
+        eq(hourEls.length, 3, 'today should render 3 hour points in four windows (8/12/13), got ' + hourEls.length);
     });
 });
 
-test('明天起显示三时段(6~7/12~15/20~22)逐小时', () => {
+test('明天起只显示四时段(7-9/12-15/16-18/21-22)逐小时', () => {
     // 明天日期（Date 构造器自动处理跨月进位）
     var tomorrow = new Date(TY, TM, TD + 1);
     var MY = tomorrow.getFullYear(), MM = tomorrow.getMonth(), MD = tomorrow.getDate();
@@ -470,17 +471,19 @@ test('明天起显示三时段(6~7/12~15/20~22)逐小时', () => {
     };
     window.__wxSetForTest({ idx: 1, cache: cache, currentDay: mDayOfWeek });
     var groupEls = doc.querySelectorAll('.wx-period-group');
-    eq(groupEls.length, 3, 'should render 3 period groups, got ' + groupEls.length);
+    // 四时段里，明天数据命中的：7(早上) / 12-15(中午) / 21-22(晚上) → 3 组（16-18 无数据）
+    eq(groupEls.length, 3, 'should render 3 four-window groups, got ' + groupEls.length);
     var labels = Array.from(groupEls).map(function(g){ return g.querySelector('.wx-period-group-label').textContent; });
-    assert(labels.indexOf('6~7点') >= 0, 'should have 6~7点 group');
-    assert(labels.indexOf('12~15点') >= 0, 'should have 12~15点 group');
-    assert(labels.indexOf('20~22点') >= 0, 'should have 20~22点 group');
-    // 逐小时：6,7 + 12,13,14,15 + 20,21,22 = 9 个小时卡片
+    assert(labels.some(function(l){ return l.indexOf('7-9点') >= 0; }), 'should have 7-9点 morning group');
+    assert(labels.some(function(l){ return l.indexOf('12-15点') >= 0; }), 'should have 12-15点 noon group');
+    assert(labels.some(function(l){ return l.indexOf('21-22点') >= 0; }), 'should have 21-22点 night group');
+    // 四时段左闭右开：7(7-9) + 12,13,14(12-15) + 21(21-22) = 5 个小时卡片
+    // 6/20 不在窗口，15 属于 16 点档边界外、22 属于 22-23 档，均排除
     var hourEls = doc.querySelectorAll('.wx-hour');
-    eq(hourEls.length, 9, 'should render 9 hour cards (2+4+3), got ' + hourEls.length);
+    eq(hourEls.length, 5, 'should render 5 hour cards in four windows (1+3+1), got ' + hourEls.length);
     // 12~15点含阵雨，该分组应有 rain-group 类
     var rainGroup = doc.querySelector('.wx-period-group.rain-group');
-    assert(rainGroup, 'group with rain (12~15点 阵雨) should have rain-group class');
+    assert(rainGroup, 'group with rain (12-15点 阵雨) should have rain-group class');
 });
 
 

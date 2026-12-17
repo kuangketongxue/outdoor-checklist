@@ -1060,6 +1060,7 @@
         var ANN_VERSION = '2.8.1';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var wxConsensus = null;   // v2.8.0：多源互证结果（/api/wx-consensus），取不到就不显示这一块
+        var wxWindows = null;     // v2.12.0：微信天气四时段出行判据（/api/wx-windows），只看 7-9/12-15/16-18/21-22 是否下雨
         var DAY_NAMES = {1:'周一',2:'周二',3:'周三',4:'周四',5:'周五',6:'周六',0:'周日'};
         var DAY_ORDER = [1,2,3,4,5,6,0];
         var _EL_IDS = { gym:'gymChecklist', gymLib:'gymLibChecklist', home:'homeChecklist', lib:'gzLibChecklist', libBook:'libBookChecklist' };
@@ -1398,6 +1399,34 @@
                 })
                 .catch(function() { /* 互证接口挂了不影响主天气，静默跳过 */ });
         }
+        /* ═══ 四时段出行判据（v2.12.0）═══
+           用户 2026-12-17 明确「天气只看 7:00~9:00、12:00~15:00、16:00~18:00、21:00~22:00」，
+           并指出「微信天气最准」。新接口 /api/wx-windows 用微信同源的腾讯天气，
+           只判这四个时段是否下雨 —— 根治「凌晨飘雨被算成全天有雨、白天出太阳还写要穿洞洞鞋」。
+           取到后覆盖标题/图标/带伞提示；取不到则原样退回旧的多源口径，不影响可用性。 */
+        function _wxFetchWindows() {
+            fetch('/api/wx-windows').then(function(r) { return r.ok ? r.json() : null; })
+                .then(function(d) {
+                    if (d && d.ok && d.days && d.days.length) {
+                        wxWindows = d;
+                        if (wxCache) {
+                            wxCache.windows = d;
+                            wxCache.windows.t = Date.now();
+                            try { localStorage.setItem('wx_cache', JSON.stringify(wxCache)); } catch(e) {}
+                        }
+                        renderWeather();
+                    }
+                })
+                .catch(function() { /* 四时段接口挂了不影响主天气，静默退回旧口径 */ });
+        }
+        // 按 fxDate 找到某天对应的四时段结论
+        function _wxWin(day) {
+            if (!wxWindows || !wxWindows.days || !day || !day.fxDate) return null;
+            for (var i = 0; i < wxWindows.days.length; i++) {
+                if (wxWindows.days[i].date === day.fxDate) return wxWindows.days[i];
+            }
+            return null;
+        }
         /* ── 逐小时互证（v2.9.1）──────────────────────────────────────────
            为什么需要：用户 2026-11-21 报「明明基本无雨，为什么天气 emoji 还显示下雨」。
            取证：日级 6 源全是 0mm（页面也写了「基本无雨」），而逐小时的雨滴图标与
@@ -1538,6 +1567,17 @@
            改法不隐藏原判：新标题写成「基本无雨（和风报小雨）」，把和风的话原样留在括号里。 */
         function _wxHeadline(day) {
             var c = _wxFind(day);
+            // v2.12.0：四时段判据优先 —— 只看 7-9/12-15/16-18/21-22，微信天气同源
+            var w = _wxWin(day);
+            if (w && w.verdict !== 'unknown') {
+                var obsTxt = '';
+                if (wxWindows && wxWindows.observe && wxWindows.observe.weather) obsTxt = '（实况' + wxWindows.observe.weather + '）';
+                return {
+                    text: w.verdict === 'rain' ? (w.text + obsTxt) : ('四时段无雨' + obsTxt),
+                    fixed: w.verdict === 'rain',
+                    c: c, win: w
+                };
+            }
             var orig = day.textDay + ' → ' + day.textNight;
             if (!c || c.total < 4) return { text: orig, fixed: false, c: c };
             var qv = _wxDayVerdict(day), gap = Math.abs(WX_LEVEL[qv] - WX_LEVEL[c.verdict]);
@@ -1563,6 +1603,14 @@
             var tx = String(day.textDay || '') + String(day.textNight || '');
             var anim = /雨|雷|雪/.test(tx) ? 'rain' : (/云|阴|雾/.test(tx) ? 'cloud' : 'sun');
             var icon = wxIcon(day.iconDay);
+            // v2.12.0：四时段判据优先 —— 四时段无雨就不摆雨图标，一律按实况/日文案的云天
+            if (hl.win && hl.win.verdict === 'dry') {
+                var realTx = (wxWindows && wxWindows.observe && wxWindows.observe.weather)
+                    ? wxWindows.observe.weather : (hl.win.dayWeather || tx);
+                var a2 = /雨|雷|雪/.test(realTx) ? 'rain' : (/云|阴|雾/.test(realTx) ? 'cloud' : 'sun');
+                var i2 = /晴/.test(realTx) ? '☀️' : (/阴|多云|雾/.test(realTx) ? '⛅' : '🌤️');
+                return { anim: a2, icon: i2 };
+            }
             if (hl.fixed) return { anim: 'cloud', icon: '⛅' };
             var c = _wxFind(day);
             var rainy = /^[34]/.test(String(day.iconDay)) || /雨|雷|雪/.test(tx);
@@ -1632,6 +1680,7 @@
                     _wxScheduleNext();
                     renderWeather();
                     _wxFetchConsensus();      // v2.8.0：主天气出来之后再补一行互证，不阻塞渲染
+                    _wxFetchWindows();        // v2.12.0：四时段出行判据（微信天气），不阻塞渲染
                 })
                 .catch(function(e) {
                     _wxFailCount++; _wxScheduleNext();
@@ -1641,6 +1690,7 @@
                     }
                     /* v2.9.2：离线/共识接口失败时复用缓存里的互证结论，标题与图标不退回和风单源 */
                     if (wxCache && wxCache.consensus && !wxConsensus) wxConsensus = wxCache.consensus;
+                    if (wxCache && wxCache.windows && !wxWindows) wxWindows = wxCache.windows;
                     if (wxCache) {
                         wxCache.fromCache = true;
                         var ageH = _wxCacheAge(wxCache.t);
@@ -1707,19 +1757,34 @@
                 var dayKey = groups[_fxSel] ? _fxSel : order[wxSelectedDayIdx];
                 if (dayKey) {
                     dayHours = groups[dayKey].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
+                    /* v2.12.0：用户定口径「天气只看 7-9 / 12-15 / 16-18 / 21-22 四个时段」。
+                       逐小时展示也只给这四个窗口（今天还没到的时段才显示，已过的跳过）。 */
+                    var VIEW_WINDOWS = [
+                        { label: '早上出门 7-9点', from: 7, to: 9 },
+                        { label: '中午 12-15点', from: 12, to: 15 },
+                        { label: '下午 16-18点', from: 16, to: 18 },
+                        { label: '晚上回家 21-22点', from: 21, to: 22 }
+                    ];
                     if (wxSelectedDayIdx === 0) {
-                        // 今天：当前整点起未来6小时（当前小时+往后5小时，跨日连续也只取6个）
-                        var startHour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours());
-                        selHours = dayHours.filter(function(h){ return new Date(h.fxTime) >= startHour; }).slice(0, 6);
-                        // 今天剩余不足6小时：从下一天补足（"未来6小时"应跨日连续）
-                        if (selHours.length < 6 && order[wxSelectedDayIdx+1]) {
-                            var nextHours = groups[order[wxSelectedDayIdx+1]].slice().sort(function(a,b){ return new Date(a.fxTime) - new Date(b.fxTime); });
-                            for (var ni = 0; ni < nextHours.length && selHours.length < 6; ni++) selHours.push(nextHours[ni]);
-                        }
+                        // 今天：四个时段里挑还没过的小时；已过的跳过
+                        var nowHH = now.getHours();
+                        var todayStr = _dk(now);
+                        selHours = [];
+                        dayHours.forEach(function(h){
+                            var dtH = new Date(h.fxTime), hhH = dtH.getHours();
+                            var inWin = VIEW_WINDOWS.some(function(w){ return hhH >= w.from && hhH < w.to; });
+                            var future = _dk(dtH) > todayStr || (_dk(dtH) === todayStr && hhH >= nowHH);
+                            if (inWin && future) selHours.push(h);
+                        });
                     } else {
-                        // 明天起：全天逐小时（2026-11-21 用户报「为什么没有逐小时」——原来是只给 3 个重点时段，
-                        // 168h 接口本来就返回每天 24 条，全部展示即可，横向滑动看）
-                        selPeriods = [{ label: '全天 0~23 点', hours: dayHours }];
+                        // 明天起：按四个时段分组展示（不再全天 0~23 点）
+                        VIEW_WINDOWS.forEach(function(w){
+                            var wh = dayHours.filter(function(h){
+                                var hh2 = new Date(h.fxTime).getHours();
+                                return hh2 >= w.from && hh2 < w.to;
+                            });
+                            if (wh.length) selPeriods.push({ label: w.label, hours: wh });
+                        });
                     }
                 }
             }
@@ -1737,8 +1802,8 @@
                 }
                 if (stormLevel) stormBanner = '<div class="wx-storm-banner">⚠️ '+stormLevel+'预警：今天 06:00~09:00 预报'+stormLevel+'，出门务必带伞穿洞洞鞋！</div>';
             }
-            var hourlyTitle = wxSelectedDayIdx === 0 ? '今日 · 未来6小时' : (DAY_NAMES[_currentDay] || '当日') + ' · 全天逐小时';
-            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · ' + (wxSelectedDayIdx === 0 ? '左右滑动' : '0~23点 · 左右滑动') + '</div>';
+            var hourlyTitle = '只看四个时段 · 7-9 / 12-15 / 16-18 / 21-22';
+            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · 左右滑动</div>';
             if (wxSelectedDayIdx === 0) {
                 html += '<div class="wx-hours">';
                 if (selHours.length > 0) {
@@ -1783,6 +1848,22 @@
             else if (hi>=33) tips.push('<div class="wx-tip hot">🌡️ '+dayName+'最高 '+hi+'°C，比较热</div>');
             if (lo<=8) tips.push('<div class="wx-tip cold">🥶 '+dayName+'最低 '+lo+'°C，加件外套</div>');
             var isGymDay = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib');
+            // v2.12.0：四时段判据优先 —— 带伞提示只看四个时段，根治「凌晨飘雨也算全天要穿洞洞鞋」
+            var _win = _wxWin(day);
+            if (_win && _win.verdict !== 'unknown') {
+                if (_win.verdict === 'rain' && _win.wetWindows && _win.wetWindows.length) {
+                    tips.push('<div class="wx-tip rain">🩴 ' + dayName + _win.wetWindows.join('和') + '下雨要穿洞洞鞋！带伞</div>');
+                } else {
+                    tips.push('<div class="wx-tip nice">👌 ' + dayName + '出门四个时段无雨</div>');
+                }
+                if (isGymDay) tips.push('<div class="wx-tip info">💪 ' + dayName + '健身房要带洞洞鞋</div>');
+                html += tips.join('');
+                if (wxCache.fromCache) html += '<div class="wx-tip" style="color:var(--text-muted);font-size:0.65rem;margin-top:6px;">📡 离线缓存数据</div>';
+                html = stormBanner + html;
+                content.innerHTML = html;
+                if ($.quotaWrap) $.quotaWrap.style.display = 'flex';
+                return;
+            }
             var rainPeriods = [];
             /* v2.9.1：「可能有雨」（少数源报）与「确定有雨」（过半源报）分开说 ——
                混成一句就等于把 1/6 源的分歧说成定论，正是用户这次投诉的那类谎。 */
