@@ -428,9 +428,10 @@ test('今天06-09点无暴雨时不显示预警banner', () => {
     });
 });
 
-test('今天只显示四时段内未过的小时（7-9/12-15/16-18/21-22）', () => {
+test('今天四个时段常驻（已过时段标「已过」，不再整块消失）', () => {
     withFixedHour(8, function() {
-        // 8 点时：7 点已过跳过；8(7-9)、12、13 在窗口内 → 3 个小时点
+        // v2.13.0 起四个时段永远齐全：7-9 正在走（含 7、8 两点）、12-15 未到（12、13），
+        // 16-18 / 21-22 无数据但时段本身仍渲染（不再整块消失，避免被误读成加载失败）。
         var hours = buildHours(TY, TM, TD, [
             {h:6, text:'阴', pop:0, temp:24}, {h:7, text:'多云', pop:0, temp:24},
             {h:8, text:'晴', pop:0, temp:25}, {h:9, text:'晴', pop:0, temp:26},
@@ -443,7 +444,10 @@ test('今天只显示四时段内未过的小时（7-9/12-15/16-18/21-22）', ()
         };
         window.__wxSetForTest({ idx: 0, cache: cache, currentDay: todayDayOfWeek });
         var hourEls = doc.querySelectorAll('.wx-hour');
-        eq(hourEls.length, 3, 'today should render 3 hour points in four windows (8/12/13), got ' + hourEls.length);
+        eq(hourEls.length, 4, 'today should render 4 hour points (7/8 在 7-9 窗口内、12/13 在 12-15), got ' + hourEls.length);
+        var groups = doc.querySelectorAll('.wx-period-group');
+        assert(groups.length >= 4, '四个时段应全部渲染，got ' + groups.length);
+        assert(doc.querySelector('.wx-period-group.live'), '当前时段应标「现在」');
     });
 });
 
@@ -701,7 +705,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.8.1'"), 'sw CACHE_NAME 必须升到 v2.8.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.13.0'"), 'sw CACHE_NAME 必须升到 v2.13.0');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -717,11 +721,11 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
 
 test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.8.0', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.8.1'"), 'ANN_VERSION 应为 2.8.0');
-    assert(html.includes('v2.8.1 · 位置锁定珠江新城'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.8\.1</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.8.1', 'package.json 版本');
-    assert(html.includes("v: 'v2.8.1'"), '程序内 CHANGELOG 数组应含 v2.8.0');
+    assert(html.includes("var ANN_VERSION = '2.13.0'"), 'ANN_VERSION 应为 2.13.0');
+    assert(html.includes('v2.13.0 · 位置锁定珠江新城'), 'version-badge 应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.13\.0</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.13.0', 'package.json 版本');
+    assert(html.includes("v: 'v2.13.0'"), '程序内 CHANGELOG 数组应含 v2.13.0');
     assert(!html.includes("v: 'v2.5.6'"), '程序内 CHANGELOG 只保留最近 6 版（v2.5.6 应已删除）');
 });
 

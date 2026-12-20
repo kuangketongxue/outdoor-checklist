@@ -131,7 +131,7 @@
             letter-spacing: 0.4px; white-space: nowrap; min-width: 0;
             overflow: hidden; text-overflow: ellipsis;
         }
-        /* 窄屏放不下「v2.8.1 · 位置锁定珠江新城」，只留版本号，位置信息在公告与卡片里都有 */
+        /* 窄屏放不下「v2.13.0 · 位置锁定珠江新城」，只留版本号，位置信息在公告与卡片里都有 */
         @media (max-width: 440px) { .version-badge .vb-loc { display: none; } }
         .date-row {
             margin-top: 14px; padding: 13px 0; text-align: center;
@@ -214,7 +214,15 @@
         .wx-tip { animation: wxIn .45s cubic-bezier(0.4, 0, 0.2, 1) both; animation-delay: .2s; }
         @keyframes wxIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .wx-overview { display: flex; align-items: center; gap: 14px; }
-        .wx-icon-big { font-size: 2.4rem; line-height: 1; flex-shrink: 0; display: inline-block; }
+        .wx-icon-big { font-size: 2.4rem; line-height: 1; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+            width: 1.9em; height: 1.9em; border-radius: 50%;
+            background: radial-gradient(circle at 34% 28%, rgba(233,196,106,.16), rgba(201,169,97,.05) 62%, transparent 74%);
+            box-shadow: inset 0 0 0 1px rgba(212,181,106,.16), 0 6px 22px -12px rgba(212,181,106,.55); }
+        .wx-icon-big .wx-svg { width: 68%; height: 68%; }
+        .wx-icon-big.sun .wx-svg { filter: drop-shadow(0 0 7px rgba(233,196,106,.45)); }
+        .wx-icon-big.rain .wx-svg { filter: drop-shadow(0 0 7px rgba(110,168,220,.38)); }
+        .wx-icon-big.cloud .wx-svg { filter: drop-shadow(0 0 6px rgba(183,193,208,.30)); }
+        .wx-svg { display: block; width: 1em; height: 1em; overflow: visible; }
         .wx-icon-big.sun { animation: sunFloat 3.2s ease-in-out infinite; }
         .wx-icon-big.rain { animation: rainFall 1.5s ease-in infinite; }
         .wx-icon-big.cloud { animation: sunFloat 4.2s ease-in-out infinite; }
@@ -305,7 +313,9 @@
         .wx-hour.gym-hour .wx-hour-time { color: var(--amber); font-weight: 700; }
         @keyframes hourIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .wx-hour-time { font-size: 0.58rem; color: var(--text-muted); font-weight: 600; }
-        .wx-hour-icon { font-size: 1.05rem; }
+        .wx-hour-icon { font-size: 1.15rem; display: flex; align-items: center; justify-content: center; height: 1.35em; }
+        .wx-hour-icon .wx-svg { width: 1em; height: 1em; }
+        .wx-hour .wx-svg { filter: drop-shadow(0 1px 4px rgba(0,0,0,.45)); }
         .wx-hour-temp { font-size: 0.72rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
         .wx-hour-rain { font-size: 0.56rem; font-weight: 700; color: var(--teal); }
         /* 三重点时段（明天起）— 卡片综合展示温度区间/代表天气/降雨概率 */
@@ -332,6 +342,20 @@
         .wx-period-group-label::before { content: ''; width: 3px; height: 10px; border-radius: 2px; background: var(--amber); flex-shrink: 0; }
         .wx-period-group.rain-group .wx-period-group-label { color: #60a5fa; }
         .wx-period-group.rain-group .wx-period-group-label::before { background: #60a5fa; }
+        /* v2.13.0：四个时段常驻。已过的时段整组压暗（信息仍在，只是明确「现在不用看」），
+           正在走的时段给一条暖金左边线 + 「现在」小标，一眼知道该看哪一组。 */
+        .wx-period-group.passed { opacity: .46; }
+        .wx-period-group.passed .wx-hour { filter: grayscale(.55); }
+        .wx-period-group.live .wx-period-group-label { color: var(--gold); }
+        .wx-period-group.live .wx-period-group-label::before { background: var(--gold); box-shadow: 0 0 8px rgba(212,181,106,.7); }
+        .wx-win-tag { font-style: normal; font-size: .58rem; font-weight: 700; letter-spacing: .06em;
+            padding: 1px 6px; border-radius: 999px; margin-left: 2px;
+            border: 1px solid rgba(212,181,106,.34); color: var(--gold); background: rgba(212,181,106,.10); }
+        .wx-period-group.passed .wx-win-tag { border-color: rgba(255,255,255,.12); color: var(--text-3); background: rgba(255,255,255,.04); }
+        .wx-win-empty { font-size: .68rem; color: var(--text-3); padding: 6px 0 2px 9px; line-height: 1.6; }
+        /* 已过时段收成一行：四个时段一个不少，但不占版面 */
+        .wx-win-passed { font-size: .66rem; color: var(--text-3); letter-spacing: .02em;
+            padding: 2px 0 10px 9px; line-height: 1.6; border-left: 2px solid rgba(255,255,255,.07); margin-bottom: 2px; }
         /* 暴雨预警 banner — 红橙警示（非朱砂红签名色），脉冲动画强调 */
         .wx-storm-banner {
             margin-bottom: 12px; padding: 13px 14px; border-radius: 10px;
@@ -513,8 +537,15 @@
             body { padding: 10px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
             .container { padding: 20px 16px 32px; border-radius: var(--radius-md); }
             .header { padding: 4px 0 14px; }
+            /* 窄屏上「出 门 清 单 助 手」的空格字距太占宽，版本号+齿轮一挤就把标题顶到边缘。
+               收窄字距、缩一号，让三者在一行里松一口气。 */
+            .header .brand { font-size: 0.94rem; letter-spacing: 2px; }
+            .header .version-badge { padding: 2px 7px; font-size: 0.56rem; }
+            .brand-rule { margin-top: 8px; }
+            .brand-rule .seal-mark { font-size: 0.56rem; padding: 2px 4px; }
             .date-row { padding: 11px 0; }
-            .date-text { font-size: 1rem; }
+            .date-text { font-size: 1rem; letter-spacing: 1px; }
+            .date-text .date-today { margin-left: 4px; padding: 1px 6px; }
             .day-grid { gap: 3px; margin-bottom: 14px; padding: 5px; }
             .day-btn { padding: 9px 0; font-size: 0.7rem; }
             .day-btn .badge { font-size: 0.46rem; }
@@ -523,6 +554,8 @@
             .wx-icon-big { font-size: 2rem; }
             .wx-temp-range { font-size: 1.45rem; }
             .wx-hour { min-width: 42px; padding: 7px 3px; }
+            /* 标题里的「· 左右滑动」在 390px 上会折成第二行，直接收掉 */
+            .wx-hourly-title .wx-swipe-hint { display: none; }
             .section-title { margin: 16px 0 8px; font-size: 0.66rem; }
             .tip { padding: 11px 13px; font-size: 0.76rem; margin-bottom: 6px; }
             .item { padding: 11px 13px; margin-bottom: 5px; }
@@ -867,7 +900,7 @@
             <div class="header-row">
                 <span class="brand">出 门 清 单 助 手</span>
                 <div class="header-actions">
-                    <span class="version-badge" id="versionBadge">v2.8.1<span class="vb-loc"> · 位置锁定珠江新城</span></span>
+                    <span class="version-badge" id="versionBadge">v2.13.0<span class="vb-loc"> · 位置锁定珠江新城</span></span>
                     <button class="icon-btn" id="settingsBtn" onclick="openSheet('settings')" title="设置" aria-label="设置"><span class="ico">⚙️</span></button>
                 </div>
             </div>
@@ -878,9 +911,9 @@
         </div>
         <div class="announcement" id="announcement">
             <button class="announcement-close" onclick="dismissAnnouncement()">✕</button>
-            <button class="announcement-title" type="button" aria-expanded="false" aria-controls="annBody" onclick="toggleAnnouncement(this)">📢 公告 · v2.8.1 更新<span class="ann-caret" aria-hidden="true">▾</span></button>
+            <button class="announcement-title" type="button" aria-expanded="false" aria-controls="annBody" onclick="toggleAnnouncement(this)">📢 公告 · v2.13.0 更新<span class="ann-caret" aria-hidden="true">▾</span></button>
             <div class="announcement-body" id="annBody" hidden>
-                <strong>v2.8.1 更新</strong>：位置锁定<strong>广州市天河区珠江新城</strong>（花城广场一带，113.3245/23.1186）——原来那串坐标偏北约 1.3 公里，还在天河但不是珠江新城；卡片上也标了「📍 珠江新城」。天气本身仍是<strong>多源核验</strong> —— 除和风外再拉中国气象局 / ECMWF / ICON / GFS / 挪威 met.no 五家数值预报的当日降水量，卡片下方给出「几源 · 中位几毫米 · 几源报有雨」；和风与多数源判断不一致时，标题直接按多数改写，原来的说法留在括号里（例：<em>基本无雨（和风报小雨）</em>）。
+                <strong>v2.13.0 更新</strong>：天气图标换成自绘矢量图 —— 以前用 emoji，深色卡上发灰、换台电脑就变样；现在晴天暖金、雨天冷蓝，七族图标（晴 / 多云 / 阴 / 雨 / 雷 / 雪 / 雾风），夜里走月亮。同时修掉一个报错误的缺陷：天气警报原来靠正则刮整张卡的文字，多源核验明细里某一家写「阵雨」就被当成全天结论 —— 卡片写着「四时段无雨」，旁边却弹「有雨，记得带伞」。现在警报只读结构化结论，卡片说什么就说什么；切换日期后立刻刷新。
             </div>
         </div>
         <div class="day-grid" id="dayGrid">
@@ -1019,7 +1052,7 @@
                 <div class="set-card">
                     <div class="set-row">
                         <div class="set-row-main">
-                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.8.1</span></div>
+                            <div class="set-row-title">出门清单助手 <span id="aboutVer" style="color:var(--amber)">v2.13.0</span></div>
                             <div class="set-row-desc">单文件 PWA · Cloudflare Pages + KV 跨设备同步 · 和风天气（珠江新城）</div>
                         </div>
                     </div>
@@ -1057,7 +1090,7 @@
     <script>
     (function(){
         "use strict";
-        var ANN_VERSION = '2.8.1';
+        var ANN_VERSION = '2.13.0';
         var cur = null, wxCache = null, wxSelectedDayIdx = 0, _prevDay = null, _currentDay = 0;
         var wxConsensus = null;   // v2.8.0：多源互证结果（/api/wx-consensus），取不到就不显示这一块
         var wxWindows = null;     // v2.12.0：微信天气四时段出行判据（/api/wx-windows），只看 7-9/12-15/16-18/21-22 是否下雨
@@ -1345,8 +1378,120 @@
         }
 
         // ═══ 天气 ═══
-        var WX_ICONS = {'100':'☀️','101':'⛅','102':'⛅','103':'⛅','104':'☁️','150':'🌙','151':'🌙','152':'🌙','153':'🌙','300':'🌦️','301':'🌧️','302':'⛈️','303':'⛈️','304':'⛈️','305':'🌧️','306':'🌧️','307':'🌧️','308':'🌧️','309':'🌦️','310':'🌧️','311':'🌧️','312':'🌧️','313':'🌧️','314':'🌧️','315':'🌧️','316':'🌧️','317':'🌧️','318':'🌨️','350':'🌧️','351':'⛈️','399':'🌧️','400':'🌨️','401':'🌨️','402':'🌨️','403':'❄️','404':'🌨️','405':'🌨️','406':'🌨️','407':'🌨️','408':'🌨️','409':'🌨️','410':'❄️','456':'🌨️','457':'🌨️','499':'❄️','500':'🌫️','501':'🌫️','502':'🌫️','503':'🌫️','504':'🌫️','507':'🌫️','508':'🌫️','509':'🌫️','510':'🌫️','511':'🌫️','512':'🌫️','513':'🌫️','514':'🌫️','515':'🏜️','516':'🌪️','517':'🌪️','518':'🌪️','599':'🌫️','900':'🔥','901':'🥶','999':'❓'};
-        function wxIcon(code) { return WX_ICONS[code] || '🌤️'; }
+        /* ── 天气图标：内联 SVG（v2.13.0）────────────────────────────────
+           原来用 emoji（☀️⛅🌧️）。emoji 在深色卡上发灰、笔画粗细随系统字体漂移，
+           同一条「中雨」在 Windows 和 macOS 上是两个东西 —— 用户报「图标显示不明显」
+           就是这个。现在一律换成自绘 SVG：线宽、配色、尺寸都由本页控制，
+           深色底上靠暖金 / 冷蓝两层对比，晴天不刺眼、雨天一眼能认出来。 */
+        var WX_SVG = (function () {
+            var SUN = '#e9c46a', SUN_HI = '#f8e3ab', MOON = '#d9e2f2', MOON_HI = '#eef3fb',
+                CLOUD = '#b7c1d0', CLOUD_HI = '#d8dfe9', RAIN = '#6ea8dc', SNOW = '#e2ecf8',
+                BOLT = '#f2c14e', FOG = '#9dabbe', WIND = '#a9b6c8';
+            function wrap(inner, extra) {
+                return '<svg class="wx-svg' + (extra ? ' ' + extra : '') +
+                    '" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">' + inner + '</svg>';
+            }
+            /* 云：三个圆 + 一个圆角矩形，比路径更稳，任何缩放下都不会塌。
+               dx/dy 用来把云挪到角落，好让太阳 / 月亮露出来。 */
+            function cloud(fill, hi, dx, dy) {
+                var t = ' transform="translate(' + (dx || 0) + ' ' + (dy || 0) + ')"';
+                return '<g fill="' + fill + '"' + t + '>' +
+                    '<circle cx="18.4" cy="23.2" r="6.2"/>' +
+                    '<circle cx="27.4" cy="19.6" r="8.4"/>' +
+                    '<circle cx="34.6" cy="24.6" r="5.6"/>' +
+                    '<rect x="13.6" y="23.2" width="25.8" height="10.4" rx="5.2"/>' +
+                    '</g>' +
+                    (hi ? '<path d="M21.2 17.4a6.4 6.4 0 0 1 9.2 1.1" stroke="' + hi +
+                        '" stroke-width="1.5" stroke-linecap="round" opacity=".55"' + t + '/>' : '');
+            }
+            function sun(cx, cy, r) {
+                var rays = '';
+                for (var i = 0; i < 8; i++) {
+                    var a = i * Math.PI / 4, x1 = cx + Math.cos(a) * (r + 3.1), y1 = cy + Math.sin(a) * (r + 3.1),
+                        x2 = cx + Math.cos(a) * (r + 6.4), y2 = cy + Math.sin(a) * (r + 6.4);
+                    rays += '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/>';
+                }
+                return '<g stroke="' + SUN + '" stroke-width="2.1" stroke-linecap="round">' + rays + '</g>' +
+                    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + SUN + '"/>' +
+                    '<circle cx="' + (cx - r * .3) + '" cy="' + (cy - r * .3) + '" r="' + (r * .42) +
+                    '" fill="' + SUN_HI + '" opacity=".7"/>';
+            }
+            function moon(cx, cy, s) {
+                var k = s || 1, x = cx === undefined ? 0 : cx, y = cy === undefined ? 0 : cy;
+                return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' +
+                    '<path d="M31.6 11.4a13.4 13.4 0 1 0 6.2 23.3 11.2 11.2 0 1 1-6.2-23.3z" fill="' + MOON + '"/>' +
+                    '<path d="M30.2 14.2a10.6 10.6 0 0 0 5.4 16.6" stroke="' + MOON_HI +
+                    '" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></g>';
+            }
+            /* 雪花：六角放射，比圆点更像「雪」 */
+            function flake(cx, cy, r) {
+                var a = r * .866, b = r * .5;
+                return '<g stroke="' + SNOW + '" stroke-width="1.7" stroke-linecap="round">' +
+                    '<path d="M' + cx + ' ' + (cy - r) + 'V' + (cy + r) + '"/>' +
+                    '<path d="M' + (cx - a) + ' ' + (cy - b) + 'L' + (cx + a) + ' ' + (cy + b) + '"/>' +
+                    '<path d="M' + (cx + a) + ' ' + (cy - b) + 'L' + (cx - a) + ' ' + (cy + b) + '"/></g>';
+            }
+            var ICONS = {
+                sun: wrap(sun(24, 24, 8.4)),
+                moon: wrap(moon(0, 0, 1)),
+                /* 多云：太阳缩到左上角，云压右下角 —— 两个元素都要看得见 */
+                partly: wrap(sun(14.5, 14.5, 5.4) + cloud(CLOUD, CLOUD_HI, 3, 6)),
+                'partly-night': wrap(moon(2, 2, .62) + cloud(CLOUD, CLOUD_HI, 3, 7)),
+                cloud: wrap(cloud(CLOUD, CLOUD_HI, 0, 2)),
+                /* 阴：两片错开的云，深的一片在后 —— 和「多云」的区别是看不见太阳 */
+                overcast: wrap(cloud('#8d99aa', '', -4, -6) + cloud(CLOUD_HI, '', 5, 7)),
+                rain: wrap(cloud(CLOUD, CLOUD_HI) +
+                    '<g stroke="' + RAIN + '" stroke-width="2.2" stroke-linecap="round">' +
+                    '<path d="M18.6 34.2l-1.5 4.2"/><path d="M25 34.2l-1.5 4.2"/><path d="M31.4 34.2l-1.5 4.2"/></g>'),
+                'rain-heavy': wrap(cloud(CLOUD, CLOUD_HI) +
+                    '<g stroke="' + RAIN + '" stroke-width="2.5" stroke-linecap="round">' +
+                    '<path d="M16.4 34l-2 5.6"/><path d="M22.6 34l-2 5.6"/>' +
+                    '<path d="M28.8 34l-2 5.6"/><path d="M35 34l-2 5.6"/></g>'),
+                drizzle: wrap(cloud(CLOUD, CLOUD_HI) +
+                    '<g stroke="' + RAIN + '" stroke-width="2" stroke-linecap="round" opacity=".85">' +
+                    '<path d="M19.4 34.6l-1 3"/><path d="M25 34.6l-1 3"/><path d="M30.6 34.6l-1 3"/></g>'),
+                thunder: wrap(cloud(CLOUD, CLOUD_HI) +
+                    '<path d="M24.6 27.6l-4.4 7.2h3.4l-1.2 5.4 4.8-7.6h-3.4z" fill="' + BOLT + '"/>'),
+                snow: wrap(cloud(CLOUD, CLOUD_HI) + flake(18.6, 37.4, 3.2) + flake(29.4, 38.4, 2.6)),
+                fog: wrap('<g stroke="' + FOG + '" stroke-width="2.4" stroke-linecap="round">' +
+                    '<path d="M13 19.4h22"/><path d="M10.6 25h26.8"/><path d="M15 30.6h18"/><path d="M19 36.2h10"/></g>'),
+                wind: wrap('<g stroke="' + WIND + '" stroke-width="2.3" stroke-linecap="round" fill="none">' +
+                    '<path d="M10 18.6h17.4a3.9 3.9 0 1 0-3.9-3.9"/>' +
+                    '<path d="M10 25.4h24.2a3.9 3.9 0 1 1-3.9 3.9"/>' +
+                    '<path d="M10 32.2h13.6"/></g>'),
+                /* 高温：太阳 + 两道热浪，比在太阳下面加个十字更像「热」 */
+                hot: wrap(sun(24, 20.5, 7.2) +
+                    '<g stroke="' + SUN + '" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9">' +
+                    '<path d="M15.4 34.6c2.2-2.2 4.4-2.2 6.6 0s4.4 2.2 6.6 0 4.4-2.2 4.4 0"/>' +
+                    '<path d="M18.6 40.4c2-1.9 4-1.9 6 0s4 1.9 6 0"/></g>'),
+                cold: wrap(flake(24, 24, 11)),
+                unknown: wrap('<g stroke="' + FOG + '" stroke-width="2.2" stroke-linecap="round">' +
+                    '<path d="M16 20.4h16"/><path d="M16 27.6h16"/></g>')
+            };
+            return ICONS;
+        })();
+        /* 和风图标码 → 图标名。按「晴 / 多云 / 阴 / 雨 / 雷 / 雪 / 雾 / 风」七族归并，
+           夜间（150~153）单独走月亮，避免夜里出太阳。 */
+        var WX_CODE_MAP = {
+            '100': 'sun', '101': 'partly', '102': 'partly', '103': 'partly', '104': 'overcast',
+            '150': 'moon', '151': 'partly-night', '152': 'partly-night', '153': 'partly-night',
+            '300': 'rain', '301': 'rain-heavy', '302': 'thunder', '303': 'thunder', '304': 'thunder',
+            '305': 'drizzle', '306': 'rain', '307': 'rain-heavy', '308': 'rain-heavy', '309': 'drizzle',
+            '310': 'rain-heavy', '311': 'rain-heavy', '312': 'rain-heavy', '313': 'rain',
+            '314': 'rain', '315': 'rain-heavy', '316': 'rain-heavy', '317': 'rain-heavy', '318': 'rain-heavy',
+            '350': 'rain', '351': 'rain-heavy', '399': 'rain',
+            '400': 'snow', '401': 'snow', '402': 'snow', '403': 'snow', '404': 'snow',
+            '405': 'snow', '406': 'snow', '407': 'snow', '408': 'snow', '409': 'snow',
+            '410': 'snow', '456': 'snow', '457': 'snow', '499': 'snow',
+            '500': 'fog', '501': 'fog', '502': 'fog', '503': 'fog', '504': 'fog', '507': 'fog',
+            '508': 'fog', '509': 'fog', '510': 'fog', '511': 'fog', '512': 'fog', '513': 'fog',
+            '514': 'fog', '515': 'fog', '599': 'unknown',
+            '516': 'wind', '517': 'wind', '518': 'wind',
+            '900': 'hot', '901': 'cold', '999': 'unknown'
+        };
+        function wxIconName(code) { return WX_CODE_MAP[String(code)] || 'partly'; }
+        function wxIcon(code) { return WX_SVG[wxIconName(code)] || WX_SVG.partly; }
+        function wxIconByKey(key) { return WX_SVG[key] || WX_SVG.partly; }
         var WX_PROXY = '/api/weather';
         var _wxFailCount = 0, _wxTimer = null;
         var WX_INTERVAL_BASE = 30*60*1000;
@@ -1450,12 +1595,21 @@
             var night = (hourOfDay < 6 || hourOfDay >= 19);
             return night ? '151' : '101';
         }
+        /* 夜间把白天的晴/多云图标换成月亮版：和风只给 150~153 四个夜间码，
+           但 21 点它有时仍给 101（多云），于是夜里挂着太阳。这里按小时归一。 */
+        function _wxNightify(code, hourOfDay) {
+            if (!(hourOfDay < 6 || hourOfDay >= 19)) return code;
+            var c = String(code);
+            if (c === '100') return '150';
+            if (c === '101' || c === '102' || c === '103') return '151';
+            return c;
+        }
         /* 单小时的互证结论：温度 / 图标 / 角标 / 悬停说明，一次算完给渲染用 */
         function _wxHourRain(h) {
             var dt = new Date(h.fxTime), hh = dt.getHours();
             var cH = _wxHourly(_dk(dt), hh);
             var pop = parseInt(h.pop) || 0;
-            var temp = h.temp, icon = h.icon;
+            var temp = h.temp, icon = _wxNightify(h.icon, hh);
             var badge = pop > 0 ? pop + '%' : '', warn = false;
             var isRainIcon = /^[34]/.test(String(icon));
             if (cH && cH.n >= 2) {
@@ -1602,22 +1756,32 @@
         function _wxDaySky(day, hl) {
             var tx = String(day.textDay || '') + String(day.textNight || '');
             var anim = /雨|雷|雪/.test(tx) ? 'rain' : (/云|阴|雾/.test(tx) ? 'cloud' : 'sun');
-            var icon = wxIcon(day.iconDay);
-            // v2.12.0：四时段判据优先 —— 四时段无雨就不摆雨图标，一律按实况/日文案的云天
-            if (hl.win && hl.win.verdict === 'dry') {
+            var icon = wxIconName(day.iconDay);
+            /* v2.12.0：四时段判据优先 —— 只看 7-9 / 12-15 / 16-18 / 21-22。
+               v2.13.0 修：原来 `hl.fixed`（即四时段判为有雨）时一律返回云图标，
+               于是「有雨」的卡片配一张云 —— 图标和结论打架。现在按实际天气文案
+               分雷 / 雪 / 大雨 / 雨，图标跟结论一致。 */
+            if (hl.win && hl.win.verdict !== 'unknown') {
                 var realTx = (wxWindows && wxWindows.observe && wxWindows.observe.weather)
                     ? wxWindows.observe.weather : (hl.win.dayWeather || tx);
-                var a2 = /雨|雷|雪/.test(realTx) ? 'rain' : (/云|阴|雾/.test(realTx) ? 'cloud' : 'sun');
-                var i2 = /晴/.test(realTx) ? '☀️' : (/阴|多云|雾/.test(realTx) ? '⛅' : '🌤️');
-                return { anim: a2, icon: i2 };
+                if (hl.win.verdict === 'dry') {
+                    var a2 = /雨|雷|雪/.test(realTx) ? 'rain' : (/云|阴|雾/.test(realTx) ? 'cloud' : 'sun');
+                    var i2 = /晴/.test(realTx) ? 'sun' : (/阴|多云|雾/.test(realTx) ? 'cloud' : 'partly');
+                    return { anim: a2, icon: i2 };
+                }
+                var wtx = String(hl.win.dayWeather || '') + String(hl.win.nightWeather || '') + String(realTx);
+                var wicon = /雷/.test(wtx) ? 'thunder'
+                    : (/雪/.test(wtx) ? 'snow'
+                    : (/大雨|暴雨|中雨|强阵雨/.test(wtx) ? 'rain-heavy' : 'rain'));
+                return { anim: 'rain', icon: wicon };
             }
-            if (hl.fixed) return { anim: 'cloud', icon: '⛅' };
+            if (hl.fixed) return { anim: 'cloud', icon: 'cloud' };
             var c = _wxFind(day);
             var rainy = /^[34]/.test(String(day.iconDay)) || /雨|雷|雪/.test(tx);
             if (c && c.total >= 4 && rainy) {
                 var wet = c.wet || 0, half = Math.ceil(c.total / 2);
-                if (wet === 0) { icon = '⛅'; anim = 'cloud'; }
-                else if (wet < half) { icon = '🌦️'; anim = 'cloud'; }
+                if (wet === 0) { icon = 'cloud'; anim = 'cloud'; }
+                else if (wet < half) { icon = 'drizzle'; anim = 'rain'; }
             }
             return { anim: anim, icon: icon };
         }
@@ -1729,7 +1893,7 @@
             var hi = parseInt(day.tempMax), lo = parseInt(day.tempMin);
             var _hl = _wxHeadline(day);
             var _sky = _wxDaySky(day, _hl);   // v2.9.2：日级图标按多源票数降级，不再单信和风 iconDay
-            var html = '<div class="wx-overview"><span class="wx-icon-big '+_sky.anim+'">'+_sky.icon+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+_esc(_hl.text)+'</div></div></div>';
+            var html = '<div class="wx-overview"><span class="wx-icon-big '+_sky.anim+'">'+wxIconByKey(_sky.icon)+'</span><div class="wx-info"><div class="wx-temp-range"><b>'+day.tempMin+'° ~ '+day.tempMax+'°C</b></div><div class="wx-desc">'+_esc(_hl.text)+'</div></div></div>';
             html += '<div class="wx-meta"><span>📍 珠江新城</span><span>💧 '+day.humidity+'%</span><span>💨 '+_esc(day.windDirDay)+' '+day.windScaleDay+'级</span></div>';
             html += _wxConsensusHtml(day);   // v2.8.0 多源互证
             // 逐小时/三重点时段：今天=当前整点起未来6小时；明天起=三时段(06-09/13-15/21-22)综合
@@ -1766,7 +1930,9 @@
                         { label: '晚上回家 21-22点', from: 21, to: 22 }
                     ];
                     if (wxSelectedDayIdx === 0) {
-                        // 今天：四个时段里挑还没过的小时；已过的跳过
+                        // 今天：四个时段全摆出来，已过的标「已过」、正在走的标「现在」。
+                        // 原来只摆「还没到的小时」，下午五点后整块只剩 21 时一格，
+                        // 看着像数据没加载出来 —— 用户报的「天气报错」有一半是这种观感。
                         var nowHH = now.getHours();
                         var todayStr = _dk(now);
                         selHours = [];
@@ -1776,6 +1942,17 @@
                             var future = _dk(dtH) > todayStr || (_dk(dtH) === todayStr && hhH >= nowHH);
                             if (inWin && future) selHours.push(h);
                         });
+                        VIEW_WINDOWS.forEach(function(w){
+                            var wh = dayHours.filter(function(h){
+                                var dtH2 = new Date(h.fxTime), hh3 = dtH2.getHours();
+                                return hh3 >= w.from && hh3 < w.to;
+                            });
+                            /* 和风 168h 只从当前小时往后给，今天已经过去的时段没有逐小时数据。
+                               那就把时段本身留下、标「已过 · 无逐小时数据」—— 四个时段永远齐全，
+                               用户不会把「少了一格」误读成「页面坏了」。 */
+                            selPeriods.push({ label: w.label, hours: wh, empty: wh.length === 0,
+                                passed: w.to <= nowHH, live: (w.from <= nowHH && w.to > nowHH) });
+                        });
                     } else {
                         // 明天起：按四个时段分组展示（不再全天 0~23 点）
                         VIEW_WINDOWS.forEach(function(w){
@@ -1783,7 +1960,7 @@
                                 var hh2 = new Date(h.fxTime).getHours();
                                 return hh2 >= w.from && hh2 < w.to;
                             });
-                            if (wh.length) selPeriods.push({ label: w.label, hours: wh });
+                            if (wh.length) selPeriods.push({ label: w.label, hours: wh, passed: false, live: false });
                         });
                     }
                 }
@@ -1803,42 +1980,43 @@
                 if (stormLevel) stormBanner = '<div class="wx-storm-banner">⚠️ '+stormLevel+'预警：今天 06:00~09:00 预报'+stormLevel+'，出门务必带伞穿洞洞鞋！</div>';
             }
             var hourlyTitle = '只看四个时段 · 7-9 / 12-15 / 16-18 / 21-22';
-            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle + ' · 左右滑动</div>';
-            if (wxSelectedDayIdx === 0) {
-                html += '<div class="wx-hours">';
-                if (selHours.length > 0) {
-                    selHours.forEach(function(h, i) {
-                        var d = new Date(h.fxTime);
-                        var localHH = d.getHours();
-                        var pop = parseInt(h.pop);
-                        var isGymHour = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib') && (localHH === 12 || localHH === 13);
-                        var lbl = (d.getDate() !== now.getDate()) ? '次日'+localHH+'时' : localHH+'时';
-                        // v2.9.1：温度/图标/角标一律走多源互证（不再单信和风）
-                        var rc1 = _wxHourRain(h);
-                        html += '<div class="wx-hour'+(isGymHour?' gym-hour':'')+'" style="animation-delay:'+(i*0.04)+'s" title="'+_esc(rc1.title)+'"><div class="wx-hour-time">'+lbl+'</div><div class="wx-hour-icon">'+wxIcon(rc1.icon)+'</div><div class="wx-hour-temp">'+rc1.temp+'°</div>'+(rc1.badge?'<div class="wx-hour-rain'+(rc1.warn?' chip-warn':'')+'">'+rc1.badge+'</div>':'')+'</div>';
-                    });
-                } else {
-                    html += '<div class="wx-hour" style="opacity:0.6"><div class="wx-hour-time">—</div><div class="wx-hour-icon">❓</div><div class="wx-hour-temp">—</div></div>';
+            html += '<div class="wx-hourly"><div class="wx-hourly-title">' + hourlyTitle +
+                '<span class="wx-swipe-hint"> · 左右滑动</span></div>';
+            /* v2.13.0：今天与明天起统一按「四个时段」分组渲染 —— 已过的时段不再整块消失，
+               而是灰掉并标「已过」。原来下午五点后整卡只剩 21 时一格，看着像加载失败。 */
+            if (selPeriods.length > 0) {
+                /* 已经过去、又没有逐小时数据的时段：压成一行说明，不再一格一行地占版面。
+                   信息仍然全（四个时段一个不少），但不至于让「已过」把真正要看的
+                   那一格挤到屏幕外。 */
+                var passedLbls = [];
+                selPeriods.forEach(function(p){
+                    if (p.empty && p.passed) passedLbls.push(p.label.replace(/\s*\d.*$/, ''));
+                });
+                var rest = selPeriods.filter(function(p){ return !(p.empty && p.passed); });
+                if (passedLbls.length) {
+                    html += '<div class="wx-win-passed">已过时段：' + _esc(passedLbls.join(' · ')) + '</div>';
                 }
-                html += '</div>';
+                rest.forEach(function(p, i) {
+                    var hasRain = p.hours.some(function(h){ return /雨|雪|雷/.test(h.text); });
+                    var cls = (hasRain ? ' rain-group' : '') + (p.live ? ' live' : '');
+                    var tag = p.live ? '<i class="wx-win-tag">现在</i>' : '';
+                    html += '<div class="wx-period-group'+cls+'"><div class="wx-period-group-label">'+p.label+tag+'</div>';
+                    if (p.empty) {
+                        html += '<div class="wx-win-empty">逐小时预报只从当前小时往后给，这个时段暂时没有数据</div></div>';
+                        return;
+                    }
+                    html += '<div class="wx-hours">';
+                    p.hours.forEach(function(h, j) {
+                        var d2 = new Date(h.fxTime);
+                        var localHH2 = d2.getHours();
+                        var isGymHour = (scheduleMap[_currentDay]==='gym'||scheduleMap[_currentDay]==='gymLib') && (localHH2 === 12 || localHH2 === 13);
+                        var rc2 = _wxHourRain(h);
+                        html += '<div class="wx-hour'+(isGymHour?' gym-hour':'')+'" style="animation-delay:'+(j*0.04)+'s" title="'+_esc(rc2.title)+'"><div class="wx-hour-time">'+localHH2+'时</div><div class="wx-hour-icon">'+wxIcon(rc2.icon)+'</div><div class="wx-hour-temp">'+rc2.temp+'°</div>'+(rc2.badge?'<div class="wx-hour-rain'+(rc2.warn?' chip-warn':'')+'">'+rc2.badge+'</div>':'')+'</div>';
+                    });
+                    html += '</div></div>';
+                });
             } else {
-                if (selPeriods.length > 0) {
-                    selPeriods.forEach(function(p, i) {
-                        var hasRain = p.hours.some(function(h){ return /雨|雪|雷/.test(h.text); });
-                        var cls = hasRain ? ' rain-group' : '';
-                        html += '<div class="wx-period-group'+cls+'"><div class="wx-period-group-label">'+p.label+'</div><div class="wx-hours">';
-                        p.hours.forEach(function(h, j) {
-                            var d2 = new Date(h.fxTime);
-                            var localHH2 = d2.getHours();
-                            var pop2 = parseInt(h.pop);
-                            var rc2 = _wxHourRain(h);
-                            html += '<div class="wx-hour" style="animation-delay:'+(j*0.04)+'s" title="'+_esc(rc2.title)+'"><div class="wx-hour-time">'+localHH2+'时</div><div class="wx-hour-icon">'+wxIcon(rc2.icon)+'</div><div class="wx-hour-temp">'+rc2.temp+'°</div>'+(rc2.badge?'<div class="wx-hour-rain'+(rc2.warn?' chip-warn':'')+'">'+rc2.badge+'</div>':'')+'</div>';
-                        });
-                        html += '</div></div>';
-                    });
-                } else {
-                    html += '<div class="wx-period-group"><div class="wx-period-group-label">—</div><div class="wx-hours"><div class="wx-hour" style="opacity:0.6"><div class="wx-hour-time">—</div><div class="wx-hour-icon">❓</div><div class="wx-hour-temp">—</div></div></div></div>';
-                }
+                html += '<div class="wx-period-group"><div class="wx-period-group-label">—</div><div class="wx-hours"><div class="wx-hour" style="opacity:0.6"><div class="wx-hour-time">—</div><div class="wx-hour-icon">'+wxIconByKey('unknown')+'</div><div class="wx-hour-temp">—</div></div></div></div>';
             }
             html += _wxHourlyMsHtml(dayHours);   // v2.9.1 逐小时多源明细（默认收起）
             html += '</div>';
@@ -1861,6 +2039,20 @@
                 if (wxCache.fromCache) html += '<div class="wx-tip" style="color:var(--text-muted);font-size:0.65rem;margin-top:6px;">📡 离线缓存数据</div>';
                 html = stormBanner + html;
                 content.innerHTML = html;
+                /* v2.13.0：把「这张卡到底说了什么」写成结构化标记，供天气警报读取。
+                   原来 wxAlert 是拿正则去刮 content.textContent —— 多源核验那一列里
+                   某一家写「阵雨」「毛毛雨」就会被当成全天结论，于是「四时段无雨」
+                   的卡片旁边弹出「有雨，记得带伞」。现在结论只从数据来。 */
+                content.dataset.wxFlags = JSON.stringify({
+                    storm: stormLevel || '',
+                    typhoon: /台风|飓风/.test(_hl.text),
+                    thunder: /雷/.test(_hl.text),
+                    wind: /大风/.test(_hl.text),
+                    hi: hi,
+                    rain: !!(_win && _win.verdict === 'rain'),
+                    rainWindows: (_win && _win.wetWindows) || []
+                });
+                if (typeof wxAlert === 'function') wxAlert();
                 if ($.quotaWrap) $.quotaWrap.style.display = 'flex';
                 return;
             }
@@ -1920,6 +2112,16 @@
             if (wxCache.fromCache) html += '<div class="wx-tip" style="color:var(--text-muted);font-size:0.65rem;margin-top:6px;">📡 离线缓存数据</div>';
             html = stormBanner + html;
             content.innerHTML = html;
+            content.dataset.wxFlags = JSON.stringify({
+                storm: stormLevel || '',
+                typhoon: /台风|飓风/.test(day.textDay + day.textNight),
+                thunder: /雷阵雨|雷暴|雷/.test(day.textDay + day.textNight),
+                wind: /大风/.test(day.textDay + day.textNight),
+                hi: hi,
+                rain: rainPeriods.length > 0,
+                rainWindows: rainPeriods
+            });
+            if (typeof wxAlert === 'function') wxAlert();
             if ($.quotaWrap) $.quotaWrap.style.display = 'flex';
         }
 
@@ -2105,6 +2307,13 @@
         var _settings = { reduceMotion: false, showCountdown: true };
 
         var CHANGELOG = [
+            { v: 'v2.13.0', d: '2026-12-19', items: [
+                '天气图标全部换成自绘 SVG：原来用 emoji（☀️⛅🌧️），在深色卡上发灰、笔画粗细随系统字体漂移，同一条「中雨」在 Windows 和 macOS 上是两个东西 —— 现在线宽、配色、尺寸都由本页控制，晴天暖金、雨天冷蓝，一眼能认出来',
+                '图标分七族：晴 / 多云 / 阴 / 雨（毛毛雨·中雨·大雨）/ 雷 / 雪 / 雾·风，夜间（150~153）单独走月亮，不再夜里出太阳',
+                '修复「天气报错」：天气警报原来拿正则去刮整张卡的文字，多源核验明细里某一家写「阵雨」就被当成全天结论 —— 卡片写着「四时段无雨」，旁边却弹「有雨，记得带伞」。现在结论只从结构化数据来，卡片说什么警报就说什么',
+                '切换日期后警报立刻跟着刷新，不再等下一个 15 秒心跳',
+                '大图标加了一层暖金光晕，深色底上不再糊成一团'
+            ] },
             { v: 'v2.8.1', d: '2026-11-19', items: [
                 '位置锁定到广州市天河区珠江新城（花城广场一带 113.3245,23.1186）——旧坐标在体育西路/天河北那侧，偏北约 1.3 公里，还在天河区但不是珠江新城；雷阵雨这种几公里尺度的天气，1.3 公里足够判反',
                 '天气卡上直接标「📍 珠江新城」，不用猜是哪个城市',
@@ -2509,28 +2718,39 @@
   function wxAlert(){
     var al=document.getElementById('weatherAlert'); if(!al)return;
     var wc=document.getElementById('weatherContent'); if(!wc)return;
-    var tx=wc.textContent||''; var hiNum=0; var mm=tx.match(/~\s*(\d+)°/); if(mm){hiNum=parseInt(mm[1]);}
-    // 有专属暴雨 banner 时让位，避免顶部重复两条红色提示
-    if (/暴雨预警/.test(tx)) { al.style.display='none'; return; }
-    if(/台风|飓风/.test(tx)){
+    /* v2.13.0：只读 renderWeather 写好的结构化标记，不再刮 textContent。
+       旧写法 `wc.textContent.match(/中雨|大雨|阵雨/)` 会把多源核验明细里
+       「德国ICON … 阵雨」这种单家预报当成全天结论 —— 卡片写着「四时段无雨」，
+       警报却弹「有雨，记得带伞」，用户报的「天气报错」就是这个。 */
+    var f=null; try{ f=JSON.parse(wc.dataset.wxFlags||'null'); }catch(e){}
+    if(!f){ al.style.display='none'; return; }
+    if(f.storm){
       al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
-      al.textContent='🌪️ 台风警报：建议取消出行，不要出门！';
-    } else if(/暴雨/.test(tx)){
+      al.textContent='⚠️ '+f.storm+'预警：今天 06:00~09:00 预报'+f.storm+'，出门务必带伞穿洞洞鞋！';
+      return;
+    }
+    if(f.typhoon){
       al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
-      al.textContent='⚠️ 暴雨来袭，出门请带伞！';
-    } else if(/雷暴|雷阵雨/.test(tx)){
+      al.textContent='🌪️ 台风警报：建议取消出行，不要出门！'; return;
+    }
+    if(f.thunder){
       al.className='wx-alert wx-alert--typhoon'; al.style.display='block';
-      al.textContent='⚡ 有雷电，出门注意避险！';
-    } else if(/大风|大风蓝色|大风黄色/.test(tx)){
+      al.textContent='⚡ 有雷电，出门注意避险！'; return;
+    }
+    if(f.wind){
       al.className='wx-alert wx-alert--wind'; al.style.display='block';
-      al.textContent='💨 大风天气，注意防风，保管好随身物品！';
-    } else if(hiNum>=38){
+      al.textContent='💨 大风天气，注意防风，保管好随身物品！'; return;
+    }
+    if(f.hi>=38){
       al.className='wx-alert wx-alert--hot'; al.style.display='block';
-      al.textContent='🌡️ 高温预警，多带水！';
-    } else if(/中雨|大雨|阵雨/.test(tx)){
+      al.textContent='🌡️ 高温预警，多带水！'; return;
+    }
+    if(f.rain){
       al.className='wx-alert wx-alert--rain'; al.style.display='block';
-      al.textContent='🌧️ 有雨，记得带伞！';
-    } else { al.style.display='none'; }
+      var w=(f.rainWindows&&f.rainWindows.length)?f.rainWindows.join('和'):'';
+      al.textContent='🌧️ '+(w?'有雨（'+w+'），记得带伞！':'有雨，记得带伞！'); return;
+    }
+    al.style.display='none';
   }
   window.__wxAlert = wxAlert;
 })();
