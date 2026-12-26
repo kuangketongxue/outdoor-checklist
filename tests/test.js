@@ -545,11 +545,12 @@ test('设置中心：可开可关，含通用/数据/关于三分区', () => {
     assert(!doc.getElementById('settingsSheet').classList.contains('open'), 'sheet should be closed');
 });
 
-test('更新日志面板渲染出 v2.6.0', () => {
+test('更新日志面板渲染最新 6 版（v2.14.0 起只留最近 6 版，v2.6.0 等早期版移出内嵌数组）', () => {
     window.openSheet('changelog');
     const txt = doc.getElementById('changelogBody').textContent;
-    assert(txt.includes('v2.6.0'), 'changelog should include v2.6.0');
-    assert(txt.includes('设置中心'), 'changelog should mention 设置中心');
+    assert(txt.includes('v2.14.0'), 'changelog should include v2.14.0');
+    assert(txt.includes('朱砂'), 'changelog should describe v2.14.0 朱砂精修');
+    eq(doc.querySelectorAll('#changelogBody .log-item').length, 6, '更新日志面板应渲染 6 条');
     window.closeSheet();
 });
 
@@ -692,7 +693,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.8.1', 'manifest 版本应为 2.8.0');
+    eq(mf.version, '2.14.0', 'manifest 版本应为 2.14.0');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -705,7 +706,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.13.0'"), 'sw CACHE_NAME 必须升到 v2.13.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.14.0'"), 'sw CACHE_NAME 必须升到 v2.14.0');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -719,14 +720,34 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json 一致为 2.8.0', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json / manifest 一致为 2.14.0', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.13.0'"), 'ANN_VERSION 应为 2.13.0');
-    assert(html.includes('v2.13.0 · 位置锁定珠江新城'), 'version-badge 应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.13\.0</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.13.0', 'package.json 版本');
-    assert(html.includes("v: 'v2.13.0'"), '程序内 CHANGELOG 数组应含 v2.13.0');
-    assert(!html.includes("v: 'v2.5.6'"), '程序内 CHANGELOG 只保留最近 6 版（v2.5.6 应已删除）');
+    assert(html.includes("var ANN_VERSION = '2.14.0'"), 'ANN_VERSION 应为 2.14.0');
+    // 直接量 DOM textContent（旧版 html.includes 只匹配到 CSS 注释，属于假绿）
+    eq(doc.getElementById('versionBadge').textContent.trim(), 'v2.14.0 · 位置锁定珠江新城', 'version-badge DOM 文本应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.14\.0</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.14.0', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8')).version, '2.14.0', 'package-lock 版本');
+    assert(html.includes("v: 'v2.14.0'"), '程序内 CHANGELOG 数组应含 v2.14.0');
+    const c0 = html.indexOf('var CHANGELOG = [');
+    const c1 = html.indexOf('        ];', c0);
+    const block = html.slice(c0, c1);
+    eq((block.match(/\{ v: 'v/g) || []).length, 6, '程序内 CHANGELOG 必须恰好保留最近 6 版');
+    assert(!html.includes("v: 'v2.5.6'"), '旧版 v2.5.6 不应在 CHANGELOG 数组中');
+});
+
+test('v2.14.0 朱砂绢本视觉契约：令牌、防叠字与状态分层', () => {
+    const html = fs.readFileSync(HTML_PATH, 'utf8');
+    const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+    ['rgba(10,13,24', 'rgba(11,15,22', 'rgba(18,23,34'].forEach(s =>
+        assert(!css.includes(s), 'CSS 不应残留冷蓝硬编码 ' + s));
+    const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+    eq(mf.theme_color, '#13100d', 'manifest theme_color 应为暖墨 #13100d');
+    eq(mf.background_color, '#13100d', 'manifest background_color 应与主题一致');
+    assert(html.includes('content="#13100d"'), 'meta theme-color 应与 manifest 同步');
+    assert(css.includes('--blue: #86b4e4'), '--blue 应为真蓝');
+    assert(css.includes('content: "必\\A 带"') && css.includes('white-space: pre'), '必带应为竖排印章');
+    assert(css.includes('.day-btn .badge { position: static'), '星期徽标应同行排列防叠字');
 });
 
 // ═══ v2.8.1 · 位置锁定珠江新城 ═══

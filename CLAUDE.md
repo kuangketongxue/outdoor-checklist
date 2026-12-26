@@ -89,6 +89,14 @@ outdoor-checklist/
     任何「取当天温度上下限」的地方只能从其中一套算，**不许混用**（v2.11.1 的严重 bug 就是这么来的）
 - API 失败时 graceful degradation（显示错误提示，不崩溃）
 
+## 设计令牌与视觉不变量（v2.14.0 定版，优先级高于旧视觉段）
+
+- 视觉方向 = **玄墨绢本 + 古铜金细线 + 朱砂印章**。禁止出现冷蓝硬编码 `rgba(10,13,24` / `rgba(11,15,22` / `rgba(18,23,34`；`--blue` 必须保持真蓝 `#86b4e4`（雨/冷语义），不许再与 `--gold` 同值。
+- 清单项三种状态层级不可合并：**未勾必带**（暖金微底 + `box-shadow:inset 3px 0 0` 朱砂棱 + 右侧竖排「必带」印章 `content:"必\A 带"`）> 未勾普通 > 已勾选（安静退场）。`label` 右侧 `padding-right ≥ 56px` 防印章压字。
+- 星期格 `.badge` 用 `position:static` 跟文字同行，**禁止**改回绝对定位右上角（会压周三/周六的字）；`.day-btn` 底部预留 padding 给 `今/明`。
+- 分区标题用 3px 朱砂短棱（`.section-title::before{content:""}`），不要用 `"○" counter` 方块（会渲染成 `○1` 乱码感）。
+- `theme-color`（index.html）与 `manifest.json` 的 `theme_color` / `background_color` 三处统一 `#13100d`。
+
 ## 已知陷阱
 
 - Unsplash 图片在中国被墙 → 背景图用本地 assets/
