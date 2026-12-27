@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v2.14.0-cc4438?style=flat-square" alt="版本">
+  <img src="https://img.shields.io/badge/版本-v2.15.0-cc4438?style=flat-square" alt="版本">
   <img src="https://img.shields.io/badge/技术栈-纯HTML/CSS/JS-22d3ee?style=flat-square" alt="技术栈">
   <img src="https://img.shields.io/badge/部署-Cloudflare Pages-34d399?style=flat-square" alt="部署">
   <img src="https://img.shields.io/badge/数据存储-KV 跨设备同步-fbbf24?style=flat-square" alt="数据存储">
@@ -116,7 +116,7 @@ API 失败时 graceful degradation：显示错误提示，不影响其他功能�
 
 ## 更新日志
 
-**当前版本 v2.14.0（2026-12-25）**：朱砂绢本视觉精修（必带与勾选状态分层、竖排白文朱砂印章、星期格防叠字、清掉冷蓝残留），交互与清单构成不变。
+**当前版本 v2.15.0（2026-12-27）**：目的地统一为广州市图书馆负一层自修区；周三恢复「上午健身房 + 下午回家」，删掉周三的下午图书馆分区与平板，平板规则回到周二/五/六。
 
 v2.11.1（2026-11-05）：周二 / 周五（`lib`，广州市图书馆）的 🔌 平板充电器 标记为**必带**；周六（`gymLib`）同款保持普通项。本次扫描还修复了 v1.0 平板电量开关「没电」后隐藏项仍计入进度分母、云端加载期间切日恢复错清单、隐藏项 aria 不同步、窄屏标题挤压、天气刷新不可键盘操作、双编码路径回退首页等问题，并给 `/api/data` 加了 `no-store`。
 

@@ -170,20 +170,21 @@ test('版本切换会清空 daystate', () => {
     window.restoreVersion(0);  // 确保切回 v2.0
 });
 
-test('周三为上午健身房+下午东山口图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含英语一轮复习书', () => {
+test('周三为上午健身房+下午回家，清单只含运动装备+通用必备（v2.15.0：不再含平板与图书馆物品）', () => {
     window.__setTestToday && window.__setTestToday(3); window.selectDay(3);  // 周三
     const activeList = doc.querySelector('.checklist.visible');
     assert(activeList, 'visible checklist should exist for Wednesday');
     const labels = Array.from(activeList.querySelectorAll('.item .label')).map(l => l.textContent);
     assert(labels.includes('运动袋'), 'Wednesday list should include 运动袋 (morning gym)');
-    assert(labels.includes('平板'), 'Wednesday list should include 平板 (afternoon 东山口 library, v2.6.2)');
-    assert(labels.includes('平板充电器'), 'Wednesday list should include 平板充电器 (v2.6.2)');
+    assert(!labels.includes('平板'), 'Wednesday list should NOT include 平板 (v2.15.0: 下午回家)');
+    assert(!labels.includes('平板充电器'), 'Wednesday list should NOT include 平板充电器 (v2.15.0)');
+    assert(!labels.includes('笔袋'), 'Wednesday list should NOT include 笔袋 (v2.15.0: 图书馆物品)');
     assert(labels.includes('手机（签到）'), 'Wednesday list should include 手机（签到） (gym sign-in)');
     assert(!labels.includes('英语一轮复习书'), 'Wednesday list should NOT include 英语一轮复习书 (v2.6.0)');
     assert(labels.includes('羊城通'), 'Wednesday list should include 羊城通');
     const title = doc.getElementById('destCard').textContent;
-    assert(title.includes('东山口'), 'Wednesday dest should include 东山口');
-    assert(!title.includes('回家'), 'Wednesday dest should NOT include 回家');
+    assert(title.includes('回家'), 'Wednesday dest should include 回家 (v2.15.0)');
+    assert(!title.includes('东山口'), 'Wednesday dest should NOT include 东山口 (v2.15.0)');
 });
 
 test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平板/平板充电器/手机（签到），不含电脑与普通手机', () => {
@@ -206,38 +207,38 @@ test('周六为上午健身房+下午广州市图书馆，清单含运动袋/平
     assert(title.includes('广州市图书馆'), 'Saturday dest should include 广州市图书馆');
 });
 
-test('平板 + 平板充电器只有周二/周三/周五/周六带（v2.7.1 起）', () => {
+test('平板 + 平板充电器只有周二/周五/周六带（v2.15.0 起：周三下午回家不再带）', () => {
     const shown = (day) => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
         return Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
     };
-    [2, 3, 5, 6].forEach(d => {
+    [2, 5, 6].forEach(d => {
         const labels = shown(d);
-        assert(labels.includes('平板'), `day ${d} should include 平板 (v2.7.1)`);
-        assert(labels.includes('平板充电器'), `day ${d} should include 平板充电器 (v2.7.1)`);
+        assert(labels.includes('平板'), `day ${d} should include 平板 (v2.15.0)`);
+        assert(labels.includes('平板充电器'), `day ${d} should include 平板充电器 (v2.15.0)`);
     });
-    [1, 4, 0].forEach(d => {
+    [1, 3, 4, 0].forEach(d => {
         const labels = shown(d);
-        assert(!labels.includes('平板'), `day ${d} should NOT show 平板 (v2.7.1), got ${JSON.stringify(labels)}`);
-        assert(!labels.includes('平板充电器'), `day ${d} should NOT show 平板充电器 (v2.7.1)`);
+        assert(!labels.includes('平板'), `day ${d} should NOT show 平板 (v2.15.0), got ${JSON.stringify(labels)}`);
+        assert(!labels.includes('平板充电器'), `day ${d} should NOT show 平板充电器 (v2.15.0)`);
     });
 });
 
-test('切到 v1.0 方案后平板规则同样是周二/周三/周五/周六显示', () => {
+test('切到 v1.0 方案后平板规则同样是周二/周五/周六显示（v2.15.0）', () => {
     window.restoreVersion(1);
     const shown = (day) => {
         window.__setTestToday && window.__setTestToday(day); window.selectDay(day);
         const visible = doc.querySelector('.checklist.visible');
         return Array.from(visible.querySelectorAll('.item:not(.hidden) .label')).map(l => l.textContent);
     };
-    assert(shown(3).includes('平板'), 'v1.0 Wednesday (gym) should include 平板');
-    assert(shown(3).includes('平板充电器'), 'v1.0 Wednesday (gym) should include 平板充电器 (v2.7.1)');
-    assert(shown(6).includes('平板'), 'v1.0 Saturday (gymLib) should include 平板 (v2.7.1)');
-    assert(shown(6).includes('平板充电器'), 'v1.0 Saturday (gymLib) should include 平板充电器 (v2.7.1)');
-    [1, 4, 0].forEach(d => {
-        assert(!shown(d).includes('平板'), `v1.0 day ${d} should NOT show 平板 (v2.7.1)`);
-        assert(!shown(d).includes('平板充电器'), `v1.0 day ${d} should NOT show 平板充电器 (v2.7.1)`);
+    assert(!shown(3).includes('平板'), 'v1.0 Wednesday (gym) should NOT include 平板 (v2.15.0)');
+    assert(!shown(3).includes('平板充电器'), 'v1.0 Wednesday (gym) should NOT include 平板充电器 (v2.15.0)');
+    assert(shown(6).includes('平板'), 'v1.0 Saturday (gymLib) should include 平板 (v2.15.0)');
+    assert(shown(6).includes('平板充电器'), 'v1.0 Saturday (gymLib) should include 平板充电器 (v2.15.0)');
+    [1, 3, 4, 0].forEach(d => {
+        assert(!shown(d).includes('平板'), `v1.0 day ${d} should NOT show 平板 (v2.15.0)`);
+        assert(!shown(d).includes('平板充电器'), `v1.0 day ${d} should NOT show 平板充电器 (v2.15.0)`);
     });
     window.restoreVersion(0);
 });
@@ -548,8 +549,8 @@ test('设置中心：可开可关，含通用/数据/关于三分区', () => {
 test('更新日志面板渲染最新 6 版（v2.14.0 起只留最近 6 版，v2.6.0 等早期版移出内嵌数组）', () => {
     window.openSheet('changelog');
     const txt = doc.getElementById('changelogBody').textContent;
-    assert(txt.includes('v2.14.0'), 'changelog should include v2.14.0');
-    assert(txt.includes('朱砂'), 'changelog should describe v2.14.0 朱砂精修');
+    assert(txt.includes('v2.15.0'), 'changelog should include v2.15.0');
+    assert(txt.includes('负一层'), 'changelog should describe v2.15.0 负一层自修区');
     eq(doc.querySelectorAll('#changelogBody .log-item').length, 6, '更新日志面板应渲染 6 条');
     window.closeSheet();
 });
@@ -693,7 +694,7 @@ test('PWA 图标齐全：192/512/maskable 存在且 manifest 引用', () => {
     const srcs = mf.icons.map(i => i.src);
     assert(srcs.includes('/icon-512.png'), 'manifest 应含 512 图标');
     assert(mf.icons.some(i => i.purpose === 'maskable'), 'manifest 应含 maskable 图标');
-    eq(mf.version, '2.14.0', 'manifest 版本应为 2.14.0');
+    eq(mf.version, '2.15.0', 'manifest 版本应为 2.15.0');
 });
 
 test('背景图已压缩（新文件名、单张 < 400KB）', () => {
@@ -706,7 +707,7 @@ test('背景图已压缩（新文件名、单张 < 400KB）', () => {
     assert(html.includes('assets/gym-270.jpg') && html.includes('assets/library-270.jpg'), 'index.html 应引用新图');
     assert(!/url\(assets\/(gym|library)\.jpg\)/.test(html), '不应再引用旧大图文件名');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert(sw.includes("CACHE_NAME = 'checklist-v2.14.0'"), 'sw CACHE_NAME 必须升到 v2.14.0');
+    assert(sw.includes("CACHE_NAME = 'checklist-v2.15.0'"), 'sw CACHE_NAME 必须升到 v2.15.0');
     assert(sw.includes('/icon-512.png'), 'sw 应预缓存 512 图标');
     assert(!sw.includes('/assets/gym.jpg'), 'sw 不应再缓存旧背景图');
 });
@@ -720,15 +721,16 @@ test('内部文件拦截：functions/_middleware.js 存在且覆盖关键路径'
     assert(/status:\s*404/.test(mw), '拦截应返回 404');
 });
 
-test('版本同步：ANN_VERSION / 徽章 / package.json / manifest 一致为 2.14.0', () => {
+test('版本同步：ANN_VERSION / 徽章 / package.json / manifest 一致为 2.15.0', () => {
     const html = fs.readFileSync(HTML_PATH, 'utf8');
-    assert(html.includes("var ANN_VERSION = '2.14.0'"), 'ANN_VERSION 应为 2.14.0');
+    assert(html.includes("var ANN_VERSION = '2.15.0'"), 'ANN_VERSION 应为 2.15.0');
     // 直接量 DOM textContent（旧版 html.includes 只匹配到 CSS 注释，属于假绿）
-    eq(doc.getElementById('versionBadge').textContent.trim(), 'v2.14.0 · 位置锁定珠江新城', 'version-badge DOM 文本应更新');
-    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.14\.0</.test(html), '关于区版本应更新');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.14.0', 'package.json 版本');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8')).version, '2.14.0', 'package-lock 版本');
-    assert(html.includes("v: 'v2.14.0'"), '程序内 CHANGELOG 数组应含 v2.14.0');
+    eq(doc.getElementById('versionBadge').textContent.trim(), 'v2.15.0 · 位置锁定珠江新城', 'version-badge DOM 文本应更新');
+    assert(html.includes('id="aboutVer"') && /id="aboutVer"[^>]*>v2\.15\.0</.test(html), '关于区版本应更新');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version, '2.15.0', 'package.json 版本');
+    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8')).version, '2.15.0', 'package-lock 版本');
+    assert(html.includes("v: 'v2.15.0'"), '程序内 CHANGELOG 数组应含 v2.15.0');
+    assert(!html.includes("v: 'v2.7.0'"), '最旧的 v2.7.0 应已移出程序内数组');
     const c0 = html.indexOf('var CHANGELOG = [');
     const c1 = html.indexOf('        ];', c0);
     const block = html.slice(c0, c1);
